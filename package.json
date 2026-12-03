@@ -8,6 +8,7 @@
     "dev:api": "node server/index.js",
     "dev:web": "vite",
     "build": "vite build",
+    "build:single": "vite build --mode single",
     "serve:static": "vite preview --port 4173",
     "start": "node server/index.js",
     "db:up": "docker compose -f docker/docker-compose.yml up -d",
@@ -25,7 +26,8 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "concurrently": "^10.1.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4"
   },
   "packageManager": "pnpm@11.9.0"
 }
