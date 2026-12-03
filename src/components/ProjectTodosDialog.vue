@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import BaseDialog from './BaseDialog.vue'
-import { listProjectTodos } from '../api/projects.js'
+import { listProjectTodos } from '../data/repository.js'
 import { useTodoStore } from '../stores/todoStore.js'
 
 const props = defineProps({

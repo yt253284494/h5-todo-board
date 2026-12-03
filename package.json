@@ -8,6 +8,7 @@
     "dev:api": "node server/index.js",
     "dev:web": "vite",
     "build": "vite build",
+    "serve:static": "vite preview --port 4173",
     "start": "node server/index.js",
     "db:up": "docker compose -f docker/docker-compose.yml up -d",
     "db:down": "docker compose -f docker/docker-compose.yml down",

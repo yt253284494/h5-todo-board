@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { getMonthStats } from '../api/stats.js'
+import { getMonthStats } from '../data/repository.js'
 
 export function useMonthStats() {
   const today = new Date()

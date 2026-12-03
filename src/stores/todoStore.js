@@ -1,6 +1,5 @@
 import { computed, reactive } from 'vue'
-import * as projectsApi from '../api/projects.js'
-import * as todosApi from '../api/todos.js'
+import * as data from '../data/repository.js'
 
 const state = reactive({
   projects: [],
@@ -21,7 +20,7 @@ export function useTodoStore() {
     state.loading = true
     state.error = ''
     try {
-      state.projects = await projectsApi.listProjects()
+      state.projects = await data.listProjects()
       loaded = true
     } catch (error) {
       state.error = error.message
@@ -31,33 +30,33 @@ export function useTodoStore() {
   }
 
   async function addProject(payload) {
-    const created = await projectsApi.createProject(payload)
+    const created = await data.createProject(payload)
     await loadProjects(true)
     return created
   }
 
   async function removeProject(id) {
-    await projectsApi.deleteProject(id)
+    await data.deleteProject(id)
     state.revision += 1
     await loadProjects(true)
   }
 
   async function addTodo(payload) {
-    const created = await todosApi.createTodo(payload)
+    const created = await data.createTodo(payload)
     state.revision += 1
     await loadProjects(true)
     return created
   }
 
   async function toggleTodo(id, isDone) {
-    const updated = await todosApi.updateTodoCompletion(id, isDone)
+    const updated = await data.updateTodoCompletion(id, isDone)
     state.revision += 1
     await loadProjects(true)
     return updated
   }
 
   async function removeTodo(id) {
-    await todosApi.deleteTodo(id)
+    await data.deleteTodo(id)
     state.revision += 1
     await loadProjects(true)
   }
