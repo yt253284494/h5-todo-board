@@ -1,0 +1,94 @@
+<script setup>
+import { computed } from 'vue'
+
+const props = defineProps({
+  days: { type: Array, default: () => [] }
+})
+
+const WIDTH = 700
+const HEIGHT = 220
+const PAD_LEFT = 36
+const PAD_RIGHT = 12
+const PAD_TOP = 16
+const PAD_BOTTOM = 30
+const baseY = HEIGHT - PAD_BOTTOM
+
+const maxCount = computed(() => Math.max(1, ...props.days.map((day) => day.count)))
+const stepX = computed(() =>
+  props.days.length > 1 ? (WIDTH - PAD_LEFT - PAD_RIGHT) / (props.days.length - 1) : 0
+)
+const yTicks = computed(() => [...new Set([0, Math.ceil(maxCount.value / 2), maxCount.value])])
+const xLabels = computed(() =>
+  props.days
+    .map((day, index) => ({ day, index }))
+    .filter((item) => item.index % 5 === 0)
+)
+
+function xAt(index) {
+  return PAD_LEFT + index * stepX.value
+}
+
+function yAt(count) {
+  return PAD_TOP + (baseY - PAD_TOP) * (1 - count / maxCount.value)
+}
+
+const points = computed(() =>
+  props.days.map((day, index) => `${xAt(index)},${yAt(day.count)}`).join(' ')
+)
+
+const areaPath = computed(() => {
+  if (!props.days.length) return ''
+  const line = props.days.map((day, index) => `${xAt(index)} ${yAt(day.count)}`).join(' L ')
+  return `M ${xAt(0)} ${baseY} L ${line} L ${xAt(props.days.length - 1)} ${baseY} Z`
+})
+</script>
+
+<template>
+  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <div class="mb-4 flex items-center justify-between gap-4">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">每日完成数量</h2>
+        <p class="mt-1 text-xs text-slate-400">当月每天完成的待办数趋势</p>
+      </div>
+      <span class="rounded-lg bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">峰值 {{ maxCount }} 项/天</span>
+    </div>
+
+    <div class="w-full overflow-x-auto">
+      <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-56 w-full min-w-[600px]" role="img" aria-label="每日完成数量折线图">
+        <line
+          v-for="tick in yTicks"
+          :key="`grid-${tick}`"
+          :x1="PAD_LEFT"
+          :x2="WIDTH - PAD_RIGHT"
+          :y1="yAt(tick)"
+          :y2="yAt(tick)"
+          class="stroke-slate-100 stroke-1"
+        />
+        <text v-for="tick in yTicks" :key="`ylabel-${tick}`" x="8" :y="yAt(tick) + 3" class="fill-slate-400 text-[10px]">{{ tick }}</text>
+
+        <path v-if="days.length" :d="areaPath" class="fill-blue-100 opacity-60" />
+        <polyline v-if="days.length" :points="points" class="fill-none stroke-blue-600 stroke-2" />
+
+        <circle
+          v-for="(day, index) in days"
+          :key="day.date"
+          :cx="xAt(index)"
+          :cy="yAt(day.count)"
+          r="3.5"
+          class="fill-white stroke-blue-600 stroke-2"
+        >
+          <title>{{ day.date }}：{{ day.count }} 项</title>
+        </circle>
+
+        <text
+          v-for="item in xLabels"
+          :key="`xlabel-${item.day.date}`"
+          :x="xAt(item.index)"
+          y="212"
+          text-anchor="middle"
+          class="fill-slate-400 text-[10px]"
+        >{{ item.day.day }}</text>
+      </svg>
+    </div>
+  </div>
+</template>

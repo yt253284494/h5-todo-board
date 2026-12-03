@@ -1,0 +1,99 @@
+<script setup>
+import { ref, watch } from 'vue'
+import BaseDialog from './BaseDialog.vue'
+import { useTodoStore } from '../stores/todoStore.js'
+import { COLOR_KEYS, themeFor } from '../utils/theme.js'
+
+const props = defineProps({ open: { type: Boolean, default: false } })
+const emit = defineEmits(['close'])
+const store = useTodoStore()
+
+const name = ref('')
+const description = ref('')
+const colorKey = ref('blue')
+const error = ref('')
+const saving = ref(false)
+
+watch(() => props.open, (open) => {
+  if (!open) return
+  name.value = ''
+  description.value = ''
+  colorKey.value = 'blue'
+  error.value = ''
+})
+
+async function submit() {
+  if (saving.value || !name.value.trim()) return
+  saving.value = true
+  error.value = ''
+  try {
+    await store.addProject({
+      name: name.value,
+      description: description.value,
+      colorKey: colorKey.value
+    })
+    emit('close')
+  } catch (caught) {
+    error.value = caught.message
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <BaseDialog :open="open" title="新建项目" @close="emit('close')">
+    <form class="space-y-5" @submit.prevent="submit">
+      <div>
+        <label class="mb-2 block text-sm font-medium text-slate-700" for="project-name">项目名称</label>
+        <input
+          id="project-name"
+          v-model="name"
+          type="text"
+          maxlength="100"
+          placeholder="例如：产品设计"
+          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-slate-700" for="project-desc">项目描述</label>
+        <textarea
+          id="project-desc"
+          v-model="description"
+          rows="3"
+          maxlength="255"
+          placeholder="简单描述这个项目的目标"
+          class="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        ></textarea>
+      </div>
+
+      <div>
+        <span class="mb-3 block text-sm font-medium text-slate-700">标识颜色</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            v-for="key in COLOR_KEYS"
+            :key="key"
+            type="button"
+            :aria-label="themeFor(key).label"
+            :class="[
+              'h-8 w-8 rounded-full ring-2 ring-offset-2 transition',
+              themeFor(key).dot,
+              colorKey === key ? 'ring-slate-800' : 'ring-transparent hover:ring-slate-300'
+            ]"
+            @click="colorKey = key"
+          ></button>
+        </div>
+      </div>
+
+      <p v-if="error" class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-600">{{ error }}</p>
+
+      <div class="flex justify-end gap-3 pt-1">
+        <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100" @click="emit('close')">取消</button>
+        <button type="submit" :disabled="saving" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50">
+          {{ saving ? '创建中…' : '创建项目' }}
+        </button>
+      </div>
+    </form>
+  </BaseDialog>
+</template>

@@ -1,0 +1,79 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import ProjectCard from '../components/ProjectCard.vue'
+import ProjectTodosDialog from '../components/ProjectTodosDialog.vue'
+import { useTodoStore } from '../stores/todoStore.js'
+import { useUiStore } from '../stores/uiStore.js'
+
+const store = useTodoStore()
+const ui = useUiStore()
+
+const activeProject = ref(null)
+const projectDialogOpen = ref(false)
+const error = ref('')
+
+const totalTodos = computed(() => store.state.projects.reduce((sum, project) => sum + project.total, 0))
+
+onMounted(() => store.loadProjects())
+
+function openProject(project) {
+  activeProject.value = project
+  projectDialogOpen.value = true
+}
+
+function openAddTodo(projectId) {
+  projectDialogOpen.value = false
+  ui.openAddTodo(projectId)
+}
+
+async function deleteProject(project) {
+  if (!project || !window.confirm(`确定删除项目「${project.name}」及其全部待办吗？`)) return
+  error.value = ''
+  try {
+    await store.removeProject(project.id)
+    projectDialogOpen.value = false
+  } catch (caught) {
+    error.value = caught.message
+  }
+}
+</script>
+
+<template>
+  <section>
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900">项目总览</h2>
+        <p class="mt-1 text-sm text-slate-500">按项目查看待办进度，点击卡片管理待办</p>
+      </div>
+      <div class="flex items-center gap-3 text-sm text-slate-500">
+        <span class="rounded-lg bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200">项目 {{ store.state.projects.length }}</span>
+        <span class="rounded-lg bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200">待办 {{ totalTodos }}</span>
+        <span class="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white">剩余 {{ store.remainingTotal.value }}</span>
+      </div>
+    </div>
+
+    <p v-if="error" class="mb-5 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">{{ error }}</p>
+
+    <div v-if="store.state.loading && !store.state.projects.length" class="rounded-2xl bg-white py-20 text-center text-sm text-slate-400 shadow-sm ring-1 ring-slate-200">
+      加载中…
+    </div>
+
+    <div v-else-if="!store.state.projects.length" class="flex flex-col items-center gap-4 rounded-2xl bg-white py-20 shadow-sm ring-1 ring-slate-200">
+      <span class="text-4xl text-slate-300">&#9744;</span>
+      <p class="text-sm text-slate-500">还没有项目，先创建一个吧</p>
+      <button type="button" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700" @click="ui.openAddProject()">新建项目</button>
+    </div>
+
+    <div v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <ProjectCard v-for="project in store.state.projects" :key="project.id" :project="project" @open="openProject" />
+    </div>
+
+    <ProjectTodosDialog
+      :open="projectDialogOpen"
+      :project="activeProject"
+      @close="projectDialogOpen = false"
+      @add-todo="openAddTodo"
+      @delete-project="deleteProject"
+    />
+  </section>
+</template>
