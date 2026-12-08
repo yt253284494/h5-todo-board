@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import BaseDialog from './BaseDialog.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
+import CompletionTimeDialog from './CompletionTimeDialog.vue'
 import { listProjectTodos } from '../data/local.js'
 import { useTodoStore } from '../stores/todoStore.js'
 import { categoryColor, displayCategory } from '../utils/category.js'
@@ -18,7 +19,9 @@ const loading = ref(false)
 const error = ref('')
 const pendingTodo = ref(null)
 const pendingProject = ref(null)
+const pendingComplete = ref(null)
 const confirmBusy = ref(false)
+const completeBusy = ref(false)
 
 async function load() {
   if (!props.project?.id) return
@@ -39,11 +42,27 @@ watch(
   { immediate: true }
 )
 
-async function toggle(todo) {
+async function toggle(todo, event) {
+  // 勾选完成时先由时间弹窗确认，未确认前保持原状态
+  event.target.checked = todo.isDone
+  if (todo.isDone) {
+    await store.toggleTodo(todo.id, false).catch((caught) => { error.value = caught.message })
+    return
+  }
+  pendingComplete.value = todo
+}
+
+async function confirmComplete(completedAt) {
+  if (!pendingComplete.value || completeBusy.value) return
+  completeBusy.value = true
+  error.value = ''
   try {
-    await store.toggleTodo(todo.id, !todo.isDone)
+    await store.toggleTodo(pendingComplete.value.id, true, completedAt)
+    pendingComplete.value = null
   } catch (caught) {
     error.value = caught.message
+  } finally {
+    completeBusy.value = false
   }
 }
 
@@ -98,7 +117,7 @@ function confirmDeleteProject() {
           :checked="todo.isDone"
           class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600"
           :aria-label="`完成 ${todo.title}`"
-          @change="toggle(todo)"
+          @change="toggle(todo, $event)"
         />
         <div class="min-w-0 flex-1">
           <p :class="['text-sm font-medium', todo.isDone ? 'text-slate-400 line-through' : 'text-slate-800']">{{ todo.title }}</p>
@@ -106,7 +125,10 @@ function confirmDeleteProject() {
             <span v-if="todo.category" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>
             <span v-if="todo.notes" class="text-xs leading-5 text-slate-500">{{ todo.notes }}</span>
           </div>
-          <p v-if="todo.completedAt" class="mt-1 text-xs text-emerald-600">完成于 {{ todo.completedAt }}</p>
+          <p v-if="todo.completedAt" class="mt-1 flex flex-wrap items-center gap-2 text-xs text-emerald-600">
+            完成于 {{ todo.completedAt }}
+            <button type="button" class="text-blue-600 transition hover:text-blue-700" @click="pendingComplete = todo">修改时间</button>
+          </p>
         </div>
         <button
           type="button"
@@ -130,6 +152,13 @@ function confirmDeleteProject() {
     </template>
   </BaseDialog>
 
+  <CompletionTimeDialog
+    :open="!!pendingComplete"
+    :todo="pendingComplete"
+    :busy="completeBusy"
+    @close="pendingComplete = null"
+    @confirm="confirmComplete"
+  />
   <ConfirmDialog
     :open="!!pendingTodo"
     title="删除待办"

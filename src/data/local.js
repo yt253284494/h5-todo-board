@@ -4,17 +4,12 @@
 // 删除采用软删除（deletedAt），回收站可恢复或彻底删除；常规查询自动过滤已删除记录。
 // v3：新增 deletedAt 字段（无需迁移数据，旧记录按 null 处理）。
 
+import { nowText, normalizeDateTime, pad, upgradeStoredTime } from '../utils/datetime.js'
+
 const DB_NAME = 'todo-board'
 const DB_VERSION = 3
 const PROJECTS = 'projects'
 const TODOS = 'todos'
-
-const pad = (value) => String(value).padStart(2, '0')
-
-function nowText(date = new Date()) {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
-    `${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
 
 let dbPromise = null
 
@@ -80,7 +75,7 @@ function normalizeTodo(row) {
     notes: row.notes ?? '',
     category: row.category ?? '',
     isDone: Boolean(row.isDone),
-    completedAt: row.completedAt ?? null,
+    completedAt: upgradeStoredTime(row.completedAt),
     createdAt: row.createdAt,
     deletedAt: row.deletedAt ?? null
   }
@@ -211,14 +206,20 @@ export async function createTodo({ projectId, title, notes = '', category = '' }
   }
 }
 
-export async function updateTodoCompletion(id, isDone) {
+export async function updateTodoCompletion(id, isDone, completedAt) {
   const existing = await getTodo(id)
   if (!existing || existing.deletedAt) throw new Error('待办不存在')
+
+  let cleanCompletedAt = null
+  if (isDone) {
+    cleanCompletedAt = normalizeDateTime(completedAt ?? nowText())
+    if (!cleanCompletedAt) throw new Error('完成时间格式应为 yyyy-mm-dd hh:mm:ss')
+  }
 
   const updated = {
     ...normalizeTodo(existing),
     isDone: Boolean(isDone),
-    completedAt: isDone ? nowText() : null
+    completedAt: cleanCompletedAt
   }
   await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
   return updated

@@ -48,8 +48,8 @@ export function useTodoStore() {
     return created
   }
 
-  async function toggleTodo(id, isDone) {
-    const updated = await data.updateTodoCompletion(id, isDone)
+  async function toggleTodo(id, isDone, completedAt) {
+    const updated = await data.updateTodoCompletion(id, isDone, completedAt)
     state.revision += 1
     await loadProjects(true)
     return updated
