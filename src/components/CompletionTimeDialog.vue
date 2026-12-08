@@ -74,7 +74,7 @@ function submit() {
       <button
         type="button"
         :disabled="busy || !preview"
-        class="rounded-xl bg-slate-900 dark:bg-slate-100 px-5 py-2 text-sm font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+        class="rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2 text-sm font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
         @click="submit"
       >{{ busy ? '处理中…' : '确认完成' }}</button>
     </template>

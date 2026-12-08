@@ -23,7 +23,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
       type="button"
       :class="[
         'flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition',
-        open ? 'bg-slate-700 dark:bg-slate-200 text-white dark:text-slate-900' : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-slate-200'
+        open ? 'bg-slate-700 dark:bg-blue-500 text-white dark:text-white' : 'bg-slate-900 dark:bg-blue-600 text-white dark:text-white hover:bg-slate-700 dark:hover:bg-blue-500'
       ]"
       @click="open = !open"
     >操作 <span class="text-xs text-slate-300 dark:text-slate-600">{{ open ? '▲' : '▼' }}</span></button>

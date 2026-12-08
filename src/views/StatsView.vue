@@ -29,7 +29,7 @@ function openDate(date) {
       <div class="flex items-center gap-3 text-sm">
         <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">本月完成 <strong class="text-slate-900 dark:text-slate-100">{{ stats.totalCompleted.value }}</strong> 项</span>
         <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">活跃 <strong class="text-slate-900 dark:text-slate-100">{{ stats.activeDays.value }}</strong> 天</span>
-        <button type="button" class="rounded-lg bg-slate-900 dark:bg-slate-100 px-3.5 py-1.5 font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-slate-200" @click="stats.backToToday()">回到本月</button>
+        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3.5 py-1.5 font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500" @click="stats.backToToday()">回到本月</button>
       </div>
     </div>
 

@@ -46,7 +46,7 @@ function categoriesOf(day) {
         :class="[
           'flex min-h-32 flex-col rounded-xl border p-2.5 text-left transition',
           day.count > 0
-            ? 'border-blue-200 dark:border-blue-500/40 bg-blue-50 dark:bg-blue-500/15/60 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/20'
+            ? 'border-blue-200 dark:border-blue-500/40 bg-blue-50 dark:bg-blue-500/15 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/20'
             : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
         ]"
         :aria-label="`${day.date}，完成 ${day.count} 项`"

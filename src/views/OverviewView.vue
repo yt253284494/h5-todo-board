@@ -68,7 +68,7 @@ async function deleteProject(project) {
     <div v-else-if="!store.state.projects.length" class="flex flex-col items-center gap-3 py-20 text-center">
       <p class="text-base font-medium text-slate-700 dark:text-slate-300">还没有项目，先创建一个吧</p>
       <p class="text-sm text-slate-400 dark:text-slate-500">创建项目后可以按项目录入待办，并在统计页查看完成情况</p>
-      <button type="button" class="mt-2 rounded-xl bg-slate-900 dark:bg-slate-100 px-5 py-2.5 text-sm font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-slate-200" @click="ui.openAddProject()">新建项目</button>
+      <button type="button" class="mt-2 rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2.5 text-sm font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500" @click="ui.openAddProject()">新建项目</button>
     </div>
 
     <div v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

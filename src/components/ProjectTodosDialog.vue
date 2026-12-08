@@ -113,7 +113,7 @@ function confirmDeleteProject() {
         >{{ showDone ? '收起已完成' : `查看已完成 (${doneTodos.length})` }}</button>
         <button
           type="button"
-          class="rounded-lg bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-xs font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-slate-200"
+          class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3 py-1.5 text-xs font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500"
           @click="emit('add-todo', project?.id)"
         >为该项目添加待办</button>
       </div>

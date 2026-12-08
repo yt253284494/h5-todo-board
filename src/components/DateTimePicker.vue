@@ -120,7 +120,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
           :class="[
             'h-9 rounded-lg text-xs transition',
             cell.date === date
-              ? 'bg-slate-900 dark:bg-slate-100 font-semibold text-white dark:text-slate-900'
+              ? 'bg-slate-900 dark:bg-blue-600 font-semibold text-white dark:text-white'
               : cell.inMonth
                 ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 : 'text-slate-300 dark:text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -149,7 +149,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
 
       <div class="mt-4 flex items-center justify-between">
         <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 transition hover:text-blue-700 dark:hover:text-blue-300" @click="useToday">今天</button>
-        <button type="button" class="rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-1.5 text-xs font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-slate-200" @click="open = false">完成</button>
+        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-4 py-1.5 text-xs font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500" @click="open = false">完成</button>
       </div>
     </div>
   </div>

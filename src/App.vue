@@ -6,6 +6,7 @@ import RecycleBinView from './views/RecycleBinView.vue'
 import AddProjectDialog from './components/AddProjectDialog.vue'
 import AddTodoDialog from './components/AddTodoDialog.vue'
 import ActionMenu from './components/ActionMenu.vue'
+import GuideDialog from './components/GuideDialog.vue'
 import { useTodoStore } from './stores/todoStore.js'
 import { useUiStore } from './stores/uiStore.js'
 import { useThemeStore } from './stores/themeStore.js'
@@ -44,7 +45,7 @@ async function handleExport() {
     <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
         <div class="flex items-center gap-3">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 dark:bg-slate-100 text-sm font-bold text-white dark:text-slate-900">T</span>
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 dark:bg-blue-600 text-sm font-bold text-white dark:text-white">T</span>
           <div>
             <h1 class="text-base font-semibold leading-5 text-slate-900 dark:text-slate-100">Todo Board</h1>
             <p class="text-xs text-slate-400 dark:text-slate-500">项目待办与完成统计</p>
@@ -65,6 +66,13 @@ async function handleExport() {
         </nav>
 
         <div class="flex items-center gap-2">
+          <button
+            type="button"
+            title="使用指南"
+            aria-label="使用指南"
+            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-700"
+            @click="ui.openGuide()"
+          >? 使用指南</button>
           <button
             type="button"
             :title="theme.isDark.value ? '切换到浅色模式' : '切换到暗黑模式'"
@@ -92,6 +100,8 @@ async function handleExport() {
       <StatsView v-else-if="tab === 'stats'" />
       <RecycleBinView v-else />
     </main>
+
+    <GuideDialog :open="ui.state.guideOpen" @close="ui.closeGuide()" />
 
     <AddProjectDialog :open="ui.state.addProjectOpen" :project="ui.state.editingProject" @close="ui.closeAddProject()" />
     <AddTodoDialog

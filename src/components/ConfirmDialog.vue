@@ -27,7 +27,7 @@ const emit = defineEmits(['confirm', 'cancel'])
         :disabled="busy"
         :class="[
           'rounded-xl px-5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50',
-          danger ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-slate-200'
+          danger ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-slate-900 dark:bg-blue-600 text-white dark:text-white hover:bg-slate-700 dark:hover:bg-blue-500'
         ]"
         @click="emit('confirm')"
       >{{ busy ? '处理中…' : confirmText }}</button>
