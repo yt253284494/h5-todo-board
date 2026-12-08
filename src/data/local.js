@@ -427,13 +427,25 @@ export async function getGanttData(year, month) {
   const monthStart = `${prefix}01`
   const monthEnd = `${prefix}${pad(daysInMonth)}`
 
-  // 只读取开始时间不晚于当月的待办：跨月延续与无开始时间的记录也落在此范围内。
-  const [projects, todos] = await Promise.all([
+  // 两条索引范围查询取并集：
+  //   plannedStart <= 月末 —— 覆盖有预计开始的待办（含跨月延续）
+  //   completedAt 落在当月 —— 覆盖无预计开始、但当月完成的待办（索引不收录 undefined 字段）
+  const [projects, byStart, byCompletion] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
     run([TODOS], 'readonly', (tx) =>
       tx.objectStore(TODOS).index('plannedStart').getAll(IDBKeyRange.upperBound(`${prefix}\uffff`))
+    ),
+    run([TODOS], 'readonly', (tx) =>
+      tx.objectStore(TODOS).index('completedAt').getAll(IDBKeyRange.bound(prefix, `${prefix}\uffff`))
     )
   ])
+
+  const seen = new Set()
+  const todos = [...byStart, ...byCompletion].filter((todo) => {
+    if (seen.has(todo.id)) return false
+    seen.add(todo.id)
+    return true
+  })
 
   const relevant = todos
     .filter((todo) => {

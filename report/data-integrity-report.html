@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo Board 数据正确性测试报告</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f8fb; color: #1e293b; line-height: 1.65; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; }
+  header { border-bottom: 1px solid #e2e8f0; padding-bottom: 28px; margin-bottom: 36px; }
+  h1 { font-size: 30px; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .sub { color: #64748b; font-size: 14px; }
+  h2 { font-size: 20px; margin: 44px 0 16px; padding-left: 12px; border-left: 4px solid #2563eb; }
+  h3 { font-size: 16px; margin: 28px 0 12px; color: #334155; }
+  p { margin: 10px 0; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px 24px; margin: 16px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; }
+  .kpi .label { font-size: 12px; color: #64748b; }
+  .kpi .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .good { color: #0f9d58; }
+  .bad { color: #e05a4f; }
+  .neutral { color: #64748b; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid #eef2f7; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+  tbody tr:hover { background: #fafcff; }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 13px; color: #0f172a; }
+  ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  .note { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 18px 0; font-size: 14px; }
+  .ok { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 18px 0; font-size: 14px; }
+  .err { background: #fef2f2; border-left: 4px solid #e05a4f; padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 18px 0; font-size: 14px; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid #e2e8f0; color: #94a3b8; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Todo Board 数据正确性测试报告</h1>
+  <div class="sub">测试日期：2026-12-08 · 对象：统计页与甘特图的索引查询改造 · 对照基线：<code>ec6c003</code>（全表扫描版）</div>
+</header>
+
+<h2>一、结论摘要</h2>
+<div class="grid">
+  <div class="kpi"><div class="label">getMonthStats 输出差异</div><div class="value good">0</div></div>
+  <div class="kpi"><div class="label">getGanttData 输出差异（修复前）</div><div class="value bad">29</div></div>
+  <div class="kpi"><div class="label">getGanttData 输出差异（修复后）</div><div class="value good">0</div></div>
+  <div class="kpi"><div class="label">汇总层 / UI 层差异</div><div class="value good">0</div></div>
+</div>
+<div class="err">
+  <strong>测试发现并修复了一个真实数据缺失问题：</strong>甘特图索引查询会漏掉「缺少 <code>plannedStart</code> 字段的已完成任务」。IndexedDB 索引不收录值为 <code>undefined</code> 的记录，因此仅靠 <code>plannedStart</code> 索引无法覆盖这类数据；基线版全表扫描可以读到。已改为双索引并集查询修复，复测输出与基线完全一致。
+</div>
+
+<h2>二、测试方法</h2>
+<div class="card">
+  <ul>
+    <li>在同一浏览器 origin 内直接 import 优化版源码模块，与逐字复刻的基线逻辑（<code>getAll()</code> + 原筛选）对比输出，排除环境差异。</li>
+    <li>种子数据：3 个项目、20 条待办，覆盖正常完成、月初/月末边界、上月与下月完成、软删除、跨月延续、未来开始、空/缺失 <code>plannedStart</code>、同日多类别与多优先级。</li>
+    <li>对 <code>getMonthStats</code> / <code>getGanttData</code> 的返回值做递归深度比较，逐路径记录差异；再验证 <code>useMonthStats</code> 合并汇总与页面 UI 展示。</li>
+    <li>headless Chrome + CDP 注入执行，模块 import 带时间戳绕开浏览器缓存。</li>
+  </ul>
+</div>
+
+<h2>三、发现的问题与修复</h2>
+<div class="card">
+  <h3>问题：缺少 plannedStart 的已完成任务被甘特图漏掉</h3>
+  <p>基线版读取 todos 全表后，用 <code>start = plannedStart || ''</code>、<code>end = completedAt</code> 判定与当月相交，因此「无开始时间但当月完成」的任务会出现在甘特图中。优化版改为 <code>plannedStart</code> 索引 <code>upperBound(prefix+\uffff)</code> 后，这类记录因字段为 <code>undefined</code> 不进入索引，被整条漏读。</p>
+  <p>种子数据中的「缺失开始字段-已完成」（<code>completedAt = 2026-12-18</code>）即命中此场景，首次测试产生 29 处级联差异（该任务缺失 + 后续条目位置错乱）。</p>
+  <h3>修复：双索引并集</h3>
+  <p><code>src/data/local.js · getGanttData</code> 改为两条索引范围查询按 id 去重取并集，再交给原有相交筛选统一过滤：</p>
+  <ul>
+    <li><code>plannedStart</code> 索引 <code>upperBound(prefix+\uffff)</code> —— 覆盖有预计开始的待办（含跨月延续）。</li>
+    <li><code>completedAt</code> 索引 <code>bound(prefix, prefix+\uffff)</code> —— 覆盖无预计开始、但当月完成的待办。</li>
+  </ul>
+  <p>并集后仍由同一段 <code>filter</code> 判定区间相交，因此不会引入基线不包含的记录；两条索引查询取代全表扫描，性能收益得以保留。</p>
+</div>
+
+<h2>四、验证结果</h2>
+<div class="card">
+<table>
+  <thead><tr><th>验证项</th><th>首次结果</th><th>修复后</th></tr></thead>
+  <tbody>
+    <tr><td>getMonthStats 完整输出（days / completions / 分类 / 优先级）</td><td class="good">0 差异</td><td class="good">0 差异</td></tr>
+    <tr><td>getGanttData 完整输出（分组 / 条目 / 排序）</td><td class="bad">29 差异</td><td class="good">0 差异</td></tr>
+    <tr><td>useMonthStats 汇总（总数 / 活跃天 / 类别 / 优先级 / 按日分组）</td><td>—</td><td class="good">0 差异</td></tr>
+    <tr><td>UI 层：统计日历非零格、甘特条形数与分组标签</td><td>—</td><td class="good">一致</td></tr>
+    <tr><td>构建验证（build / build:single）</td><td>—</td><td class="good">通过</td></tr>
+  </tbody>
+</table>
+<div class="ok">
+  修复后，20 条种子数据在统计页与甘特图上的输出与全表扫描基线逐字段一致：统计 10 条完成、8 个活跃日；甘特图 15 条任务、2 个分组；缺失开始字段的待办已正确显示。渲染层的汇总合并与 UI 展示也均与数据层对齐。
+</div>
+</div>
+
+<h2>五、边界覆盖明细</h2>
+<div class="card">
+<table>
+  <thead><tr><th>场景</th><th style="text-align:left">预期</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>当月正常完成</td><td style="text-align:left">统计 + 甘特都包含</td><td class="good">✓</td></tr>
+    <tr><td>月初 / 月末边界完成</td><td style="text-align:left">统计计入对应日期，甘特含于当月</td><td class="good">✓</td></tr>
+    <tr><td>上月完成 / 下月完成</td><td style="text-align:left">统计不计入当月</td><td class="good">✓</td></tr>
+    <tr><td>软删除记录</td><td style="text-align:left">统计与甘特都排除</td><td class="good">✓</td></tr>
+    <tr><td>已删除项目的记录</td><td style="text-align:left">甘特图不生成该项目分组</td><td class="good">✓</td></tr>
+    <tr><td>跨月延续（上月→本月、本月→明年）</td><td style="text-align:left">有交集即纳入甘特</td><td class="good">✓</td></tr>
+    <tr><td>未来开始（次年 1 月）</td><td style="text-align:left">不计入当月甘特</td><td class="good">✓</td></tr>
+    <tr><td>空 plannedStart（''）</td><td style="text-align:left">以终点判定相交</td><td class="good">✓</td></tr>
+    <tr><td>缺失 plannedStart（undefined）</td><td style="text-align:left">以 completedAt 兜底，不漏读</td><td class="good">✓ 修复后</td></tr>
+    <tr><td>已完成但无完成时间</td><td style="text-align:left">统计排除，甘特按计划时间显示</td><td class="good">✓</td></tr>
+    <tr><td>同日多类别 / 多优先级</td><td style="text-align:left">分类与优先级分别累计</td><td class="good">✓</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>六、说明</h2>
+<div class="note">
+  本次测试针对查询改造的<strong>数据等价性</strong>，而非性能（性能数据见 <code>performance-report.html</code>）。对比基线为改造前的全表扫描实现，逐字复刻其筛选与映射逻辑作为参照。测试数据为临时构造，仅用于验证，不会写入用户数据。
+</div>
+<ul>
+  <li>索引查询的性能收益见另一份性能测试报告；本次修复的并集查询增加一次索引范围读取，但仍不触发全表扫描。</li>
+  <li>构建产物：单文件 <code>todo-board.html</code> 219.72 kB。</li>
+</ul>
+
+<footer>报告由 headless Chrome + CDP 实测生成 · 种子数据与测试脚本均为临时文件，测试后已清理。</footer>
+</div>
+</body>
+</html>
