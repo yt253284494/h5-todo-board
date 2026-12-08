@@ -143,6 +143,20 @@ onMounted(() => gantt.load())
         role="img"
         aria-label="项目待办甘特图"
       >
+        <!-- 1. 分组底色（最底层） -->
+        <template v-for="row in rows.items" :key="`bg-${row.key}`">
+          <rect
+            v-if="row.type === 'group'"
+            x="0"
+            :y="row.y"
+            :width="CHART_X + CHART_W"
+            :height="GROUP_H - 4"
+            rx="6"
+            class="fill-slate-50 dark:fill-slate-800/70"
+          />
+        </template>
+
+        <!-- 2. 日期网格与刻度 -->
         <g v-for="day in ticks" :key="`tick-${day}`">
           <line
             :x1="CHART_X + (day - 1) * dayWidth"
@@ -159,16 +173,28 @@ onMounted(() => gantt.load())
           >{{ day }}日</text>
         </g>
 
+        <!-- 3. 今天线：盖在底色与网格之上，但位于任务条之下 -->
+        <g v-if="todayDay" pointer-events="none">
+          <line
+            :x1="todayX"
+            :x2="todayX"
+            :y1="30"
+            :y2="rows.height"
+            class="stroke-blue-500 dark:stroke-blue-400"
+            stroke-width="2"
+            stroke-dasharray="4 3"
+            opacity="0.85"
+          />
+          <text
+            :x="todayX + 4"
+            :y="14"
+            class="fill-blue-600 dark:fill-blue-400 text-[10px] font-semibold"
+          >今天</text>
+        </g>
+
+        <!-- 4. 标题与任务条（最上层） -->
         <template v-for="row in rows.items" :key="row.key">
           <g v-if="row.type === 'group'">
-            <rect
-              x="0"
-              :y="row.y"
-              :width="CHART_X + CHART_W"
-              :height="GROUP_H - 4"
-              rx="6"
-              class="fill-slate-50 dark:fill-slate-800/70"
-            />
             <text
               x="12"
               :y="row.y + 20"
@@ -196,25 +222,6 @@ onMounted(() => gantt.load())
             </g>
           </g>
         </template>
-
-        <!-- 今天线最后绘制，确保盖在分组底色与任务条之上 -->
-        <g v-if="todayDay" pointer-events="none">
-          <line
-            :x1="todayX"
-            :x2="todayX"
-            :y1="30"
-            :y2="rows.height"
-            class="stroke-blue-500 dark:stroke-blue-400"
-            stroke-width="2"
-            stroke-dasharray="4 3"
-            opacity="0.85"
-          />
-          <text
-            :x="todayX + 4"
-            :y="14"
-            class="fill-blue-600 dark:fill-blue-400 text-[10px] font-semibold"
-          >今天</text>
-        </g>
       </svg>
 
       <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 dark:border-slate-800 pt-3">
@@ -222,7 +229,7 @@ onMounted(() => gantt.load())
           <span :class="['h-2.5 w-2.5 rounded-sm', item.dot]"></span>
           {{ item.label }}
         </span>
-        <span class="ml-auto text-xs text-slate-400 dark:text-slate-500">条形起止：预计开始 → 预计结束 / 实际完成；已完成项在左侧标注 (已完成)，蓝色虚线为今天</span>
+        <span class="ml-auto text-xs text-slate-400 dark:text-slate-500">条形起止：预计开始 → 预计结束 / 实际完成</span>
       </div>
     </div>
   </section>
