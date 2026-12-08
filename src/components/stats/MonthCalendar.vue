@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { categoryColor } from '../utils/category.js'
+import { categoryColor } from '../../utils/category.js'
 
 const props = defineProps({
   year: { type: Number, required: true },

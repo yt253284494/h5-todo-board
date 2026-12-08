@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { themeFor } from '../utils/theme.js'
+import { themeFor } from '../../utils/theme.js'
 
 const props = defineProps({
   project: { type: Object, required: true }

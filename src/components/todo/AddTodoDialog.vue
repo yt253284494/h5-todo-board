@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import BaseDialog from './BaseDialog.vue'
-import ProjectPicker from './ProjectPicker.vue'
-import { useTodoStore } from '../stores/todoStore.js'
-import { PRESET_CATEGORIES, categoryColor, displayCategory } from '../utils/category.js'
+import BaseDialog from '../base/BaseDialog.vue'
+import ProjectPicker from '../base/ProjectPicker.vue'
+import { useTodoStore } from '../../stores/todoStore.js'
+import { PRESET_CATEGORIES, categoryColor, displayCategory } from '../../utils/category.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },

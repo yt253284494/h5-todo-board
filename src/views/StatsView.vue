@@ -1,9 +1,9 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import MonthCalendar from '../components/MonthCalendar.vue'
-import CompletionLineChart from '../components/CompletionLineChart.vue'
-import DayDetailDialog from '../components/DayDetailDialog.vue'
-import { useMonthStats } from '../composables/useMonthStats.js'
+import MonthCalendar from '../components/stats/MonthCalendar.vue'
+import CompletionLineChart from '../components/stats/CompletionLineChart.vue'
+import DayDetailDialog from '../components/stats/DayDetailDialog.vue'
+import { useMonthStats } from '../stores/useMonthStats.js'
 
 const stats = useMonthStats()
 const selectedDate = ref('')

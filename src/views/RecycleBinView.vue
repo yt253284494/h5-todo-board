@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import ConfirmDialog from '../components/ConfirmDialog.vue'
+import ConfirmDialog from '../components/base/ConfirmDialog.vue'
 import { categoryColor, displayCategory } from '../utils/category.js'
 import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.js'
 import { useTodoStore } from '../stores/todoStore.js'

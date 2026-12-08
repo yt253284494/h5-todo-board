@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { themeFor } from '../utils/theme.js'
+import { themeFor } from '../../utils/theme.js'
 
 const props = defineProps({
   modelValue: { type: [Number, String], default: '' },

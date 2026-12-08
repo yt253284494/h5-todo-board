@@ -1,5 +1,5 @@
 <script setup>
-import { categoryColor, displayCategory } from '../utils/category.js'
+import { categoryColor, displayCategory } from '../../utils/category.js'
 
 defineProps({
   todo: { type: Object, required: true }

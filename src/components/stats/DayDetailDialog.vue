@@ -1,6 +1,6 @@
 <script setup>
-import BaseDialog from './BaseDialog.vue'
-import { categoryColor, displayCategory } from '../utils/category.js'
+import BaseDialog from '../base/BaseDialog.vue'
+import { categoryColor, displayCategory } from '../../utils/category.js'
 
 defineProps({
   open: { type: Boolean, default: false },

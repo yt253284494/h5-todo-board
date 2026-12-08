@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import ProjectCard from '../components/ProjectCard.vue'
-import ProjectTodosDialog from '../components/ProjectTodosDialog.vue'
+import ProjectCard from '../components/project/ProjectCard.vue'
+import ProjectTodosDialog from '../components/project/ProjectTodosDialog.vue'
 import { useTodoStore } from '../stores/todoStore.js'
 import { useUiStore } from '../stores/uiStore.js'
 

@@ -1,5 +1,5 @@
 <script setup>
-import BaseDialog from './BaseDialog.vue'
+import BaseDialog from '../base/BaseDialog.vue'
 
 defineProps({
   open: { type: Boolean, default: false }

@@ -1,12 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import BaseDialog from './BaseDialog.vue'
-import ConfirmDialog from './ConfirmDialog.vue'
-import CompletionTimeDialog from './CompletionTimeDialog.vue'
-import TodoItemRow from './TodoItemRow.vue'
-import { listProjectTodos } from '../data/local.js'
-import { useTodoStore } from '../stores/todoStore.js'
-import { groupTodosByWeek } from '../utils/week.js'
+import BaseDialog from '../base/BaseDialog.vue'
+import ConfirmDialog from '../base/ConfirmDialog.vue'
+import CompletionTimeDialog from '../todo/CompletionTimeDialog.vue'
+import TodoItemRow from '../todo/TodoItemRow.vue'
+import { listProjectTodos } from '../../data/local.js'
+import { useTodoStore } from '../../stores/todoStore.js'
+import { groupTodosByWeek } from '../../utils/week.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
