@@ -139,7 +139,7 @@ onMounted(() => gantt.load())
     <div v-else class="overflow-x-auto rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
       <svg
         :viewBox="`0 0 ${CHART_X + CHART_W + 16} ${rows.height}`"
-        class="w-full min-w-[900px]"
+        class="w-full min-w-225"
         role="img"
         aria-label="项目待办甘特图"
       >

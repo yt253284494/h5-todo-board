@@ -54,7 +54,7 @@ const areaPath = computed(() => {
     </div>
 
     <div class="w-full overflow-x-auto">
-      <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-56 w-full min-w-[600px]" role="img" aria-label="每日完成数量折线图">
+      <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-56 w-full min-w-150" role="img" aria-label="每日完成数量折线图">
         <line
           v-for="tick in yTicks"
           :key="`grid-${tick}`"
