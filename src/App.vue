@@ -60,7 +60,7 @@ async function handleExport() {
             :key="item.key"
             type="button"
             :class="[
-              'rounded-lg px-5 py-2 text-sm font-medium transition',
+              'rounded-lg px-5 py-2 text-sm font-medium transition-colors',
               tab === item.key ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             ]"
             @click="tab = item.key"
@@ -72,14 +72,14 @@ async function handleExport() {
             type="button"
             title="使用指南"
             aria-label="使用指南"
-            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-700"
+            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700"
             @click="ui.openGuide()"
           >? 使用指南</button>
           <button
             type="button"
             :title="theme.isDark.value ? '切换到浅色模式' : '切换到暗黑模式'"
             :aria-label="theme.isDark.value ? '切换到浅色模式' : '切换到暗黑模式'"
-            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-700"
+            class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700"
             @click="theme.toggleTheme()"
           >{{ theme.isDark.value ? '☀ 浅色' : '☾ 暗黑' }}</button>
           <ActionMenu

@@ -35,7 +35,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
     <button
       type="button"
       :aria-expanded="open"
-      class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-left text-sm text-slate-800 dark:text-slate-200 outline-none transition hover:border-slate-300 dark:hover:border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-left text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors hover:border-slate-300 dark:hover:border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       @click.stop="toggle"
     >
       <span class="flex min-w-0 items-center gap-2">
@@ -57,7 +57,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
         :key="project.id"
         type="button"
         :class="[
-          'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition',
+          'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
           modelValue === project.id ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
         ]"
         @click.stop="select(project)"

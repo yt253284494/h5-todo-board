@@ -56,13 +56,13 @@ function submit() {
       <button
         type="button"
         :disabled="busy"
-        class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
+        class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
         @click="emit('close')"
       >取消</button>
       <button
         type="button"
         :disabled="busy || !isValid"
-        class="rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2 text-sm font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+        class="rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2 text-sm font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
         @click="submit"
       >{{ busy ? '处理中…' : '确认完成' }}</button>
     </template>

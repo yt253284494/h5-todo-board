@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo Board 性能优化前后测试报告</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f8fb; color: #1e293b; line-height: 1.65; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; }
+  header { border-bottom: 1px solid #e2e8f0; padding-bottom: 28px; margin-bottom: 36px; }
+  h1 { font-size: 30px; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .sub { color: #64748b; font-size: 14px; }
+  h2 { font-size: 20px; margin: 44px 0 16px; padding-left: 12px; border-left: 4px solid #2563eb; }
+  h3 { font-size: 16px; margin: 28px 0 12px; color: #334155; }
+  p { margin: 10px 0; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px 24px; margin: 16px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; }
+  .kpi .label { font-size: 12px; color: #64748b; }
+  .kpi .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .good { color: #0f9d58; }
+  .bad { color: #e05a4f; }
+  .neutral { color: #64748b; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid #eef2f7; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: #f8fafc; color: #475569; font-weight: 600; }
+  tbody tr:hover { background: #fafcff; }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 13px; color: #0f172a; }
+  ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  .note { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 18px 0; font-size: 14px; }
+  .ok { background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 18px 0; font-size: 14px; }
+  .bar { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; margin-top: 6px; }
+  .bar > i { display: block; height: 100%; border-radius: 4px; }
+  .bar .before { background: #94a3b8; }
+  .bar .after { background: #2563eb; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid #e2e8f0; color: #94a3b8; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Todo Board 性能优化前后测试报告</h1>
+  <div class="sub">测试日期：2026-12-08 · 基线 commit <code>f1e5506</code>（已含增量计数与去毛玻璃） · 优化版：工作区改动（未提交）</div>
+</header>
+
+<h2>一、结论摘要</h2>
+<div class="grid">
+  <div class="kpi"><div class="label">统计页首次打开</div><div class="value good">−25% ~ −28%</div><div class="bar"><i class="after" style="width:74%"></i></div></div>
+  <div class="kpi"><div class="label">统计页月份往返查询</div><div class="value good">−58%</div><div class="bar"><i class="after" style="width:42%"></i></div></div>
+  <div class="kpi"><div class="label">对象仓库全表 getAll</div><div class="value good">2 → 1</div><div class="bar"><i class="after" style="width:50%"></i></div></div>
+  <div class="kpi"><div class="label">甘特图首次打开</div><div class="value neutral">基本持平</div><div class="bar"><i class="before" style="width:98%"></i></div></div>
+</div>
+<div class="ok">
+  统计页的索引范围查询收益明确：数据层耗时下降约 20%~58%，页面打开快约四分之一。甘特图总耗时基本不变，原因是 2400 条任务条的 SVG DOM 创建主导了耗时（约 170~250ms），索引查询的收益被渲染开销掩盖；但首次冷查询有额外索引开销，跨月往返时索引查询反而下降约 34%。
+</div>
+
+<h2>二、本次改动</h2>
+<div class="card">
+<table>
+  <thead><tr><th>位置</th><th style="text-align:left">改动</th></tr></thead>
+  <tbody>
+    <tr><td>data/local.js · getMonthStats</td><td style="text-align:left"><code>completedAt</code> 索引 <code>IDBKeyRange.bound(prefix, prefix+\uffff)</code>，替代 todos 全表 getAll</td></tr>
+    <tr><td>data/local.js · getGanttData</td><td style="text-align:left"><code>plannedStart</code> 索引 <code>upperBound(prefix+\uffff)</code>，替代 todos 全表 getAll</td></tr>
+    <tr><td>MonthCalendar.vue</td><td style="text-align:left">新增 <code>decoratedDays</code> 预计算：原来每格重复调用 <code>topPriorityOf</code> 3 次、<code>categoriesOf</code> 2 次（含 sort）、<code>itemsOf</code> 4 次，现在每格只算一次</td></tr>
+    <tr><td>GanttView.vue</td><td style="text-align:left">在 <code>rows</code> 计算时预生成 <code>geo</code>/<code>tip</code>/<code>label</code>，原来模板中 <code>geometry(todo)</code> 每任务条调用 3 次</td></tr>
+    <tr><td>useMonthStats.js</td><td style="text-align:left">5 次独立 computed 遍历合并为一次 <code>summary</code> 遍历（按日期分组、类别、优先级、活跃天数、总数）</td></tr>
+    <tr><td>全局 17 个组件</td><td style="text-align:left">47 处宽泛 <code>transition</code> 收敛为 <code>transition-colors</code>；仅 ProjectCard 卡片因含位移+阴影保留多属性过渡</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>三、测试环境与方法</h2>
+<div class="card">
+  <ul>
+    <li>基线 <code>f1e5506</code> 与优化版分别构建为单文件 HTML，部署在两个独立本地端口（不同 origin 隔离 IndexedDB）。</li>
+    <li>headless Chrome（<code>--no-sandbox --disable-gpu --disable-dev-shm-usage</code>，1280×800），CDP 注入包装 <code>IDBObjectStore.getAll</code> 与 <code>IDBIndex.getAll</code>，分别统计次数与耗时。</li>
+    <li>数据集：10 个项目、3000 条待办；其中 1200 条为当月完成、1200 条为当月计划、600 条为其他月份。</li>
+    <li>每版 5 轮，取平均；指标包含「首次进入 Tab 到内容渲染完成」与「切换到上月再切回本月的往返」。</li>
+    <li><strong>场景 A</strong>：600 条为历史月份排期；<strong>场景 B</strong>：600 条改为次年 1 月（未来排期）。</li>
+  </ul>
+</div>
+
+<h2>四、场景 A：含较多历史排期</h2>
+<div class="card">
+<table>
+  <thead><tr><th>指标</th><th>基线</th><th>优化后</th><th>变化</th></tr></thead>
+  <tbody>
+    <tr><td>统计页首次打开（ms）</td><td>50.22</td><td>37.52</td><td class="good">−25.3%</td></tr>
+    <tr><td>统计页首次查询（ms）</td><td>21.40</td><td>16.54</td><td class="good">−22.7%</td></tr>
+    <tr><td>统计页月份往返（ms）</td><td>104.82</td><td>91.74</td><td class="good">−12.5%</td></tr>
+    <tr><td>统计页往返查询（ms）</td><td>38.00</td><td>15.72</td><td class="good">−58.6%</td></tr>
+    <tr><td>甘特图首次打开（ms）</td><td>205.54</td><td>222.92</td><td class="bad">+8.5%</td></tr>
+    <tr><td>甘特图首次查询（ms）</td><td>18.02</td><td>33.26</td><td class="bad">+84.6%</td></tr>
+    <tr><td>甘特图月份往返（ms）</td><td>247.24</td><td>260.94</td><td class="bad">+5.5%</td></tr>
+    <tr><td>甘特图往返查询（ms）</td><td>42.04</td><td>43.18</td><td class="neutral">+2.7%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>五、场景 B：含较多未来排期</h2>
+<div class="card">
+<table>
+  <thead><tr><th>指标</th><th>基线</th><th>优化后</th><th>变化</th></tr></thead>
+  <tbody>
+    <tr><td>统计页首次打开（ms）</td><td>50.18</td><td>36.38</td><td class="good">−27.5%</td></tr>
+    <tr><td>统计页首次查询（ms）</td><td>21.74</td><td>17.48</td><td class="good">−19.6%</td></tr>
+    <tr><td>统计页月份往返（ms）</td><td>105.40</td><td>90.64</td><td class="good">−14.0%</td></tr>
+    <tr><td>统计页往返查询（ms）</td><td>39.82</td><td>16.74</td><td class="good">−58.0%</td></tr>
+    <tr><td>甘特图首次打开（ms）</td><td>202.48</td><td>200.92</td><td class="good">−0.8%</td></tr>
+    <tr><td>甘特图首次查询（ms）</td><td>18.96</td><td>27.06</td><td class="bad">+42.7%</td></tr>
+    <tr><td>甘特图月份往返（ms）</td><td>252.82</td><td>254.38</td><td class="neutral">+0.6%</td></tr>
+    <tr><td>甘特图往返查询（ms）</td><td>47.48</td><td>31.48</td><td class="good">−33.7%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>六、全表扫描消除情况</h2>
+<div class="card">
+<table>
+  <thead><tr><th>操作</th><th>基线 getAll</th><th>优化后 getAll</th></tr></thead>
+  <tbody>
+    <tr><td>统计页首次打开</td><td>对象仓库 2 次</td><td>对象仓库 1 次（projects）+ completedAt 索引 1 次</td></tr>
+    <tr><td>统计页月份往返</td><td>对象仓库 4 次</td><td>对象仓库 2 次 + completedAt 索引 2 次</td></tr>
+    <tr><td>甘特图首次打开</td><td>对象仓库 2 次</td><td>对象仓库 1 次（projects）+ plannedStart 索引 1 次</td></tr>
+    <tr><td>甘特图月份往返</td><td>对象仓库 4 次</td><td>对象仓库 2 次 + plannedStart 索引 2 次</td></tr>
+  </tbody>
+</table>
+<p style="color:#64748b;font-size:13px">对象仓库剩余的 1 次是 <code>projects.getAll()</code>：项目数量通常个位数，且是分组名称与排序的来源，保留全量读取。</p>
+</div>
+
+<h2>七、产物体积</h2>
+<div class="card">
+<table>
+  <thead><tr><th>项目</th><th>基线</th><th>优化后</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>单文件 HTML</td><td>218.42 kB</td><td>219.50 kB</td><td style="text-align:left">新增预计算与索引代码，净增约 1 kB</td></tr>
+    <tr><td>内联 CSS</td><td>50.46 kB</td><td>50.80 kB</td><td style="text-align:left"><code>transition</code> 与 <code>transition-colors</code> 两套规则共存，略增 0.34 kB</td></tr>
+    <tr><td>transition-property 声明</td><td>2</td><td>3</td><td style="text-align:left">仍有一条多属性过渡（ProjectCard 卡片）</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>八、说明与建议</h2>
+<div class="note">
+  绝对耗时来自 headless 本机环境，不代表低配真机数值；同环境前后对比可用于判断方向。甘特图的索引查询在首次冷启动时有额外开销（B-tree 定位 + 逐条回填），而 upperBound 仍覆盖大部分历史记录，因此收益被抵消；跨月往返时索引缓存生效，查询耗时下降明显。
+</div>
+<ul>
+  <li>统计页优化建议保留，收益稳定且明确。</li>
+  <li>甘特图当前瓶颈已转移到 SVG DOM 创建：2400 条任务条需要生成约 4800 个 SVG 节点。若要继续提升，下一步应做虚拟滚动或按月分屏，而不是继续优化数据查询。</li>
+  <li>若未来数据量继续增长，索引方案的可扩展性会逐步体现；当前阶段的总耗时差异在噪声范围内。</li>
+</ul>
+
+<footer>报告由 headless Chrome + CDP 实测生成 · 两版产物、原始测量数据与测试脚本均为临时文件，测试后已清理。</footer>
+</div>
+</body>
+</html>

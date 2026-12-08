@@ -38,7 +38,7 @@ const emit = defineEmits(['close'])
     </ul>
 
     <template #footer>
-      <button type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition hover:bg-slate-200 dark:hover:bg-slate-700" @click="emit('close')">关闭</button>
+      <button type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700" @click="emit('close')">关闭</button>
     </template>
   </BaseDialog>
 </template>

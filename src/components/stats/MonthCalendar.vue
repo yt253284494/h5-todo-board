@@ -16,21 +16,24 @@ const leadingBlanks = computed(() =>
   (new Date(Date.UTC(props.year, props.month - 1, 1)).getUTCDay() + 6) % 7
 )
 
-function itemsOf(date) {
-  return props.completionsByDate.get(date) ?? []
-}
-
-function categoriesOf(day) {
-  return Object.entries(day.byCategory ?? {}).sort((a, b) => b[1] - a[1])
-}
-
-// 当日完成项中最高优先级的配色，用于格子边框与角标
-function topPriorityOf(day) {
-  const buckets = day.byPriority ?? {}
-  const order = ['urgent', 'high', 'medium', 'low']
-  const key = order.find((item) => buckets[item] > 0)
-  return key ? priorityColor(key) : null
-}
+// 一次遍历把每格的类别、优先级配色与完成项准备好，避免模板里重复计算。
+const decoratedDays = computed(() =>
+  props.days.map((day) => {
+    const items = props.completionsByDate.get(day.date) ?? []
+    const categories = Object.entries(day.byCategory ?? {})
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({ name, count, color: categoryColor(name) }))
+    const buckets = day.byPriority ?? {}
+    const topKey = ['urgent', 'high', 'medium', 'low'].find((key) => buckets[key] > 0)
+    return {
+      ...day,
+      categories,
+      top: topKey ? priorityColor(topKey) : null,
+      visibleItems: items.slice(0, 2).map((item) => ({ ...item, dot: priorityColor(item.priority).dot })),
+      moreCount: Math.max(0, items.length - 2)
+    }
+  })
+)
 </script>
 
 <template>
@@ -38,9 +41,9 @@ function topPriorityOf(day) {
     <div class="mb-5 flex items-center justify-between">
       <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">完成日历</h2>
       <div class="flex items-center gap-2">
-        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-400 transition hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('prev')">&larr;</button>
+        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('prev')">&larr;</button>
         <span class="min-w-28 text-center text-sm font-semibold text-slate-800 dark:text-slate-200">{{ year }} 年 {{ month }} 月</span>
-        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-400 transition hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('next')">&rarr;</button>
+        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('next')">&rarr;</button>
       </div>
     </div>
 
@@ -49,13 +52,13 @@ function topPriorityOf(day) {
       <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-32 rounded-xl bg-slate-50/60 dark:bg-slate-800/60"></div>
 
       <button
-        v-for="day in days"
+        v-for="day in decoratedDays"
         :key="day.date"
         type="button"
         :class="[
-          'flex min-h-32 flex-col rounded-xl border p-2.5 text-left transition',
-          day.count > 0 && topPriorityOf(day)
-            ? topPriorityOf(day).cell
+          'flex min-h-32 flex-col rounded-xl border p-2.5 text-left transition-colors',
+          day.count > 0 && day.top
+            ? day.top.cell
             : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
         ]"
         :aria-label="`${day.date}，完成 ${day.count} 项`"
@@ -63,23 +66,23 @@ function topPriorityOf(day) {
       >
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ day.day }}</span>
-          <span v-if="day.count" :class="['rounded-full px-2 py-0.5 text-xs font-semibold text-white', topPriorityOf(day)?.chip ?? 'bg-blue-600']">{{ day.count }}</span>
+          <span v-if="day.count" :class="['rounded-full px-2 py-0.5 text-xs font-semibold text-white', day.top?.chip ?? 'bg-blue-600']">{{ day.count }}</span>
         </div>
-        <div v-if="categoriesOf(day).length" class="mt-1.5 flex flex-wrap gap-1">
+        <div v-if="day.categories.length" class="mt-1.5 flex flex-wrap gap-1">
           <span
-            v-for="[name, count] in categoriesOf(day)"
-            :key="name"
-            :class="['inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(name).badge]"
+            v-for="category in day.categories"
+            :key="category.name"
+            :class="['inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', category.color.badge]"
           >
-            <span :class="['h-1.5 w-1.5 rounded-full', categoryColor(name).dot]"></span>{{ name }} {{ count }}
+            <span :class="['h-1.5 w-1.5 rounded-full', category.color.dot]"></span>{{ category.name }} {{ category.count }}
           </span>
         </div>
         <div class="mt-2 min-w-0 space-y-1">
-          <p v-for="item in itemsOf(day.date).slice(0, 2)" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600 dark:text-slate-400">
-            <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', priorityColor(item.priority).dot]"></span>
+          <p v-for="item in day.visibleItems" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600 dark:text-slate-400">
+            <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', item.dot]"></span>
             <span class="truncate">{{ item.title }}</span>
           </p>
-          <p v-if="itemsOf(day.date).length > 2" class="text-xs text-slate-400 dark:text-slate-500">还有 {{ itemsOf(day.date).length - 2 }} 项</p>
+          <p v-if="day.moreCount" class="text-xs text-slate-400 dark:text-slate-500">还有 {{ day.moreCount }} 项</p>
         </div>
       </button>
     </div>

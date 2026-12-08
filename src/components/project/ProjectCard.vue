@@ -44,7 +44,7 @@ const theme = computed(() => themeFor(props.project.colorKey))
       </button>
       <button
         type="button"
-        class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200"
+        class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200"
         @click="emit('open', project)"
       >查看 &rarr;</button>
     </div>

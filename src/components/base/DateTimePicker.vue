@@ -94,7 +94,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
     <button
       type="button"
       :class="[
-        'flex w-full items-center justify-between gap-3 rounded-xl border bg-white dark:bg-slate-900 px-4 py-3 text-left transition',
+        'flex w-full items-center justify-between gap-3 rounded-xl border bg-white dark:bg-slate-900 px-4 py-3 text-left transition-colors',
         open ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
       ]"
       @click="open = !open"
@@ -105,9 +105,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
 
     <div v-if="open" class="mt-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 p-4">
       <div class="mb-3 flex items-center justify-between">
-        <button type="button" class="rounded-lg px-2 py-1 text-sm text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800" @click="shiftMonth(-1)">&larr;</button>
+        <button type="button" class="rounded-lg px-2 py-1 text-sm text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="shiftMonth(-1)">&larr;</button>
         <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ viewYear }} 年 {{ viewMonth }} 月</span>
-        <button type="button" class="rounded-lg px-2 py-1 text-sm text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800" @click="shiftMonth(1)">&rarr;</button>
+        <button type="button" class="rounded-lg px-2 py-1 text-sm text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="shiftMonth(1)">&rarr;</button>
       </div>
 
       <div class="grid grid-cols-7 gap-1">
@@ -118,7 +118,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
           type="button"
           :data-date="cell.date"
           :class="[
-            'h-9 rounded-lg text-xs transition',
+            'h-9 rounded-lg text-xs transition-colors',
             cell.date === date
               ? 'bg-slate-900 dark:bg-blue-600 font-semibold text-white dark:text-white'
               : cell.inMonth
@@ -132,7 +132,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
       <div class="mt-4 border-t border-slate-100 dark:border-slate-800 pt-3">
         <div class="mb-2 flex items-center justify-between gap-3">
           <p class="text-xs font-medium text-slate-500 dark:text-slate-400">完成时间（时:分:秒）</p>
-          <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 transition hover:text-blue-700 dark:hover:text-blue-300" @click="useNow">使用当前时间</button>
+          <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 transition-colors hover:text-blue-700 dark:hover:text-blue-300" @click="useNow">使用当前时间</button>
         </div>
         <div class="flex items-center gap-2">
           <label v-for="field in ['hour', 'minute', 'second']" :key="field" class="flex flex-1 flex-col items-center gap-1">
@@ -142,7 +142,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
               type="text"
               inputmode="numeric"
               maxlength="2"
-              class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-mono text-sm text-slate-800 dark:text-slate-200 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              class="w-full rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-center font-mono text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               @input="onTimeInput(field, $event)"
               @blur="onTimeBlur(field, $event)"
             />
@@ -151,7 +151,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
       </div>
 
       <div class="mt-4 flex items-center justify-end">
-        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-4 py-1.5 text-xs font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500" @click="open = false">完成</button>
+        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-4 py-1.5 text-xs font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="open = false">完成</button>
       </div>
     </div>
   </div>

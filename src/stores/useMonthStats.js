@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { getMonthStats } from '../data/local.js'
 import { categoryColor, displayCategory } from '../utils/category.js'
-import { PRIORITIES, normalizePriority, priorityColor, priorityLabel } from '../utils/priority.js'
+import { PRIORITIES, normalizePriority, priorityColor } from '../utils/priority.js'
 
 export function useMonthStats() {
   const today = new Date()
@@ -12,44 +12,42 @@ export function useMonthStats() {
   const loading = ref(false)
   const error = ref('')
 
-  const completionsByDate = computed(() => {
-    const map = new Map()
+  // 一次遍历同时汇总按日期分组、类别分布、优先级分布与活跃天数。
+  const summary = computed(() => {
+    const byDate = new Map()
+    const categoryCounts = new Map()
+    const priorityCounts = new Map()
     for (const item of completions.value) {
-      if (!map.has(item.date)) map.set(item.date, [])
-      map.get(item.date).push(item)
-    }
-    return map
-  })
-
-  const totalCompleted = computed(() => completions.value.length)
-  const activeDays = computed(() => days.value.filter((day) => day.count > 0).length)
-
-  const categoryTotals = computed(() => {
-    const counts = new Map()
-    for (const item of completions.value) {
+      if (!byDate.has(item.date)) byDate.set(item.date, [])
+      byDate.get(item.date).push(item)
       const name = displayCategory(item.category)
-      counts.set(name, (counts.get(name) ?? 0) + 1)
+      categoryCounts.set(name, (categoryCounts.get(name) ?? 0) + 1)
+      const key = normalizePriority(item.priority)
+      priorityCounts.set(key, (priorityCounts.get(key) ?? 0) + 1)
     }
-    return [...counts.entries()]
-      .map(([name, count]) => ({ name, count, color: categoryColor(name) }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    return {
+      byDate,
+      total: completions.value.length,
+      activeDays: days.value.filter((day) => day.count > 0).length,
+      categoryTotals: [...categoryCounts.entries()]
+        .map(([name, count]) => ({ name, count, color: categoryColor(name) }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+      priorityTotals: PRIORITIES
+        .filter((item) => priorityCounts.get(item.key))
+        .map((item) => ({
+          key: item.key,
+          name: item.label,
+          count: priorityCounts.get(item.key),
+          color: priorityColor(item.key)
+        }))
+    }
   })
 
-  const priorityTotals = computed(() => {
-    const counts = new Map()
-    for (const item of completions.value) {
-      const key = normalizePriority(item.priority)
-      counts.set(key, (counts.get(key) ?? 0) + 1)
-    }
-    return PRIORITIES
-      .filter((item) => counts.get(item.key))
-      .map((item) => ({
-        key: item.key,
-        name: item.label,
-        count: counts.get(item.key),
-        color: priorityColor(item.key)
-      }))
-  })
+  const completionsByDate = computed(() => summary.value.byDate)
+  const totalCompleted = computed(() => summary.value.total)
+  const activeDays = computed(() => summary.value.activeDays)
+  const categoryTotals = computed(() => summary.value.categoryTotals)
+  const priorityTotals = computed(() => summary.value.priorityTotals)
 
   async function load() {
     loading.value = true

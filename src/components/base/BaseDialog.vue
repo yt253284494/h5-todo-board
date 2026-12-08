@@ -48,7 +48,7 @@ onBeforeUnmount(releaseLayer)
           <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ title }}</h2>
           <button
             type="button"
-            class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 dark:text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-300"
+            class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 dark:text-slate-500 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-300"
             aria-label="关闭"
             @click="emit('close')"
           >

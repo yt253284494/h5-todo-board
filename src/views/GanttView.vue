@@ -41,7 +41,15 @@ const rows = computed(() => {
     items.push({ type: 'group', key: `group-${group.id}`, name: group.name, y })
     y += GROUP_H
     for (const todo of group.todos) {
-      items.push({ type: 'todo', key: `todo-${todo.id}`, todo, y })
+      items.push({
+        type: 'todo',
+        key: `todo-${todo.id}`,
+        todo,
+        y,
+        geo: geometry(todo),
+        tip: tooltip(todo),
+        label: rowLabel(todo)
+      })
       y += ROW_H
     }
   }
@@ -120,11 +128,11 @@ onMounted(() => gantt.load())
           本月 <strong class="text-slate-900 dark:text-slate-100">{{ gantt.total.value }}</strong> 项 · 已完成 <strong class="text-slate-900 dark:text-slate-100">{{ gantt.doneCount.value }}</strong> 项
         </span>
         <div class="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 p-1 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
-          <button type="button" class="rounded-md px-2.5 py-1 text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800" title="上个月" @click="gantt.shift(-1)">&larr;</button>
+          <button type="button" class="rounded-md px-2.5 py-1 text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" title="上个月" @click="gantt.shift(-1)">&larr;</button>
           <span class="min-w-24 text-center text-xs font-medium text-slate-700 dark:text-slate-200">{{ gantt.year.value }} 年 {{ gantt.month.value }} 月</span>
-          <button type="button" class="rounded-md px-2.5 py-1 text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800" title="下个月" @click="gantt.shift(1)">&rarr;</button>
+          <button type="button" class="rounded-md px-2.5 py-1 text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" title="下个月" @click="gantt.shift(1)">&rarr;</button>
         </div>
-        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3.5 py-1.5 font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500" @click="gantt.backToToday()">回到本月</button>
+        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3.5 py-1.5 font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="gantt.backToToday()">回到本月</button>
       </div>
     </div>
 
@@ -206,18 +214,18 @@ onMounted(() => gantt.load())
               x="20"
               :y="row.y + 22"
               class="fill-slate-600 dark:fill-slate-300 text-[11px]"
-            >{{ rowLabel(row.todo) }}</text>
-            <g v-if="geometry(row.todo)">
+            >{{ row.label }}</text>
+            <g v-if="row.geo">
               <rect
-                :x="geometry(row.todo).x"
+                :x="row.geo.x"
                 :y="row.y + 6"
-                :width="geometry(row.todo).width"
+                :width="row.geo.width"
                 :height="ROW_H - 14"
                 rx="5"
                 :class="FILL[row.todo.priority]"
                 opacity="0.9"
               >
-                <title>{{ tooltip(row.todo) }}</title>
+                <title>{{ row.tip }}</title>
               </rect>
             </g>
           </g>

@@ -422,15 +422,18 @@ export async function exportSnapshot() {
 // 甘特图：返回与指定月份有交集的待办，按项目分组。
 // 条形区间为「预计开始 → 预计结束」，已完成的改用实际完成时间作为终点。
 export async function getGanttData(year, month) {
-  const [projects, todos] = await Promise.all([
-    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
-  ])
-
   const prefix = `${year}-${pad(month)}-`
   const daysInMonth = new Date(year, month, 0).getDate()
   const monthStart = `${prefix}01`
   const monthEnd = `${prefix}${pad(daysInMonth)}`
+
+  // 只读取开始时间不晚于当月的待办：跨月延续与无开始时间的记录也落在此范围内。
+  const [projects, todos] = await Promise.all([
+    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run([TODOS], 'readonly', (tx) =>
+      tx.objectStore(TODOS).index('plannedStart').getAll(IDBKeyRange.upperBound(`${prefix}\uffff`))
+    )
+  ])
 
   const relevant = todos
     .filter((todo) => {
@@ -475,13 +478,17 @@ export async function getGanttData(year, month) {
 }
 
 export async function getMonthStats(year, month) {
+  const prefix = `${year}-${pad(month)}-`
+
+  // 只读取当月完成的待办，避免全表扫描。
   const [projects, todos] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+    run([TODOS], 'readonly', (tx) =>
+      tx.objectStore(TODOS).index('completedAt').getAll(IDBKeyRange.bound(prefix, `${prefix}\uffff`))
+    )
   ])
 
   const projectNames = new Map(projects.map((project) => [project.id, project.name]))
-  const prefix = `${year}-${pad(month)}-`
 
   const completions = todos
     .filter((todo) => !todo.deletedAt && todo.isDone && todo.completedAt?.startsWith(prefix))
