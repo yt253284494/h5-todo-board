@@ -402,6 +402,60 @@ export async function exportSnapshot() {
   }
 }
 
+// 甘特图：返回与指定月份有交集的待办，按项目分组。
+// 条形区间为「预计开始 → 预计结束」，已完成的改用实际完成时间作为终点。
+export async function getGanttData(year, month) {
+  const [projects, todos] = await Promise.all([
+    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+  ])
+
+  const prefix = `${year}-${pad(month)}-`
+  const daysInMonth = new Date(year, month, 0).getDate()
+  const monthStart = `${prefix}01`
+  const monthEnd = `${prefix}${pad(daysInMonth)}`
+
+  const relevant = todos
+    .filter((todo) => {
+      if (todo.deletedAt) return false
+      const start = todo.plannedStart?.slice(0, 10) || ''
+      const end = (todo.isDone ? todo.completedAt : todo.plannedEnd)?.slice(0, 10) || ''
+      if (!start && !end) return false
+      const rangeStart = start || end
+      const rangeEnd = end || start
+      return rangeStart <= monthEnd && rangeEnd >= monthStart
+    })
+    .map((todo) => ({
+      id: todo.id,
+      title: todo.title,
+      projectId: todo.projectId,
+      category: todo.category ?? '',
+      priority: normalizePriority(todo.priority),
+      isDone: Boolean(todo.isDone),
+      plannedStart: todo.plannedStart ?? '',
+      plannedEnd: todo.plannedEnd ?? '',
+      completedAt: todo.completedAt ?? ''
+    }))
+
+  const groups = projects
+    .filter((project) => !project.deletedAt)
+    .map((project) => ({
+      id: project.id,
+      name: project.name,
+      colorKey: project.colorKey,
+      todos: relevant
+        .filter((todo) => todo.projectId === project.id)
+        .sort((a, b) => {
+          const aStart = a.plannedStart || a.completedAt || ''
+          const bStart = b.plannedStart || b.completedAt || ''
+          return aStart.localeCompare(bStart) || a.id - b.id
+        })
+    }))
+    .filter((group) => group.todos.length > 0)
+
+  return { year, month, daysInMonth, prefix, groups }
+}
+
 export async function getMonthStats(year, month) {
   const [projects, todos] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),

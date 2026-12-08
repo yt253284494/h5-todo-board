@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import OverviewView from './views/OverviewView.vue'
 import StatsView from './views/StatsView.vue'
+import GanttView from './views/GanttView.vue'
 import RecycleBinView from './views/RecycleBinView.vue'
 import AddProjectDialog from './components/project/AddProjectDialog.vue'
 import AddTodoDialog from './components/todo/AddTodoDialog.vue'
@@ -22,6 +23,7 @@ const exportError = ref('')
 const tabs = [
   { key: 'overview', label: '总览' },
   { key: 'stats', label: '统计' },
+  { key: 'gantt', label: '甘特图' },
   { key: 'recycle', label: '回收站' }
 ]
 
@@ -98,6 +100,7 @@ async function handleExport() {
       </p>
       <OverviewView v-if="tab === 'overview'" />
       <StatsView v-else-if="tab === 'stats'" />
+      <GanttView v-else-if="tab === 'gantt'" />
       <RecycleBinView v-else />
     </main>
 

@@ -17,19 +17,25 @@ const steps = [
     key: 'todo',
     no: '02',
     title: '录入待办',
-    desc: '点击项目卡片的「查看 →」，在弹窗中「新建待办」。可设置类别标签、完成时间和备注。'
+    desc: '在弹窗中「新建待办」，可设置类别标签、紧急/高/中/低优先级，以及预计起止时间（默认当天 08:30–18:00）。'
   },
   {
     key: 'stats',
     no: '03',
     title: '查看统计',
-    desc: '「统计」页按月展示完成日历与折线图，日历格子按类别着色，直观看到每天完成了什么。'
+    desc: '「统计」页按月展示完成日历与折线图，格子按当日最高优先级着色，点击日期可查看当天完成详情。'
+  },
+  {
+    key: 'gantt',
+    no: '04',
+    title: '甘特图排期',
+    desc: '「甘特图」页按月展示各项目待办的预计区间，颜色对应优先级，已完成的条形颜色加深，可切换月份。'
   },
   {
     key: 'maintain',
-    no: '04',
+    no: '05',
     title: '维护与安全',
-    desc: '待办可编辑、完成、软删除；「回收站」可恢复或彻底删除；「操作 → 导出数据」下载 JSON 备份。'
+    desc: '待办可编辑、指定精确到秒的完成时间、软删除；「回收站」可恢复；「操作 → 导出数据」下载 JSON 备份。'
   }
 ]
 </script>
@@ -38,7 +44,7 @@ const steps = [
   <BaseDialog :open="open" title="使用指南" width="max-w-3xl" @close="emit('close')">
     <div class="space-y-6">
       <p class="text-sm leading-6 text-slate-500 dark:text-slate-400">
-        这是一个完全运行在浏览器里的待办看板，数据保存在本机 IndexedDB，无需登录、无需服务器。四步上手：
+        这是一个完全运行在浏览器里的待办看板，数据保存在本机 IndexedDB，无需登录、无需服务器。五步上手：
       </p>
 
       <div class="grid gap-4 sm:grid-cols-2">
@@ -78,6 +84,14 @@ const steps = [
                 <rect x="100" y="47" width="18" height="16" rx="4" class="fill-blue-500" />
                 <rect x="124" y="47" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-800" />
               </template>
+              <template v-else-if="step.key === 'gantt'">
+                <rect x="14" y="10" width="132" height="68" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
+                <rect x="28" y="20" width="104" height="4" rx="2" class="fill-slate-100 dark:fill-slate-800" />
+                <rect x="28" y="38" width="62" height="7" rx="3.5" class="fill-blue-500" />
+                <rect x="72" y="54" width="50" height="7" rx="3.5" class="fill-rose-500" />
+                <rect x="34" y="70" width="44" height="7" rx="3.5" class="fill-emerald-500" />
+                <line x1="94" y1="18" x2="94" y2="80" class="stroke-blue-400" stroke-width="1.5" stroke-dasharray="3 2" />
+              </template>
               <template v-else>
                 <rect x="14" y="12" width="132" height="64" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
                 <path d="M52 34h56v30a6 6 0 0 1-6 6H58a6 6 0 0 1-6-6z" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
@@ -101,7 +115,9 @@ const steps = [
         <p class="font-semibold">小贴士</p>
         <ul class="mt-1 list-disc space-y-1 pl-5">
           <li>自定义类别标签会自动着色，相同标签颜色固定不变。</li>
+          <li>优先级分四档，统计分布与甘特图使用同一套配色。</li>
           <li>完成待办时可精确到秒指定完成时间，统计日历据此归类。</li>
+          <li>预计起止时间默认当天 08:30–18:00，可在新建待办时调整。</li>
           <li>删除的项目和待办先进入回收站，可恢复；清空前请导出备份。</li>
           <li>页头可切换暗黑/浅色模式，偏好自动保存在本机。</li>
         </ul>
