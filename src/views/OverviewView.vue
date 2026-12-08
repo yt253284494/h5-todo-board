@@ -11,6 +11,8 @@ const ui = useUiStore()
 const activeProject = ref(null)
 const projectDialogOpen = ref(false)
 const error = ref('')
+const dragId = ref(null)
+const overId = ref(null)
 
 const totalTodos = computed(() => store.state.projects.reduce((sum, project) => sum + project.total, 0))
 
@@ -43,6 +45,39 @@ async function deleteProject(project) {
     error.value = caught.message
   }
 }
+
+function onDragStart(project, event) {
+  dragId.value = project.id
+  event.dataTransfer.effectAllowed = 'move'
+  event.dataTransfer.setData('text/plain', String(project.id))
+}
+
+function onDragOver(project) {
+  overId.value = dragId.value && dragId.value !== project.id ? project.id : null
+}
+
+function onDragEnd() {
+  dragId.value = null
+  overId.value = null
+}
+
+async function onDrop(target) {
+  const sourceId = dragId.value
+  onDragEnd()
+  if (!sourceId || sourceId === target.id) return
+  const ids = store.state.projects.map((project) => project.id)
+  const from = ids.indexOf(sourceId)
+  const to = ids.indexOf(target.id)
+  if (from < 0 || to < 0) return
+  ids.splice(to, 0, ids.splice(from, 1)[0])
+  error.value = ''
+  try {
+    await store.reorderProjects(ids)
+  } catch (caught) {
+    error.value = caught.message
+    await store.loadProjects(true)
+  }
+}
 </script>
 
 <template>
@@ -72,8 +107,22 @@ async function deleteProject(project) {
     </div>
 
     <div v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      <ProjectCard v-for="project in store.state.projects" :key="project.id" :project="project" @open="openProject" />
+      <ProjectCard
+        v-for="project in store.state.projects"
+        :key="project.id"
+        :project="project"
+        :class="[
+          dragId === project.id ? 'opacity-40' : '',
+          overId === project.id ? 'outline-2 outline-blue-500' : ''
+        ]"
+        @dragstart="onDragStart(project, $event)"
+        @dragover.prevent="onDragOver(project)"
+        @drop.prevent="onDrop(project)"
+        @dragend="onDragEnd"
+        @open="openProject"
+      />
     </div>
+    <p class="mt-4 text-xs text-slate-400 dark:text-slate-500">提示：拖拽项目卡片可调整显示顺序，甘特图分组顺序同步更新。</p>
 
     <ProjectTodosDialog
       :open="projectDialogOpen"

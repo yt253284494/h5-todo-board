@@ -11,14 +11,24 @@ const theme = computed(() => themeFor(props.project.colorKey))
 </script>
 
 <template>
-  <div class="group flex flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-slate-300">
+  <div
+    draggable="true"
+    class="group flex cursor-grab flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-slate-300 active:cursor-grabbing"
+  >
     <button type="button" class="flex flex-1 flex-col p-6 pb-3 text-left" @click="emit('open', project)">
       <div class="flex items-start justify-between gap-4">
         <span :class="['inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium', theme.soft]">
           <span :class="['h-2 w-2 rounded-full', theme.dot]"></span>
           项目
         </span>
-        <span class="text-xs text-slate-400 dark:text-slate-500">{{ project.createdAt }}</span>
+        <span class="flex shrink-0 items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
+          {{ project.createdAt }}
+          <svg viewBox="0 0 10 16" class="h-4 w-2.5 fill-current" aria-hidden="true" title="拖拽调整顺序">
+            <circle cx="2" cy="3" r="1.2" /><circle cx="8" cy="3" r="1.2" />
+            <circle cx="2" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" />
+            <circle cx="2" cy="13" r="1.2" /><circle cx="8" cy="13" r="1.2" />
+          </svg>
+        </span>
       </div>
 
       <h3 class="mt-4 truncate text-lg font-semibold text-slate-900 dark:text-slate-100">{{ project.name }}</h3>

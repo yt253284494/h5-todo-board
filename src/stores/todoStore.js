@@ -48,6 +48,11 @@ export function useTodoStore() {
     await loadProjects(true)
   }
 
+  async function reorderProjects(orderedIds) {
+    await data.reorderProjects(orderedIds)
+    await loadProjects(true)
+  }
+
   async function addTodo(payload) {
     const created = await data.createTodo(payload)
     state.revision += 1
@@ -82,6 +87,7 @@ export function useTodoStore() {
     addProject,
     editProject,
     removeProject,
+    reorderProjects,
     addTodo,
     editTodo,
     toggleTodo,

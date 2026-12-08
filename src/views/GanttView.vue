@@ -25,12 +25,6 @@ const FILL = {
   medium: 'fill-blue-500',
   low: 'fill-slate-400'
 }
-const FILL_DONE = {
-  urgent: 'fill-rose-700',
-  high: 'fill-orange-700',
-  medium: 'fill-blue-700',
-  low: 'fill-slate-600'
-}
 const LEGEND = [
   { key: 'urgent', label: '紧急', dot: 'bg-rose-500' },
   { key: 'high', label: '高', dot: 'bg-orange-500' },
@@ -60,12 +54,6 @@ const ticks = computed(() => {
   for (let day = 1; day <= days; day += 5) result.push(day)
   if (result[result.length - 1] !== days) result.push(days)
   return result
-})
-
-const todayDay = computed(() => {
-  const now = new Date()
-  if (now.getFullYear() !== gantt.year.value || now.getMonth() + 1 !== gantt.month.value) return null
-  return now.getDate()
 })
 
 function geometry(todo) {
@@ -99,7 +87,12 @@ function geometry(todo) {
 
 function tooltip(todo) {
   const end = todo.isDone ? todo.completedAt : todo.plannedEnd
-  return `${todo.title} · ${priorityLabel(todo.priority)} · ${todo.plannedStart || '—'} → ${end || '—'}`
+  return `${todo.title}${todo.isDone ? ' (已完成)' : ''} · ${priorityLabel(todo.priority)} · ${todo.plannedStart || '—'} → ${end || '—'}`
+}
+
+function rowLabel(todo) {
+  const title = todo.title.length > 16 ? todo.title.slice(0, 16) + '…' : todo.title
+  return todo.isDone ? `${title} (已完成)` : title
 }
 
 onMounted(() => gantt.load())
@@ -141,31 +134,11 @@ onMounted(() => gantt.load())
         aria-label="项目待办甘特图"
       >
         <g v-for="day in ticks" :key="`tick-${day}`">
-          <line
-            :x1="CHART_X + (day - 1) * dayWidth"
-            :x2="CHART_X + (day - 1) * dayWidth"
-            :y1="0"
-            :y2="rows.height"
-            class="stroke-slate-100 dark:stroke-slate-800"
-            stroke-width="1"
-          />
           <text
             :x="CHART_X + (day - 1) * dayWidth + 3"
             :y="26"
             class="fill-slate-400 dark:fill-slate-500 text-[11px]"
           >{{ day }}日</text>
-        </g>
-
-        <g v-if="todayDay">
-          <line
-            :x1="CHART_X + (todayDay - 1) * dayWidth"
-            :x2="CHART_X + (todayDay - 1) * dayWidth"
-            :y1="HEADER_H - 6"
-            :y2="rows.height"
-            class="stroke-blue-400 dark:stroke-blue-500"
-            stroke-width="2"
-            stroke-dasharray="4 3"
-          />
         </g>
 
         <template v-for="row in rows.items" :key="row.key">
@@ -189,7 +162,7 @@ onMounted(() => gantt.load())
               x="20"
               :y="row.y + 22"
               class="fill-slate-600 dark:fill-slate-300 text-[11px]"
-            >{{ row.todo.title.length > 17 ? row.todo.title.slice(0, 17) + '…' : row.todo.title }}</text>
+            >{{ rowLabel(row.todo) }}</text>
             <g v-if="geometry(row.todo)">
               <rect
                 :x="geometry(row.todo).x"
@@ -197,7 +170,7 @@ onMounted(() => gantt.load())
                 :width="geometry(row.todo).width"
                 :height="ROW_H - 14"
                 rx="5"
-                :class="row.todo.isDone ? FILL_DONE[row.todo.priority] : FILL[row.todo.priority]"
+                :class="FILL[row.todo.priority]"
                 opacity="0.9"
               >
                 <title>{{ tooltip(row.todo) }}</title>
@@ -212,11 +185,7 @@ onMounted(() => gantt.load())
           <span :class="['h-2.5 w-2.5 rounded-sm', item.dot]"></span>
           {{ item.label }}
         </span>
-        <span class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-          <span class="h-2.5 w-2.5 rounded-sm bg-blue-700 dark:bg-blue-500"></span>
-          颜色加深表示已完成
-        </span>
-        <span class="ml-auto text-xs text-slate-400 dark:text-slate-500">条形起止：预计开始 → 预计结束 / 实际完成</span>
+        <span class="ml-auto text-xs text-slate-400 dark:text-slate-500">条形起止：预计开始 → 预计结束 / 实际完成；已完成项在左侧标注 (已完成)</span>
       </div>
     </div>
   </section>
