@@ -6,6 +6,7 @@ import DateTimePicker from '../base/DateTimePicker.vue'
 import { useTodoStore } from '../../stores/todoStore.js'
 import { PRESET_CATEGORIES, categoryColor, displayCategory } from '../../utils/category.js'
 import { PRIORITIES, priorityColor, normalizePriority } from '../../utils/priority.js'
+import { nowText } from '../../utils/datetime.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -37,8 +38,14 @@ watch(() => props.open, (open) => {
   selectedCategory.value = PRESET_CATEGORIES.some((item) => item.name === category) ? category : ''
   customCategory.value = selectedCategory.value ? '' : category
   selectedPriority.value = normalizePriority(source?.priority)
-  plannedStart.value = source?.plannedStart ?? ''
-  plannedEnd.value = source?.plannedEnd ?? ''
+  if (source) {
+    plannedStart.value = source.plannedStart ?? ''
+    plannedEnd.value = source.plannedEnd ?? ''
+  } else {
+    const today = nowText().slice(0, 10)
+    plannedStart.value = `${today} 08:30:00`
+    plannedEnd.value = `${today} 18:00:00`
+  }
   error.value = ''
   selectedProjectId.value = props.projectId ?? source?.projectId ?? store.state.projects[0]?.id ?? ''
 })

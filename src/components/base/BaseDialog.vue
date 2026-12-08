@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { acquireDialogLayer } from '../../stores/dialogLayer.js'
 
 const props = defineProps({
@@ -10,11 +10,26 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const layer = ref('z-50')
+let currentLayer = null
+
+function releaseLayer() {
+  currentLayer?.release()
+  currentLayer = null
+}
+
 watch(
   () => props.open,
-  (open) => { if (open) layer.value = acquireDialogLayer() },
+  (open) => {
+    releaseLayer()
+    if (open) {
+      currentLayer = acquireDialogLayer()
+      layer.value = currentLayer.layer
+    }
+  },
   { immediate: true }
 )
+
+onBeforeUnmount(releaseLayer)
 </script>
 
 <template>
