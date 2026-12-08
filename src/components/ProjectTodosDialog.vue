@@ -86,9 +86,9 @@ function confirmDeleteProject() {
     <p v-if="loading" class="py-10 text-center text-sm text-slate-400">加载中…</p>
     <p v-else-if="error" class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-600">{{ error }}</p>
     <div v-else-if="!todos.length" class="flex flex-col items-center gap-3 py-12 text-center">
-      <span class="text-3xl text-slate-300">&#9744;</span>
-      <p class="text-sm text-slate-500">这个项目还没有待办</p>
-      <button type="button" class="text-sm font-medium text-blue-600 hover:text-blue-700" @click="emit('add-todo', project?.id)">添加第一条待办</button>
+      <p class="text-sm font-medium text-slate-700">这个项目还没有待办</p>
+      <p class="text-xs text-slate-400">添加第一条待办后，就可以在这里勾选完成</p>
+      <button type="button" class="mt-1 text-sm font-medium text-blue-600 hover:text-blue-700" @click="emit('add-todo', project?.id)">添加第一条待办</button>
     </div>
 
     <ul v-else class="divide-y divide-slate-100">

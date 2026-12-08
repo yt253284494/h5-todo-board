@@ -68,7 +68,7 @@ function categoriesOf(day) {
         <div class="mt-2 min-w-0 space-y-1">
           <p v-for="item in itemsOf(day.date).slice(0, 2)" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600">
             <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', categoryColor(item.category).dot]"></span>
-            <span class="truncate">&middot; {{ item.title }}</span>
+            <span class="truncate">{{ item.title }}</span>
           </p>
           <p v-if="itemsOf(day.date).length > 2" class="text-xs text-slate-400">还有 {{ itemsOf(day.date).length - 2 }} 项</p>
         </div>
