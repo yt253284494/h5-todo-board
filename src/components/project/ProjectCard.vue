@@ -5,7 +5,7 @@ import { themeFor } from '../../utils/theme.js'
 const props = defineProps({
   project: { type: Object, required: true }
 })
-const emit = defineEmits(['open', 'edit'])
+const emit = defineEmits(['open'])
 
 const theme = computed(() => themeFor(props.project.colorKey))
 </script>
@@ -32,14 +32,11 @@ const theme = computed(() => themeFor(props.project.colorKey))
         <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ project.remaining }}</div>
         <div class="mt-1 text-xs text-slate-400 dark:text-slate-500">剩余待办 · 共 {{ project.total }} 项</div>
       </button>
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200"
-          @click="emit('edit', project)"
-        >编辑</button>
-        <button type="button" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200" @click="emit('open', project)">查看 &rarr;</button>
-      </div>
+      <button
+        type="button"
+        class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200"
+        @click="emit('open', project)"
+      >查看 &rarr;</button>
     </div>
   </div>
 </template>

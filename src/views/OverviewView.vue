@@ -72,7 +72,7 @@ async function deleteProject(project) {
     </div>
 
     <div v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      <ProjectCard v-for="project in store.state.projects" :key="project.id" :project="project" @open="openProject" @edit="editProject" />
+      <ProjectCard v-for="project in store.state.projects" :key="project.id" :project="project" @open="openProject" />
     </div>
 
     <ProjectTodosDialog

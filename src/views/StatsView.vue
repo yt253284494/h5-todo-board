@@ -54,6 +54,24 @@ function openDate(date) {
         </div>
       </div>
 
+      <div v-if="stats.priorityTotals.value.length" class="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">优先级分布</h3>
+          <span class="text-xs text-slate-400 dark:text-slate-500">按当月完成数排序</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span
+            v-for="item in stats.priorityTotals.value"
+            :key="item.key"
+            :class="['inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ring-1', item.color.badge]"
+          >
+            <span :class="['h-2 w-2 rounded-full', item.color.dot]"></span>
+            {{ item.name }}
+            <strong class="ml-1">{{ item.count }}</strong>
+          </span>
+        </div>
+      </div>
+
       <MonthCalendar
         :year="stats.year.value"
         :month="stats.month.value"

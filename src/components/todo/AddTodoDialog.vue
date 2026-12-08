@@ -2,8 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import ProjectPicker from '../base/ProjectPicker.vue'
+import DateTimePicker from '../base/DateTimePicker.vue'
 import { useTodoStore } from '../../stores/todoStore.js'
 import { PRESET_CATEGORIES, categoryColor, displayCategory } from '../../utils/category.js'
+import { PRIORITIES, priorityColor, normalizePriority } from '../../utils/priority.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -18,6 +20,9 @@ const title = ref('')
 const notes = ref('')
 const selectedCategory = ref('')
 const customCategory = ref('')
+const selectedPriority = ref('medium')
+const plannedStart = ref('')
+const plannedEnd = ref('')
 const error = ref('')
 const saving = ref(false)
 
@@ -31,6 +36,9 @@ watch(() => props.open, (open) => {
   const category = source?.category ?? ''
   selectedCategory.value = PRESET_CATEGORIES.some((item) => item.name === category) ? category : ''
   customCategory.value = selectedCategory.value ? '' : category
+  selectedPriority.value = normalizePriority(source?.priority)
+  plannedStart.value = source?.plannedStart ?? ''
+  plannedEnd.value = source?.plannedEnd ?? ''
   error.value = ''
   selectedProjectId.value = props.projectId ?? source?.projectId ?? store.state.projects[0]?.id ?? ''
 })
@@ -49,7 +57,10 @@ async function submit() {
       projectId: selectedProjectId.value,
       title: title.value,
       notes: notes.value,
-      category: categoryValue.value
+      category: categoryValue.value,
+      priority: selectedPriority.value,
+      plannedStart: plannedStart.value,
+      plannedEnd: plannedEnd.value
     }
     if (props.todo) await store.editTodo(props.todo.id, payload)
     else await store.addTodo(payload)
@@ -113,6 +124,41 @@ async function submit() {
         <p class="mt-2 text-xs text-slate-400 dark:text-slate-500">
           当前类别：<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
         </p>
+      </div>
+
+      <div>
+        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">优先级</span>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="item in PRIORITIES"
+            :key="item.key"
+            type="button"
+            :class="[
+              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition',
+              selectedPriority === item.key
+                ? [priorityColor(item.key).badge, 'ring-1']
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+            ]"
+            @click="selectedPriority = item.key"
+          >
+            <span :class="['h-2 w-2 rounded-full', priorityColor(item.key).dot]"></span>
+            {{ item.label }}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">计划时间</span>
+        <div class="space-y-3">
+          <div>
+            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-500">预计开始</p>
+            <DateTimePicker v-model="plannedStart" />
+          </div>
+          <div>
+            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-500">预计结束</p>
+            <DateTimePicker v-model="plannedEnd" />
+          </div>
+        </div>
       </div>
 
       <div>

@@ -1,15 +1,25 @@
 <script setup>
-defineProps({
+import { ref, watch } from 'vue'
+import { acquireDialogLayer } from '../../stores/dialogLayer.js'
+
+const props = defineProps({
   open: { type: Boolean, default: false },
   title: { type: String, default: '' },
   width: { type: String, default: 'max-w-lg' }
 })
 const emit = defineEmits(['close'])
+
+const layer = ref('z-50')
+watch(
+  () => props.open,
+  (open) => { if (open) layer.value = acquireDialogLayer() },
+  { immediate: true }
+)
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div v-if="open" :class="['fixed inset-0 flex items-center justify-center p-4', layer]">
       <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="emit('close')"></div>
       <div
         :class="[

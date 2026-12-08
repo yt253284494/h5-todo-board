@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import { getMonthStats } from '../data/local.js'
 import { categoryColor, displayCategory } from '../utils/category.js'
+import { PRIORITIES, normalizePriority, priorityColor, priorityLabel } from '../utils/priority.js'
 
 export function useMonthStats() {
   const today = new Date()
@@ -32,6 +33,22 @@ export function useMonthStats() {
     return [...counts.entries()]
       .map(([name, count]) => ({ name, count, color: categoryColor(name) }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  })
+
+  const priorityTotals = computed(() => {
+    const counts = new Map()
+    for (const item of completions.value) {
+      const key = normalizePriority(item.priority)
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    return PRIORITIES
+      .filter((item) => counts.get(item.key))
+      .map((item) => ({
+        key: item.key,
+        name: item.label,
+        count: counts.get(item.key),
+        color: priorityColor(item.key)
+      }))
   })
 
   async function load() {
@@ -71,6 +88,7 @@ export function useMonthStats() {
     totalCompleted,
     activeDays,
     categoryTotals,
+    priorityTotals,
     loading,
     error,
     load,

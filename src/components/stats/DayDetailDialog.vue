@@ -1,6 +1,7 @@
 <script setup>
 import BaseDialog from '../base/BaseDialog.vue'
 import { categoryColor, displayCategory } from '../../utils/category.js'
+import { priorityColor, priorityLabel } from '../../utils/priority.js'
 
 defineProps({
   open: { type: Boolean, default: false },
@@ -18,9 +19,16 @@ const emit = defineEmits(['close'])
         <div class="min-w-0">
           <p class="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ item.title }}</p>
           <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ item.projectName }}</p>
+          <p v-if="item.plannedStart || item.plannedEnd" class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            计划 <span v-if="item.plannedStart">{{ item.plannedStart }}</span><span v-if="item.plannedStart && item.plannedEnd"> → </span><span v-if="item.plannedEnd">{{ item.plannedEnd }}</span>
+          </p>
           <p v-if="item.completedAt" class="mt-1 text-xs text-emerald-600 dark:text-emerald-400">完成于 {{ item.completedAt }}</p>
         </div>
         <div class="flex shrink-0 flex-col items-end gap-1">
+          <span :class="['inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ring-1', priorityColor(item.priority).badge]">
+            <span :class="['h-1.5 w-1.5 rounded-full', priorityColor(item.priority).dot]"></span>
+            {{ priorityLabel(item.priority) }}
+          </span>
           <span :class="['rounded-lg px-2.5 py-1 text-xs font-medium ring-1', categoryColor(item.category).badge]">
             {{ displayCategory(item.category) }}
           </span>

@@ -3,11 +3,13 @@
 //   todos:    keyPath=id(autoIncrement), index projectId, index completedAt, index category
 // 删除采用软删除（deletedAt），回收站可恢复或彻底删除；常规查询自动过滤已删除记录。
 // v3：新增 deletedAt 字段（无需迁移数据，旧记录按 null 处理）。
+// v4：新增 priority / plannedStart / plannedEnd 字段（旧记录读取时补默认值）。
 
 import { nowText, normalizeDateTime, pad, upgradeStoredTime } from '../utils/datetime.js'
+import { normalizePriority, priorityRank } from '../utils/priority.js'
 
 const DB_NAME = 'todo-board'
-const DB_VERSION = 3
+const DB_VERSION = 4
 const PROJECTS = 'projects'
 const TODOS = 'todos'
 
@@ -33,9 +35,13 @@ function openDatabase() {
         todos.createIndex('projectId', 'projectId')
         todos.createIndex('completedAt', 'completedAt')
         todos.createIndex('category', 'category')
+        todos.createIndex('priority', 'priority')
+        todos.createIndex('plannedStart', 'plannedStart')
       } else {
         const todos = request.transaction.objectStore(TODOS)
         if (!todos.indexNames.contains('category')) todos.createIndex('category', 'category')
+        if (!todos.indexNames.contains('priority')) todos.createIndex('priority', 'priority')
+        if (!todos.indexNames.contains('plannedStart')) todos.createIndex('plannedStart', 'plannedStart')
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -74,6 +80,9 @@ function normalizeTodo(row) {
     title: row.title,
     notes: row.notes ?? '',
     category: row.category ?? '',
+    priority: normalizePriority(row.priority),
+    plannedStart: upgradeStoredTime(row.plannedStart) ?? '',
+    plannedEnd: upgradeStoredTime(row.plannedEnd) ?? '',
     isDone: Boolean(row.isDone),
     completedAt: upgradeStoredTime(row.completedAt),
     createdAt: row.createdAt,
@@ -119,6 +128,7 @@ export async function listProjectTodos(projectId) {
     .map(normalizeTodo)
     .sort((a, b) =>
       Number(a.isDone) - Number(b.isDone) ||
+      priorityRank(a.priority) - priorityRank(b.priority) ||
       b.createdAt.localeCompare(a.createdAt) ||
       b.id - a.id
     )
@@ -194,12 +204,29 @@ export async function deleteProject(id) {
   })
 }
 
-export async function createTodo({ projectId, title, notes = '', category = '' }) {
+function cleanPlanned(value) {
+  const text = String(value ?? '').trim()
+  return text ? (normalizeDateTime(text) || '') : ''
+}
+
+export async function createTodo({
+  projectId,
+  title,
+  notes = '',
+  category = '',
+  priority = 'medium',
+  plannedStart = '',
+  plannedEnd = ''
+}) {
   const numericProjectId = Number(projectId)
   const cleanTitle = String(title ?? '').trim()
   const cleanNotes = String(notes ?? '').trim().slice(0, 500)
   const cleanCategory = String(category ?? '').trim().slice(0, 30)
+  const cleanPriority = normalizePriority(priority)
+  const cleanStart = cleanPlanned(plannedStart)
+  const cleanEnd = cleanPlanned(plannedEnd)
   if (!cleanTitle || cleanTitle.length > 200) throw new Error('待办标题需为 1-200 个字符')
+  if (cleanStart && cleanEnd && cleanEnd < cleanStart) throw new Error('预计结束时间不能早于开始时间')
 
   const project = await getProject(numericProjectId)
   if (!numericProjectId || !project || project.deletedAt) throw new Error('所属项目不存在')
@@ -211,6 +238,9 @@ export async function createTodo({ projectId, title, notes = '', category = '' }
       title: cleanTitle,
       notes: cleanNotes,
       category: cleanCategory,
+      priority: cleanPriority,
+      plannedStart: cleanStart,
+      plannedEnd: cleanEnd,
       isDone: false,
       completedAt: null,
       createdAt,
@@ -223,6 +253,9 @@ export async function createTodo({ projectId, title, notes = '', category = '' }
     title: cleanTitle,
     notes: cleanNotes,
     category: cleanCategory,
+    priority: cleanPriority,
+    plannedStart: cleanStart,
+    plannedEnd: cleanEnd,
     isDone: false,
     completedAt: null,
     createdAt,
@@ -230,7 +263,15 @@ export async function createTodo({ projectId, title, notes = '', category = '' }
   }
 }
 
-export async function updateTodo(id, { projectId, title, notes = '', category = '' }) {
+export async function updateTodo(id, {
+  projectId,
+  title,
+  notes = '',
+  category = '',
+  priority,
+  plannedStart,
+  plannedEnd
+}) {
   const numericId = Number(id)
   const existing = await getTodo(numericId)
   if (!existing || existing.deletedAt) throw new Error('待办不存在')
@@ -242,12 +283,26 @@ export async function updateTodo(id, { projectId, title, notes = '', category = 
   const cleanTitle = String(title ?? '').trim()
   if (!cleanTitle || cleanTitle.length > 200) throw new Error('待办标题需为 1-200 个字符')
 
+  const cleanPriority = priority === undefined
+    ? normalizePriority(existing.priority)
+    : normalizePriority(priority)
+  const cleanStart = plannedStart === undefined
+    ? (existing.plannedStart ?? '')
+    : cleanPlanned(plannedStart)
+  const cleanEnd = plannedEnd === undefined
+    ? (existing.plannedEnd ?? '')
+    : cleanPlanned(plannedEnd)
+  if (cleanStart && cleanEnd && cleanEnd < cleanStart) throw new Error('预计结束时间不能早于开始时间')
+
   const updated = {
     ...normalizeTodo(existing),
     projectId: numericProjectId,
     title: cleanTitle,
     notes: String(notes ?? '').trim().slice(0, 500),
-    category: String(category ?? '').trim().slice(0, 30)
+    category: String(category ?? '').trim().slice(0, 30),
+    priority: cleanPriority,
+    plannedStart: cleanStart,
+    plannedEnd: cleanEnd
   }
   await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
   return updated
@@ -401,6 +456,9 @@ export async function getMonthStats(year, month) {
       id: todo.id,
       title: todo.title,
       category: todo.category ?? '',
+      priority: normalizePriority(todo.priority),
+      plannedStart: upgradeStoredTime(todo.plannedStart) ?? '',
+      plannedEnd: upgradeStoredTime(todo.plannedEnd) ?? '',
       projectId: todo.projectId,
       projectName: projectNames.get(todo.projectId) ?? '',
       date: todo.completedAt.slice(0, 10),
@@ -410,12 +468,17 @@ export async function getMonthStats(year, month) {
 
   const counts = new Map()
   const byCategory = new Map()
+  const byPriority = new Map()
   for (const item of completions) {
     counts.set(item.date, (counts.get(item.date) ?? 0) + 1)
-    const buckets = byCategory.get(item.date) ?? Object.create(null)
-    byCategory.set(item.date, buckets)
+    const categoryBuckets = byCategory.get(item.date) ?? Object.create(null)
+    byCategory.set(item.date, categoryBuckets)
     const category = item.category || '未分类'
-    buckets[category] = (buckets[category] ?? 0) + 1
+    categoryBuckets[category] = (categoryBuckets[category] ?? 0) + 1
+
+    const priorityBuckets = byPriority.get(item.date) ?? Object.create(null)
+    byPriority.set(item.date, priorityBuckets)
+    priorityBuckets[item.priority] = (priorityBuckets[item.priority] ?? 0) + 1
   }
 
   const daysInMonth = new Date(year, month, 0).getDate()
@@ -425,7 +488,8 @@ export async function getMonthStats(year, month) {
       date,
       day: index + 1,
       count: counts.get(date) ?? 0,
-      byCategory: byCategory.get(date) ?? {}
+      byCategory: byCategory.get(date) ?? {},
+      byPriority: byPriority.get(date) ?? {}
     }
   })
 

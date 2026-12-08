@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import ConfirmDialog from '../components/base/ConfirmDialog.vue'
 import { categoryColor, displayCategory } from '../utils/category.js'
+import { priorityColor, priorityLabel } from '../utils/priority.js'
 import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.js'
 import { useTodoStore } from '../stores/todoStore.js'
 
@@ -106,6 +107,8 @@ async function confirmAction() {
             </div>
             <ul v-if="project.todos.length" class="mt-3 space-y-1.5 border-t border-slate-100 dark:border-slate-800 pt-3">
               <li v-for="todo in project.todos" :key="todo.id" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', priorityColor(todo.priority).dot]"></span>
+                <span class="shrink-0" :class="priorityColor(todo.priority).text">{{ priorityLabel(todo.priority) }}</span>
                 <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', categoryColor(todo.category).dot]"></span>
                 <span class="truncate">{{ todo.title }}</span>
                 <span class="shrink-0 text-slate-300 dark:text-slate-600">{{ displayCategory(todo.category) }}</span>
@@ -122,7 +125,7 @@ async function confirmAction() {
           <li v-for="todo in todos" :key="todo.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
             <div class="min-w-0">
               <p class="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ todo.title }}</p>
-              <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">{{ projectName(todo.projectId) }} · {{ displayCategory(todo.category) }} · 删除于 {{ todo.deletedAt }}</p>
+              <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">{{ projectName(todo.projectId) }} · <span :class="priorityColor(todo.priority).text">{{ priorityLabel(todo.priority) }}</span> · {{ displayCategory(todo.category) }} · 删除于 {{ todo.deletedAt }}</p>
             </div>
             <div class="flex shrink-0 gap-2">
               <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 transition hover:bg-slate-50 dark:hover:bg-slate-800" @click="pending = { type: 'restore-todo', id: todo.id, label: todo.title }">恢复</button>

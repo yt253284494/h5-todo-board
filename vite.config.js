@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
+import { cssCompatPlugin } from './vite.css-compat.js'
 
 // single 模式：内联完成后把 index.html 在磁盘上改名为 todo-board.html
 function renameBuiltHtml(outDir, from, to) {
@@ -28,6 +29,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(),
       tailwindcss(),
+      cssCompatPlugin(),
       ...(single
         ? [viteSingleFile(), renameBuiltHtml(outDir, 'index.html', 'todo-board.html')]
         : [])
@@ -36,7 +38,10 @@ export default defineConfig(({ mode }) => {
       port: 5173
     },
     build: {
-      outDir
+      outDir,
+      // 产物兼容 Chrome >= 100（JS 语法降级目标）
+      target: 'chrome100',
+      cssTarget: 'chrome100'
     }
   }
 })
