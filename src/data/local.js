@@ -7,9 +7,20 @@ import { nowText, normalizeDateTime, pad } from '../utils/datetime.js'
 import { normalizePriority, priorityRank } from '../utils/priority.js'
 
 const DB_NAME = 'todo-board'
-const DB_VERSION = 5
+const DB_VERSION = 6
 const PROJECTS = 'projects'
 const TODOS = 'todos'
+const PROJECT_INDEXES = [
+  { name: 'name', keyPath: 'name', options: { unique: true } },
+  { name: 'createdAt', keyPath: 'createdAt' }
+]
+const TODO_INDEXES = [
+  { name: 'projectId', keyPath: 'projectId' },
+  { name: 'completedAt', keyPath: 'completedAt' },
+  { name: 'category', keyPath: 'category' },
+  { name: 'priority', keyPath: 'priority' },
+  { name: 'plannedStart', keyPath: 'plannedStart' }
+]
 
 let dbPromise = null
 
@@ -23,18 +34,19 @@ function openDatabase() {
     const request = indexedDB.open(DB_NAME, DB_VERSION)
     request.onupgradeneeded = () => {
       const db = request.result
-      if (!db.objectStoreNames.contains(PROJECTS)) {
-        const projects = db.createObjectStore(PROJECTS, { keyPath: 'id', autoIncrement: true })
-        projects.createIndex('name', 'name', { unique: true })
-        projects.createIndex('createdAt', 'createdAt')
+      const tx = request.transaction
+      const projects = db.objectStoreNames.contains(PROJECTS)
+        ? tx.objectStore(PROJECTS)
+        : db.createObjectStore(PROJECTS, { keyPath: 'id', autoIncrement: true })
+      for (const { name, keyPath, options } of PROJECT_INDEXES) {
+        if (!projects.indexNames.contains(name)) projects.createIndex(name, keyPath, options)
       }
-      if (!db.objectStoreNames.contains(TODOS)) {
-        const todos = db.createObjectStore(TODOS, { keyPath: 'id', autoIncrement: true })
-        todos.createIndex('projectId', 'projectId')
-        todos.createIndex('completedAt', 'completedAt')
-        todos.createIndex('category', 'category')
-        todos.createIndex('priority', 'priority')
-        todos.createIndex('plannedStart', 'plannedStart')
+
+      const todos = db.objectStoreNames.contains(TODOS)
+        ? tx.objectStore(TODOS)
+        : db.createObjectStore(TODOS, { keyPath: 'id', autoIncrement: true })
+      for (const { name, keyPath } of TODO_INDEXES) {
+        if (!todos.indexNames.contains(name)) todos.createIndex(name, keyPath)
       }
     }
     request.onsuccess = () => resolve(request.result)
