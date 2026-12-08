@@ -35,7 +35,7 @@ onBeforeUnmount(releaseLayer)
 <template>
   <Teleport to="body">
     <div v-if="open" :class="['fixed inset-0 flex items-center justify-center p-4', layer]">
-      <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="emit('close')"></div>
+      <div class="absolute inset-0 bg-slate-900/50" @click="emit('close')"></div>
       <div
         :class="[
           'relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-2xl ring-1 ring-slate-200 dark:ring-slate-700',
