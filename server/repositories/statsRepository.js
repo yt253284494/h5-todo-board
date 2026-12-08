@@ -11,6 +11,7 @@ export async function findMonthCompletions(year, month) {
   const [rows] = await pool.execute(
     `SELECT t.id,
             t.title,
+            t.category,
             t.project_id AS projectId,
             p.name AS projectName,
             DATE_FORMAT(t.completed_at, '%Y-%m-%d') AS date,

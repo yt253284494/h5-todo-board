@@ -24,7 +24,7 @@ function openDate(date) {
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold tracking-tight text-slate-900">完成统计</h2>
-        <p class="mt-1 text-sm text-slate-500">按月查看每日完成情况，点击日期查看详情</p>
+        <p class="mt-1 text-sm text-slate-500">按月查看每日完成情况与类别分布，点击日期查看详情</p>
       </div>
       <div class="flex items-center gap-3 text-sm">
         <span class="rounded-lg bg-white px-3 py-1.5 text-slate-500 shadow-sm ring-1 ring-slate-200">本月完成 <strong class="text-slate-900">{{ stats.totalCompleted.value }}</strong> 项</span>
@@ -36,6 +36,24 @@ function openDate(date) {
     <p v-if="stats.error.value" class="mb-5 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">{{ stats.error.value }}</p>
 
     <div class="space-y-6">
+      <div v-if="stats.categoryTotals.value.length" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-800">类别分布</h3>
+          <span class="text-xs text-slate-400">按当月完成数排序</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span
+            v-for="category in stats.categoryTotals.value"
+            :key="category.name"
+            :class="['inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ring-1', category.color.badge]"
+          >
+            <span :class="['h-2 w-2 rounded-full', category.color.dot]"></span>
+            {{ category.name }}
+            <strong class="ml-1">{{ category.count }}</strong>
+          </span>
+        </div>
+      </div>
+
       <MonthCalendar
         :year="stats.year.value"
         :month="stats.month.value"

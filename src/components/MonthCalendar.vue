@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { categoryColor } from '../utils/category.js'
 
 const props = defineProps({
   year: { type: Number, required: true },
@@ -17,6 +18,10 @@ const leadingBlanks = computed(() =>
 function itemsOf(date) {
   return props.completionsByDate.get(date) ?? []
 }
+
+function categoriesOf(day) {
+  return Object.entries(day.byCategory ?? {}).sort((a, b) => b[1] - a[1])
+}
 </script>
 
 <template>
@@ -32,14 +37,14 @@ function itemsOf(date) {
 
     <div class="grid grid-cols-7 gap-2">
       <div v-for="day in weekdays" :key="day" class="pb-2 text-center text-xs font-medium text-slate-400">{{ day }}</div>
-      <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-28 rounded-xl bg-slate-50/60"></div>
+      <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-32 rounded-xl bg-slate-50/60"></div>
 
       <button
         v-for="day in days"
         :key="day.date"
         type="button"
         :class="[
-          'flex min-h-28 flex-col rounded-xl border p-2.5 text-left transition',
+          'flex min-h-32 flex-col rounded-xl border p-2.5 text-left transition',
           day.count > 0
             ? 'border-blue-200 bg-blue-50/60 hover:border-blue-400 hover:bg-blue-50'
             : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
@@ -51,8 +56,20 @@ function itemsOf(date) {
           <span class="text-sm font-medium text-slate-700">{{ day.day }}</span>
           <span v-if="day.count" class="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">{{ day.count }}</span>
         </div>
+        <div v-if="categoriesOf(day).length" class="mt-1.5 flex flex-wrap gap-1">
+          <span
+            v-for="[name, count] in categoriesOf(day)"
+            :key="name"
+            :class="['inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(name).badge]"
+          >
+            <span :class="['h-1.5 w-1.5 rounded-full', categoryColor(name).dot]"></span>{{ name }} {{ count }}
+          </span>
+        </div>
         <div class="mt-2 min-w-0 space-y-1">
-          <p v-for="item in itemsOf(day.date).slice(0, 2)" :key="item.id" class="truncate text-xs text-slate-600">&middot; {{ item.title }}</p>
+          <p v-for="item in itemsOf(day.date).slice(0, 2)" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600">
+            <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', categoryColor(item.category).dot]"></span>
+            <span class="truncate">&middot; {{ item.title }}</span>
+          </p>
           <p v-if="itemsOf(day.date).length > 2" class="text-xs text-slate-400">还有 {{ itemsOf(day.date).length - 2 }} 项</p>
         </div>
       </button>

@@ -12,6 +12,7 @@
     "serve:static": "vite preview --port 4173",
     "start": "node server/index.js",
     "db:up": "docker compose -f docker/docker-compose.yml up -d",
+    "db:migrate": "docker exec -i h5-todo-mysql mysql -uroot -ptodo_root_pass < db/migrations/001_add_category.sql",
     "db:down": "docker compose -f docker/docker-compose.yml down",
     "db:logs": "docker compose -f docker/docker-compose.yml logs -f mysql"
   },

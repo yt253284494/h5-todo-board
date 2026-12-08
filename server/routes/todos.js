@@ -5,8 +5,9 @@ import * as projects from '../repositories/projectRepository.js'
 const router = Router()
 
 router.post('/', async (req, res) => {
-  const { projectId, title, notes = '' } = req.body ?? {}
+  const { projectId, title, notes = '', category = '' } = req.body ?? {}
   const cleanTitle = typeof title === 'string' ? title.trim() : ''
+  const cleanCategory = typeof category === 'string' ? category.trim().slice(0, 30) : ''
 
   if (!cleanTitle || cleanTitle.length > 200) {
     return res.status(400).json({ success: false, message: '待办标题需为 1-200 个字符' })
@@ -21,7 +22,8 @@ router.post('/', async (req, res) => {
   const created = await todos.create({
     projectId,
     title: cleanTitle,
-    notes: String(notes).trim().slice(0, 500)
+    notes: String(notes).trim().slice(0, 500),
+    category: cleanCategory
   })
   res.status(201).json({ success: true, data: created })
 })

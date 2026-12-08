@@ -14,13 +14,19 @@ router.get('/month', async (req, res) => {
 
   const completions = await stats.findMonthCompletions(year, month)
   const counts = new Map()
+  const byCategory = new Map()
   for (const item of completions) {
     counts.set(item.date, (counts.get(item.date) ?? 0) + 1)
+    const buckets = byCategory.get(item.date) ?? Object.create(null)
+    byCategory.set(item.date, buckets)
+    const category = item.category || '未分类'
+    buckets[category] = (buckets[category] ?? 0) + 1
   }
 
   const days = stats.buildMonthDays(year, month).map((day) => ({
     ...day,
-    count: counts.get(day.date) ?? 0
+    count: counts.get(day.date) ?? 0,
+    byCategory: byCategory.get(day.date) ?? {}
   }))
 
   res.json({ success: true, data: { year, month, days, completions } })

@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import BaseDialog from './BaseDialog.vue'
 import { listProjectTodos } from '../data/repository.js'
 import { useTodoStore } from '../stores/todoStore.js'
+import { categoryColor, displayCategory } from '../utils/category.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -85,7 +86,10 @@ async function remove(todo) {
         />
         <div class="min-w-0 flex-1">
           <p :class="['text-sm font-medium', todo.isDone ? 'text-slate-400 line-through' : 'text-slate-800']">{{ todo.title }}</p>
-          <p v-if="todo.notes" class="mt-1 text-xs leading-5 text-slate-500">{{ todo.notes }}</p>
+          <div class="mt-1 flex flex-wrap items-center gap-2">
+            <span v-if="todo.category" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>
+            <span v-if="todo.notes" class="text-xs leading-5 text-slate-500">{{ todo.notes }}</span>
+          </div>
           <p v-if="todo.completedAt" class="mt-1 text-xs text-emerald-600">完成于 {{ todo.completedAt }}</p>
         </div>
         <button

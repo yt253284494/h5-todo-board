@@ -1,7 +1,8 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import BaseDialog from './BaseDialog.vue'
 import { useTodoStore } from '../stores/todoStore.js'
+import { PRESET_CATEGORIES, categoryColor, displayCategory } from '../utils/category.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -13,16 +14,27 @@ const store = useTodoStore()
 const selectedProjectId = ref('')
 const title = ref('')
 const notes = ref('')
+const selectedCategory = ref('')
+const customCategory = ref('')
 const error = ref('')
 const saving = ref(false)
+
+const categoryValue = computed(() => customCategory.value.trim() || selectedCategory.value)
 
 watch(() => props.open, (open) => {
   if (!open) return
   title.value = ''
   notes.value = ''
+  selectedCategory.value = ''
+  customCategory.value = ''
   error.value = ''
   selectedProjectId.value = props.projectId ?? store.state.projects[0]?.id ?? ''
 })
+
+function pickCategory(name) {
+  selectedCategory.value = selectedCategory.value === name ? '' : name
+  customCategory.value = ''
+}
 
 async function submit() {
   if (saving.value || !title.value.trim() || !selectedProjectId.value) return
@@ -32,7 +44,8 @@ async function submit() {
     await store.addTodo({
       projectId: selectedProjectId.value,
       title: title.value,
-      notes: notes.value
+      notes: notes.value,
+      category: categoryValue.value
     })
     emit('close')
   } catch (caught) {
@@ -68,6 +81,38 @@ async function submit() {
           placeholder="例如：完成首页原型"
           class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
+      </div>
+
+      <div>
+        <span class="mb-2 block text-sm font-medium text-slate-700">类别 / 标签</span>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="category in PRESET_CATEGORIES"
+            :key="category.name"
+            type="button"
+            :class="[
+              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition',
+              !customCategory.trim() && selectedCategory === category.name
+                ? [categoryColor(category.name).badge, 'ring-1']
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            ]"
+            @click="pickCategory(category.name)"
+          >
+            <span :class="['h-2 w-2 rounded-full', categoryColor(category.name).dot]"></span>
+            {{ category.name }}
+          </button>
+        </div>
+        <input
+          id="todo-category-custom"
+          v-model="customCategory"
+          type="text"
+          maxlength="30"
+          placeholder="或输入自定义标签（最多 30 字）"
+          class="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        />
+        <p class="mt-2 text-xs text-slate-400">
+          当前类别：<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
+        </p>
       </div>
 
       <div>

@@ -1,5 +1,6 @@
 <script setup>
 import BaseDialog from './BaseDialog.vue'
+import { categoryColor, displayCategory } from '../utils/category.js'
 
 defineProps({
   open: { type: Boolean, default: false },
@@ -19,7 +20,12 @@ const emit = defineEmits(['close'])
           <p class="mt-1 text-xs text-slate-500">{{ item.projectName }}</p>
           <p v-if="item.completedAt" class="mt-1 text-xs text-emerald-600">完成于 {{ item.completedAt }}</p>
         </div>
-        <span class="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-500">#{{ item.id }}</span>
+        <div class="flex shrink-0 flex-col items-end gap-1">
+          <span :class="['rounded-lg px-2.5 py-1 text-xs font-medium ring-1', categoryColor(item.category).badge]">
+            {{ displayCategory(item.category) }}
+          </span>
+          <span class="text-xs text-slate-400">#{{ item.id }}</span>
+        </div>
       </li>
     </ul>
 

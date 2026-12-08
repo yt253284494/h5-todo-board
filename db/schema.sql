@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS todos (
   project_id   BIGINT UNSIGNED NOT NULL                COMMENT '所属项目 ID',
   title        VARCHAR(200)    NOT NULL                COMMENT '待办标题',
   notes        VARCHAR(500)    NOT NULL DEFAULT ''     COMMENT '备注',
+  category     VARCHAR(30)     NOT NULL DEFAULT ''     COMMENT '类别或自定义标签',
   is_done      TINYINT(1)      NOT NULL DEFAULT 0      COMMENT '是否完成：0 否 / 1 是',
   completed_at DATETIME        DEFAULT NULL            COMMENT '完成时间，未完成时为 NULL',
   created_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS todos (
   PRIMARY KEY (id),
   KEY idx_todos_project (project_id),
   KEY idx_todos_completed_at (completed_at),
+  KEY idx_todos_category (category),
   CONSTRAINT fk_todos_projects FOREIGN KEY (project_id) REFERENCES projects (id)
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='待办表';

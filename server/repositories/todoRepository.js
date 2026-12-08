@@ -5,6 +5,7 @@ const TODO_FIELDS = `
          t.project_id AS projectId,
          t.title,
          t.notes,
+         t.category,
          t.is_done AS isDone,
          DATE_FORMAT(t.completed_at, '%Y-%m-%d %H:%i') AS completedAt,
          DATE_FORMAT(t.created_at, '%Y-%m-%d %H:%i') AS createdAt
@@ -30,10 +31,11 @@ export async function findById(id) {
   return normalize(rows[0])
 }
 
-export async function create({ projectId, title, notes }) {
+export async function create({ projectId, title, notes, category = '' }) {
   const [result] = await pool.execute(
-    `INSERT INTO todos (project_id, title, notes) VALUES (:projectId, :title, :notes)`,
-    { projectId, title, notes }
+    `INSERT INTO todos (project_id, title, notes, category)
+     VALUES (:projectId, :title, :notes, :category)`,
+    { projectId, title, notes, category }
   )
   return findById(result.insertId)
 }

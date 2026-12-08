@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { getMonthStats } from '../data/repository.js'
+import { categoryColor, displayCategory } from '../utils/category.js'
 
 export function useMonthStats() {
   const today = new Date()
@@ -21,6 +22,17 @@ export function useMonthStats() {
 
   const totalCompleted = computed(() => completions.value.length)
   const activeDays = computed(() => days.value.filter((day) => day.count > 0).length)
+
+  const categoryTotals = computed(() => {
+    const counts = new Map()
+    for (const item of completions.value) {
+      const name = displayCategory(item.category)
+      counts.set(name, (counts.get(name) ?? 0) + 1)
+    }
+    return [...counts.entries()]
+      .map(([name, count]) => ({ name, count, color: categoryColor(name) }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  })
 
   async function load() {
     loading.value = true
@@ -58,6 +70,7 @@ export function useMonthStats() {
     completionsByDate,
     totalCompleted,
     activeDays,
+    categoryTotals,
     loading,
     error,
     load,
