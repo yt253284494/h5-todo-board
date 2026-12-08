@@ -29,7 +29,7 @@ const steps = [
     key: 'gantt',
     no: '04',
     title: '甘特图排期',
-    desc: '「甘特图」页按月展示各项目待办的预计区间，颜色对应优先级，已完成项在左侧标注 (已完成)，可切换月份。'
+    desc: '「甘特图」页按月展示各项目待办的预计区间，颜色对应优先级，竖线为日期网格与今天参照，已完成项在左侧标注 (已完成)。'
   },
   {
     key: 'maintain',
@@ -87,10 +87,13 @@ const steps = [
               <template v-else-if="step.key === 'gantt'">
                 <rect x="14" y="10" width="132" height="68" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
                 <rect x="28" y="20" width="104" height="4" rx="2" class="fill-slate-100 dark:fill-slate-800" />
+                <line x1="52" y1="26" x2="52" y2="76" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
+                <line x1="80" y1="26" x2="80" y2="76" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
+                <line x1="108" y1="26" x2="108" y2="76" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
                 <rect x="28" y="38" width="62" height="7" rx="3.5" class="fill-blue-500" />
                 <rect x="72" y="54" width="50" height="7" rx="3.5" class="fill-rose-500" />
                 <rect x="34" y="70" width="44" height="7" rx="3.5" class="fill-emerald-500" />
-                <line x1="94" y1="18" x2="94" y2="80" class="stroke-blue-400" stroke-width="1.5" stroke-dasharray="3 2" />
+                <line x1="94" y1="18" x2="94" y2="76" class="stroke-blue-400" stroke-width="1.5" stroke-dasharray="3 2" />
               </template>
               <template v-else>
                 <rect x="14" y="12" width="132" height="64" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
@@ -116,6 +119,7 @@ const steps = [
         <ul class="mt-1 list-disc space-y-1 pl-5">
           <li>自定义类别标签会自动着色，相同标签颜色固定不变。</li>
           <li>优先级分四档，统计分布与甘特图使用同一套配色。</li>
+          <li>甘特图每 5 天一条竖向网格线，蓝色虚线标出今天；已完成项用文字标注，条形颜色不变。</li>
           <li>完成待办时可精确到秒指定完成时间，统计日历据此归类。</li>
           <li>预计起止时间默认当天 08:30–18:00，可在新建待办时调整。</li>
           <li>总览页可拖拽项目卡片调整顺序，甘特图分组顺序同步更新。</li>

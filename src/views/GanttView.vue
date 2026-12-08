@@ -56,6 +56,16 @@ const ticks = computed(() => {
   return result
 })
 
+const todayDay = computed(() => {
+  const now = new Date()
+  if (now.getFullYear() !== gantt.year.value || now.getMonth() + 1 !== gantt.month.value) return null
+  return now.getDate()
+})
+
+const todayX = computed(() =>
+  todayDay.value === null ? 0 : CHART_X + (todayDay.value - 1) * dayWidth.value
+)
+
 function geometry(todo) {
   const days = gantt.data.value.daysInMonth
   const prefix = gantt.data.value.prefix
@@ -134,6 +144,14 @@ onMounted(() => gantt.load())
         aria-label="项目待办甘特图"
       >
         <g v-for="day in ticks" :key="`tick-${day}`">
+          <line
+            :x1="CHART_X + (day - 1) * dayWidth"
+            :x2="CHART_X + (day - 1) * dayWidth"
+            :y1="HEADER_H - 6"
+            :y2="rows.height"
+            class="stroke-slate-100 dark:stroke-slate-800"
+            stroke-width="1"
+          />
           <text
             :x="CHART_X + (day - 1) * dayWidth + 3"
             :y="26"
@@ -178,6 +196,25 @@ onMounted(() => gantt.load())
             </g>
           </g>
         </template>
+
+        <!-- 今天线最后绘制，确保盖在分组底色与任务条之上 -->
+        <g v-if="todayDay" pointer-events="none">
+          <line
+            :x1="todayX"
+            :x2="todayX"
+            :y1="30"
+            :y2="rows.height"
+            class="stroke-blue-500 dark:stroke-blue-400"
+            stroke-width="2"
+            stroke-dasharray="4 3"
+            opacity="0.85"
+          />
+          <text
+            :x="todayX + 4"
+            :y="14"
+            class="fill-blue-600 dark:fill-blue-400 text-[10px] font-semibold"
+          >今天</text>
+        </g>
       </svg>
 
       <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 dark:border-slate-800 pt-3">
@@ -185,7 +222,7 @@ onMounted(() => gantt.load())
           <span :class="['h-2.5 w-2.5 rounded-sm', item.dot]"></span>
           {{ item.label }}
         </span>
-        <span class="ml-auto text-xs text-slate-400 dark:text-slate-500">条形起止：预计开始 → 预计结束 / 实际完成；已完成项在左侧标注 (已完成)</span>
+        <span class="ml-auto text-xs text-slate-400 dark:text-slate-500">条形起止：预计开始 → 预计结束 / 实际完成；已完成项在左侧标注 (已完成)，蓝色虚线为今天</span>
       </div>
     </div>
   </section>

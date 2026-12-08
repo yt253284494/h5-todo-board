@@ -21,7 +21,7 @@ function openDatabase() {
       return
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION)
-    request.onupgradeneeded = (event) => {
+    request.onupgradeneeded = () => {
       const db = request.result
       if (!db.objectStoreNames.contains(PROJECTS)) {
         const projects = db.createObjectStore(PROJECTS, { keyPath: 'id', autoIncrement: true })
@@ -35,19 +35,6 @@ function openDatabase() {
         todos.createIndex('category', 'category')
         todos.createIndex('priority', 'priority')
         todos.createIndex('plannedStart', 'plannedStart')
-      }
-      // v5：按原有展示顺序（创建时间倒序）初始化 sortOrder
-      if (event.oldVersion < 5 && db.objectStoreNames.contains(PROJECTS)) {
-        const projects = request.transaction.objectStore(PROJECTS)
-        const all = projects.getAll()
-        all.onsuccess = () => {
-          const ordered = [...all.result].sort((a, b) =>
-            b.createdAt.localeCompare(a.createdAt) || b.id - a.id
-          )
-          ordered.forEach((project, index) => {
-            if (project.sortOrder !== index) projects.put({ ...project, sortOrder: index })
-          })
-        }
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -93,7 +80,7 @@ export async function listProjects() {
       description: project.description,
       colorKey: project.colorKey,
       createdAt: project.createdAt,
-      sortOrder: Number.isFinite(project.sortOrder) ? project.sortOrder : 0,
+      sortOrder: project.sortOrder,
       total: counts.get(project.id)?.total ?? 0,
       remaining: counts.get(project.id)?.remaining ?? 0
     }))
@@ -124,7 +111,7 @@ export async function createProject({ name, description = '', colorKey = 'blue' 
   const duplicate = rows.find((row) => row.name === cleanName && !row.deletedAt)
   if (duplicate) throw new Error('项目名称已存在')
 
-  const sortOrder = rows.reduce((min, row) => Math.min(min, Number.isFinite(row.sortOrder) ? row.sortOrder : 0), 0) - 1
+  const sortOrder = rows.reduce((min, row) => Math.min(min, row.sortOrder), 0) - 1
   const createdAt = nowText()
   const id = await run([PROJECTS], 'readwrite', (tx) =>
     tx.objectStore(PROJECTS).add({
@@ -424,7 +411,7 @@ export async function exportSnapshot() {
   return {
     projects: projects
       .map((row) => ({ ...row }))
-      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || b.id - a.id),
+      .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id),
     todos: todos
       .map((row) => ({ ...row }))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id)
@@ -468,7 +455,7 @@ export async function getGanttData(year, month) {
 
   const groups = projects
     .filter((project) => !project.deletedAt)
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || b.id - a.id)
+    .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id)
     .map((project) => ({
       id: project.id,
       name: project.name,
