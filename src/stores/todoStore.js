@@ -10,6 +10,39 @@ const state = reactive({
 
 let loaded = false
 
+function findProject(id) {
+  return state.projects.find((project) => project.id === Number(id))
+}
+
+function adjustCounts(id, totalDelta, remainingDelta) {
+  const project = findProject(id)
+  if (!project) return
+  project.total += totalDelta
+  project.remaining += remainingDelta
+}
+
+function toProjectView(project) {
+  return {
+    id: project.id,
+    name: project.name,
+    description: project.description,
+    colorKey: project.colorKey,
+    createdAt: project.createdAt,
+    sortOrder: project.sortOrder,
+    total: 0,
+    remaining: 0
+  }
+}
+
+function insertProject(project) {
+  const view = toProjectView(project)
+  const index = state.projects.findIndex((item) =>
+    item.sortOrder > view.sortOrder || (item.sortOrder === view.sortOrder && item.id < view.id)
+  )
+  if (index < 0) state.projects.push(view)
+  else state.projects.splice(index, 0, view)
+}
+
 export function useTodoStore() {
   const remainingTotal = computed(() =>
     state.projects.reduce((sum, project) => sum + project.remaining, 0)
@@ -31,53 +64,77 @@ export function useTodoStore() {
 
   async function addProject(payload) {
     const created = await data.createProject(payload)
-    await loadProjects(true)
+    insertProject(created)
     return created
   }
 
   async function editProject(id, payload) {
     const updated = await data.updateProject(id, payload)
+    const project = findProject(id)
+    if (project) {
+      project.name = updated.name
+      project.description = updated.description
+      project.colorKey = updated.colorKey
+    }
     state.revision += 1
-    await loadProjects(true)
     return updated
   }
 
   async function removeProject(id) {
     await data.deleteProject(id)
+    const index = state.projects.findIndex((project) => project.id === Number(id))
+    if (index >= 0) state.projects.splice(index, 1)
     state.revision += 1
-    await loadProjects(true)
   }
 
   async function reorderProjects(orderedIds) {
     await data.reorderProjects(orderedIds)
-    await loadProjects(true)
+    const map = new Map(state.projects.map((project) => [project.id, project]))
+    const reordered = orderedIds
+      .map(Number)
+      .map((id, index) => {
+        const project = map.get(id)
+        if (project) project.sortOrder = index
+        return project
+      })
+      .filter(Boolean)
+    if (reordered.length === state.projects.length) {
+      state.projects.splice(0, state.projects.length, ...reordered)
+    }
+    state.revision += 1
   }
 
   async function addTodo(payload) {
     const created = await data.createTodo(payload)
+    adjustCounts(created.projectId, 1, 1)
     state.revision += 1
-    await loadProjects(true)
     return created
   }
 
   async function editTodo(id, payload) {
-    const updated = await data.updateTodo(id, payload)
+    const { updated, previousProjectId } = await data.updateTodo(id, payload)
+    const previousId = Number(previousProjectId)
+    const nextId = Number(updated.projectId)
+    if (previousId !== nextId) {
+      const remainingDelta = updated.isDone ? 0 : 1
+      adjustCounts(previousId, -1, -remainingDelta)
+      adjustCounts(nextId, 1, remainingDelta)
+    }
     state.revision += 1
-    await loadProjects(true)
     return updated
   }
 
   async function toggleTodo(id, isDone, completedAt) {
     const updated = await data.updateTodoCompletion(id, isDone, completedAt)
+    adjustCounts(updated.projectId, 0, updated.isDone ? -1 : 1)
     state.revision += 1
-    await loadProjects(true)
     return updated
   }
 
   async function removeTodo(id) {
-    await data.deleteTodo(id)
+    const removed = await data.deleteTodo(id)
+    adjustCounts(removed.projectId, -1, removed.isDone ? 0 : -1)
     state.revision += 1
-    await loadProjects(true)
   }
 
   return {

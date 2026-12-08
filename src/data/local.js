@@ -282,7 +282,7 @@ export async function updateTodo(id, {
     plannedEnd: cleanEnd
   }
   await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
-  return updated
+  return { updated, previousProjectId: existing.projectId }
 }
 
 export async function updateTodoCompletion(id, isDone, completedAt) {
@@ -312,6 +312,7 @@ export async function deleteTodo(id) {
   await run([TODOS], 'readwrite', (tx) =>
     tx.objectStore(TODOS).put({ ...existing, deletedAt: nowText() })
   )
+  return { projectId: existing.projectId, isDone: Boolean(existing.isDone) }
 }
 
 // 回收站：已删除项目（含其下已删除待办）+ 项目仍存在但被单独删除的待办
