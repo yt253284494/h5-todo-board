@@ -64,7 +64,7 @@ function selectDate(cell) {
   viewMonth.value = Number(cell.date.slice(5, 7))
 }
 
-function useToday() {
+function useNow() {
   sync(nowText())
 }
 
@@ -130,7 +130,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
       </div>
 
       <div class="mt-4 border-t border-slate-100 dark:border-slate-800 pt-3">
-        <p class="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">完成时间（时:分:秒）</p>
+        <div class="mb-2 flex items-center justify-between gap-3">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">完成时间（时:分:秒）</p>
+          <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 transition hover:text-blue-700 dark:hover:text-blue-300" @click="useNow">使用当前时间</button>
+        </div>
         <div class="flex items-center gap-2">
           <label v-for="field in ['hour', 'minute', 'second']" :key="field" class="flex flex-1 flex-col items-center gap-1">
             <span class="text-[11px] text-slate-400 dark:text-slate-500">{{ field === 'hour' ? '时' : field === 'minute' ? '分' : '秒' }}</span>
@@ -147,8 +150,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
         </div>
       </div>
 
-      <div class="mt-4 flex items-center justify-between">
-        <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 transition hover:text-blue-700 dark:hover:text-blue-300" @click="useToday">今天</button>
+      <div class="mt-4 flex items-center justify-end">
         <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-4 py-1.5 text-xs font-medium text-white dark:text-white transition hover:bg-slate-700 dark:hover:bg-blue-500" @click="open = false">完成</button>
       </div>
     </div>

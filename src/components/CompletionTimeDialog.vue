@@ -26,11 +26,6 @@ watch(
 
 const preview = computed(() => normalizeDateTime(value.value))
 
-function useNow() {
-  value.value = nowText()
-  error.value = ''
-}
-
 function submit() {
   if (!preview.value) {
     error.value = '请选择有效的完成时间，格式为 yyyy-mm-dd hh:mm:ss'
@@ -54,12 +49,11 @@ function submit() {
 
     <DateTimePicker v-model="value" />
 
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 dark:border-slate-800 px-4 py-3">
+    <div class="mt-4 rounded-xl border border-slate-100 dark:border-slate-800 px-4 py-3">
       <div class="text-xs text-slate-400 dark:text-slate-500">
         将记录为
         <span class="ml-1 font-mono text-sm font-medium text-slate-800 dark:text-slate-200">{{ preview || '—' }}</span>
       </div>
-      <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 transition hover:text-blue-700 dark:hover:text-blue-300" @click="useNow">使用当前时间</button>
     </div>
 
     <p v-if="error" class="mt-3 text-xs text-rose-600 dark:text-rose-400">{{ error }}</p>
