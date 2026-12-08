@@ -1,11 +1,9 @@
 // 纯浏览器模式：IndexedDB 作为本地存储引擎
 //   projects: keyPath=id(autoIncrement), index name(unique), index createdAt
-//   todos:    keyPath=id(autoIncrement), index projectId, index completedAt, index category
+//   todos:    keyPath=id(autoIncrement), index projectId, index completedAt, index category, index priority, index plannedStart
 // 删除采用软删除（deletedAt），回收站可恢复或彻底删除；常规查询自动过滤已删除记录。
-// v3：新增 deletedAt 字段（无需迁移数据，旧记录按 null 处理）。
-// v4：新增 priority / plannedStart / plannedEnd 字段（旧记录读取时补默认值）。
 
-import { nowText, normalizeDateTime, pad, upgradeStoredTime } from '../utils/datetime.js'
+import { nowText, normalizeDateTime, pad } from '../utils/datetime.js'
 import { normalizePriority, priorityRank } from '../utils/priority.js'
 
 const DB_NAME = 'todo-board'
@@ -37,11 +35,6 @@ function openDatabase() {
         todos.createIndex('category', 'category')
         todos.createIndex('priority', 'priority')
         todos.createIndex('plannedStart', 'plannedStart')
-      } else {
-        const todos = request.transaction.objectStore(TODOS)
-        if (!todos.indexNames.contains('category')) todos.createIndex('category', 'category')
-        if (!todos.indexNames.contains('priority')) todos.createIndex('priority', 'priority')
-        if (!todos.indexNames.contains('plannedStart')) todos.createIndex('plannedStart', 'plannedStart')
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -64,32 +57,6 @@ function run(storeNames, mode, callback) {
 const getProject = (id) => run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).get(Number(id)))
 const getTodo = (id) => run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).get(Number(id)))
 
-function normalizeProject(row) {
-  return {
-    ...row,
-    description: row.description ?? '',
-    colorKey: row.colorKey ?? 'blue',
-    deletedAt: row.deletedAt ?? null
-  }
-}
-
-function normalizeTodo(row) {
-  return {
-    id: row.id,
-    projectId: row.projectId,
-    title: row.title,
-    notes: row.notes ?? '',
-    category: row.category ?? '',
-    priority: normalizePriority(row.priority),
-    plannedStart: upgradeStoredTime(row.plannedStart) ?? '',
-    plannedEnd: upgradeStoredTime(row.plannedEnd) ?? '',
-    isDone: Boolean(row.isDone),
-    completedAt: upgradeStoredTime(row.completedAt),
-    createdAt: row.createdAt,
-    deletedAt: row.deletedAt ?? null
-  }
-}
-
 export async function listProjects() {
   const [projects, todos] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
@@ -110,8 +77,8 @@ export async function listProjects() {
     .map((project) => ({
       id: project.id,
       name: project.name,
-      description: project.description ?? '',
-      colorKey: project.colorKey ?? 'blue',
+      description: project.description,
+      colorKey: project.colorKey,
       createdAt: project.createdAt,
       total: counts.get(project.id)?.total ?? 0,
       remaining: counts.get(project.id)?.remaining ?? 0
@@ -125,7 +92,7 @@ export async function listProjectTodos(projectId) {
   )
   return rows
     .filter((row) => !row.deletedAt)
-    .map(normalizeTodo)
+    .map((row) => ({ ...row }))
     .sort((a, b) =>
       Number(a.isDone) - Number(b.isDone) ||
       priorityRank(a.priority) - priorityRank(b.priority) ||
@@ -172,7 +139,7 @@ export async function updateProject(id, { name, description = '', colorKey = 'bl
   if (duplicate && duplicate.id !== numericId && !duplicate.deletedAt) throw new Error('项目名称已存在')
 
   const updated = {
-    ...normalizeProject(existing),
+    ...existing,
     name: cleanName,
     description: cleanDescription,
     colorKey
@@ -193,12 +160,12 @@ export async function deleteProject(id) {
     const todos = tx.objectStore(TODOS)
     const projectRequest = projects.get(numericId)
     projectRequest.onsuccess = () => {
-      if (projectRequest.result) projects.put({ ...normalizeProject(projectRequest.result), deletedAt })
+      if (projectRequest.result) projects.put({ ...projectRequest.result, deletedAt })
     }
     const rowsRequest = todos.index('projectId').getAll(numericId)
     rowsRequest.onsuccess = () => {
       for (const row of rowsRequest.result) {
-        if (!row.deletedAt) todos.put({ ...normalizeTodo(row), deletedAt })
+        if (!row.deletedAt) todos.put({ ...row, deletedAt })
       }
     }
   })
@@ -283,19 +250,13 @@ export async function updateTodo(id, {
   const cleanTitle = String(title ?? '').trim()
   if (!cleanTitle || cleanTitle.length > 200) throw new Error('待办标题需为 1-200 个字符')
 
-  const cleanPriority = priority === undefined
-    ? normalizePriority(existing.priority)
-    : normalizePriority(priority)
-  const cleanStart = plannedStart === undefined
-    ? (existing.plannedStart ?? '')
-    : cleanPlanned(plannedStart)
-  const cleanEnd = plannedEnd === undefined
-    ? (existing.plannedEnd ?? '')
-    : cleanPlanned(plannedEnd)
+  const cleanPriority = normalizePriority(priority ?? existing.priority)
+  const cleanStart = plannedStart === undefined ? existing.plannedStart : cleanPlanned(plannedStart)
+  const cleanEnd = plannedEnd === undefined ? existing.plannedEnd : cleanPlanned(plannedEnd)
   if (cleanStart && cleanEnd && cleanEnd < cleanStart) throw new Error('预计结束时间不能早于开始时间')
 
   const updated = {
-    ...normalizeTodo(existing),
+    ...existing,
     projectId: numericProjectId,
     title: cleanTitle,
     notes: String(notes ?? '').trim().slice(0, 500),
@@ -319,7 +280,7 @@ export async function updateTodoCompletion(id, isDone, completedAt) {
   }
 
   const updated = {
-    ...normalizeTodo(existing),
+    ...existing,
     isDone: Boolean(isDone),
     completedAt: cleanCompletedAt
   }
@@ -333,7 +294,7 @@ export async function deleteTodo(id) {
   const existing = await getTodo(numericId)
   if (!existing || existing.deletedAt) throw new Error('待办不存在')
   await run([TODOS], 'readwrite', (tx) =>
-    tx.objectStore(TODOS).put({ ...normalizeTodo(existing), deletedAt: nowText() })
+    tx.objectStore(TODOS).put({ ...existing, deletedAt: nowText() })
   )
 }
 
@@ -347,10 +308,10 @@ export async function listDeleted() {
   const deletedProjects = projects
     .filter((project) => project.deletedAt)
     .map((project) => ({
-      ...normalizeProject(project),
+      ...project,
       todos: todos
         .filter((todo) => todo.projectId === project.id && todo.deletedAt)
-        .map(normalizeTodo)
+        .map((row) => ({ ...row }))
         .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
     }))
     .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
@@ -358,7 +319,7 @@ export async function listDeleted() {
   const activeProjectIds = new Set(projects.filter((project) => !project.deletedAt).map((project) => project.id))
   const orphanTodos = todos
     .filter((todo) => todo.deletedAt && activeProjectIds.has(todo.projectId))
-    .map(normalizeTodo)
+    .map((row) => ({ ...row }))
     .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
 
   return { projects: deletedProjects, todos: orphanTodos }
@@ -377,11 +338,11 @@ export async function restoreProject(id) {
   await run([PROJECTS, TODOS], 'readwrite', (tx) => {
     const projects = tx.objectStore(PROJECTS)
     const todos = tx.objectStore(TODOS)
-    projects.put({ ...normalizeProject(project), deletedAt: null })
+    projects.put({ ...project, deletedAt: null })
     const rowsRequest = todos.index('projectId').getAll(numericId)
     rowsRequest.onsuccess = () => {
       for (const row of rowsRequest.result) {
-        if (row.deletedAt) todos.put({ ...normalizeTodo(row), deletedAt: null })
+        if (row.deletedAt) todos.put({ ...row, deletedAt: null })
       }
     }
   })
@@ -397,11 +358,11 @@ export async function restoreTodo(id) {
   await run([PROJECTS, TODOS], 'readwrite', (tx) => {
     const todos = tx.objectStore(TODOS)
     const projects = tx.objectStore(PROJECTS)
-    todos.put({ ...normalizeTodo(todo), deletedAt: null })
+    todos.put({ ...todo, deletedAt: null })
     if (project?.deletedAt) {
       const request = projects.get(project.id)
       request.onsuccess = () => {
-        if (request.result?.deletedAt) projects.put({ ...normalizeProject(request.result), deletedAt: null })
+        if (request.result?.deletedAt) projects.put({ ...request.result, deletedAt: null })
       }
     }
   })
@@ -433,10 +394,10 @@ export async function exportSnapshot() {
   ])
   return {
     projects: projects
-      .map(normalizeProject)
+      .map((row) => ({ ...row }))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id),
     todos: todos
-      .map(normalizeTodo)
+      .map((row) => ({ ...row }))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id)
   }
 }
@@ -455,10 +416,10 @@ export async function getMonthStats(year, month) {
     .map((todo) => ({
       id: todo.id,
       title: todo.title,
-      category: todo.category ?? '',
+      category: todo.category,
       priority: normalizePriority(todo.priority),
-      plannedStart: upgradeStoredTime(todo.plannedStart) ?? '',
-      plannedEnd: upgradeStoredTime(todo.plannedEnd) ?? '',
+      plannedStart: todo.plannedStart,
+      plannedEnd: todo.plannedEnd,
       projectId: todo.projectId,
       projectName: projectNames.get(todo.projectId) ?? '',
       date: todo.completedAt.slice(0, 10),
