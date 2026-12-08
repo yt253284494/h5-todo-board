@@ -25,19 +25,19 @@ function categoriesOf(day) {
 </script>
 
 <template>
-  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
     <div class="mb-5 flex items-center justify-between">
-      <h2 class="text-base font-semibold text-slate-900">完成日历</h2>
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">完成日历</h2>
       <div class="flex items-center gap-2">
-        <button type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-600 transition hover:bg-slate-50" @click="emit('prev')">&larr;</button>
-        <span class="min-w-28 text-center text-sm font-semibold text-slate-800">{{ year }} 年 {{ month }} 月</span>
-        <button type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-600 transition hover:bg-slate-50" @click="emit('next')">&rarr;</button>
+        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-400 transition hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('prev')">&larr;</button>
+        <span class="min-w-28 text-center text-sm font-semibold text-slate-800 dark:text-slate-200">{{ year }} 年 {{ month }} 月</span>
+        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-400 transition hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('next')">&rarr;</button>
       </div>
     </div>
 
     <div class="grid grid-cols-7 gap-2">
-      <div v-for="day in weekdays" :key="day" class="pb-2 text-center text-xs font-medium text-slate-400">{{ day }}</div>
-      <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-32 rounded-xl bg-slate-50/60"></div>
+      <div v-for="day in weekdays" :key="day" class="pb-2 text-center text-xs font-medium text-slate-400 dark:text-slate-500">{{ day }}</div>
+      <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-32 rounded-xl bg-slate-50/60 dark:bg-slate-800/60"></div>
 
       <button
         v-for="day in days"
@@ -46,14 +46,14 @@ function categoriesOf(day) {
         :class="[
           'flex min-h-32 flex-col rounded-xl border p-2.5 text-left transition',
           day.count > 0
-            ? 'border-blue-200 bg-blue-50/60 hover:border-blue-400 hover:bg-blue-50'
-            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+            ? 'border-blue-200 dark:border-blue-500/40 bg-blue-50 dark:bg-blue-500/15/60 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/20'
+            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
         ]"
         :aria-label="`${day.date}，完成 ${day.count} 项`"
         @click="emit('select-date', day.date)"
       >
         <div class="flex items-center justify-between">
-          <span class="text-sm font-medium text-slate-700">{{ day.day }}</span>
+          <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ day.day }}</span>
           <span v-if="day.count" class="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">{{ day.count }}</span>
         </div>
         <div v-if="categoriesOf(day).length" class="mt-1.5 flex flex-wrap gap-1">
@@ -66,11 +66,11 @@ function categoriesOf(day) {
           </span>
         </div>
         <div class="mt-2 min-w-0 space-y-1">
-          <p v-for="item in itemsOf(day.date).slice(0, 2)" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600">
+          <p v-for="item in itemsOf(day.date).slice(0, 2)" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600 dark:text-slate-400">
             <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', categoryColor(item.category).dot]"></span>
             <span class="truncate">{{ item.title }}</span>
           </p>
-          <p v-if="itemsOf(day.date).length > 2" class="text-xs text-slate-400">还有 {{ itemsOf(day.date).length - 2 }} 项</p>
+          <p v-if="itemsOf(day.date).length > 2" class="text-xs text-slate-400 dark:text-slate-500">还有 {{ itemsOf(day.date).length - 2 }} 项</p>
         </div>
       </button>
     </div>

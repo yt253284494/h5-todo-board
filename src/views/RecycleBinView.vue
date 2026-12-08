@@ -75,58 +75,58 @@ async function confirmAction() {
   <section>
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-semibold tracking-tight text-slate-900">回收站</h2>
-        <p class="mt-1 text-sm text-slate-500">删除的项目与待办保留在此，可恢复或彻底删除</p>
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">回收站</h2>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">删除的项目与待办保留在此，可恢复或彻底删除</p>
       </div>
-      <button type="button" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" @click="load">刷新</button>
+      <button type="button" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800" @click="load">刷新</button>
     </div>
 
-    <p v-if="error" class="mb-5 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">{{ error }}</p>
-    <p v-if="loading" class="rounded-2xl bg-white py-20 text-center text-sm text-slate-400 shadow-sm ring-1 ring-slate-200">加载中…</p>
+    <p v-if="error" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/15 px-4 py-3 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
+    <p v-if="loading" class="rounded-2xl bg-white dark:bg-slate-900 py-20 text-center text-sm text-slate-400 dark:text-slate-500 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">加载中…</p>
 
-    <div v-else-if="!projects.length && !todos.length" class="flex flex-col items-center gap-4 rounded-2xl bg-white py-20 shadow-sm ring-1 ring-slate-200">
-      <span class="text-4xl text-slate-300">&#128465;</span>
-      <p class="text-sm text-slate-500">回收站是空的</p>
+    <div v-else-if="!projects.length && !todos.length" class="flex flex-col items-center gap-4 rounded-2xl bg-white dark:bg-slate-900 py-20 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+      <span class="text-4xl text-slate-300 dark:text-slate-600">&#128465;</span>
+      <p class="text-sm text-slate-500 dark:text-slate-400">回收站是空的</p>
     </div>
 
     <div v-else class="space-y-6">
-      <div v-if="projects.length" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <h3 class="mb-4 text-sm font-semibold text-slate-800">已删除项目 · {{ projects.length }}</h3>
+      <div v-if="projects.length" class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+        <h3 class="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">已删除项目 · {{ projects.length }}</h3>
         <ul class="space-y-4">
-          <li v-for="project in projects" :key="project.id" class="rounded-xl border border-slate-200 p-4">
+          <li v-for="project in projects" :key="project.id" class="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
             <div class="flex flex-wrap items-start justify-between gap-4">
               <div class="min-w-0">
-                <p class="text-sm font-semibold text-slate-800">{{ project.name }}</p>
-                <p class="mt-1 text-xs text-slate-400">删除于 {{ project.deletedAt }} · 含 {{ project.todos.length }} 项待办</p>
+                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ project.name }}</p>
+                <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">删除于 {{ project.deletedAt }} · 含 {{ project.todos.length }} 项待办</p>
               </div>
               <div class="flex shrink-0 gap-2">
-                <button type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50" @click="pending = { type: 'restore-project', id: project.id, label: project.name }">恢复项目</button>
-                <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 transition hover:bg-rose-50" @click="pending = { type: 'purge-project', id: project.id, label: project.name }">彻底删除</button>
+                <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 transition hover:bg-slate-50 dark:hover:bg-slate-800" @click="pending = { type: 'restore-project', id: project.id, label: project.name }">恢复项目</button>
+                <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 dark:text-rose-400 transition hover:bg-rose-50 dark:hover:bg-rose-500/20" @click="pending = { type: 'purge-project', id: project.id, label: project.name }">彻底删除</button>
               </div>
             </div>
-            <ul v-if="project.todos.length" class="mt-3 space-y-1.5 border-t border-slate-100 pt-3">
-              <li v-for="todo in project.todos" :key="todo.id" class="flex items-center gap-2 text-xs text-slate-500">
+            <ul v-if="project.todos.length" class="mt-3 space-y-1.5 border-t border-slate-100 dark:border-slate-800 pt-3">
+              <li v-for="todo in project.todos" :key="todo.id" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', categoryColor(todo.category).dot]"></span>
                 <span class="truncate">{{ todo.title }}</span>
-                <span class="shrink-0 text-slate-300">{{ displayCategory(todo.category) }}</span>
-                <span class="shrink-0 text-slate-400">{{ todo.deletedAt }}</span>
+                <span class="shrink-0 text-slate-300 dark:text-slate-600">{{ displayCategory(todo.category) }}</span>
+                <span class="shrink-0 text-slate-400 dark:text-slate-500">{{ todo.deletedAt }}</span>
               </li>
             </ul>
           </li>
         </ul>
       </div>
 
-      <div v-if="todos.length" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <h3 class="mb-4 text-sm font-semibold text-slate-800">已删除待办 · {{ todos.length }}</h3>
-        <ul class="divide-y divide-slate-100">
+      <div v-if="todos.length" class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+        <h3 class="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">已删除待办 · {{ todos.length }}</h3>
+        <ul class="divide-y divide-slate-100 dark:divide-slate-800">
           <li v-for="todo in todos" :key="todo.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
             <div class="min-w-0">
-              <p class="truncate text-sm font-medium text-slate-800">{{ todo.title }}</p>
-              <p class="mt-1 text-xs text-slate-400">{{ projectName(todo.projectId) }} · {{ displayCategory(todo.category) }} · 删除于 {{ todo.deletedAt }}</p>
+              <p class="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ todo.title }}</p>
+              <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">{{ projectName(todo.projectId) }} · {{ displayCategory(todo.category) }} · 删除于 {{ todo.deletedAt }}</p>
             </div>
             <div class="flex shrink-0 gap-2">
-              <button type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50" @click="pending = { type: 'restore-todo', id: todo.id, label: todo.title }">恢复</button>
-              <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 transition hover:bg-rose-50" @click="pending = { type: 'purge-todo', id: todo.id, label: todo.title }">彻底删除</button>
+              <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 transition hover:bg-slate-50 dark:hover:bg-slate-800" @click="pending = { type: 'restore-todo', id: todo.id, label: todo.title }">恢复</button>
+              <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 dark:text-rose-400 transition hover:bg-rose-50 dark:hover:bg-rose-500/20" @click="pending = { type: 'purge-todo', id: todo.id, label: todo.title }">彻底删除</button>
             </div>
           </li>
         </ul>

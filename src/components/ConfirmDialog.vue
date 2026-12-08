@@ -14,20 +14,20 @@ const emit = defineEmits(['confirm', 'cancel'])
 
 <template>
   <BaseDialog :open="open" :title="title" width="max-w-md" @close="emit('cancel')">
-    <p class="text-sm leading-6 text-slate-600">{{ message }}</p>
+    <p class="text-sm leading-6 text-slate-600 dark:text-slate-400">{{ message }}</p>
     <template #footer>
       <button
         type="button"
         :disabled="busy"
-        class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+        class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
         @click="emit('cancel')"
       >取消</button>
       <button
         type="button"
         :disabled="busy"
         :class="[
-          'rounded-xl px-5 py-2 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50',
-          danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-slate-900 hover:bg-slate-700'
+          'rounded-xl px-5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50',
+          danger ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-slate-200'
         ]"
         @click="emit('confirm')"
       >{{ busy ? '处理中…' : confirmText }}</button>

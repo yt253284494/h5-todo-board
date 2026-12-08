@@ -100,35 +100,35 @@ function confirmDeleteProject() {
 
 <template>
   <BaseDialog :open="open" :title="project?.name || '项目待办'" width="max-w-2xl" @close="emit('close')">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
-      <div class="text-sm text-slate-500">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
+      <div class="text-sm text-slate-500 dark:text-slate-400">
         共 {{ todos.length }} 项 · 剩余 {{ pendingTodos.length }} 项
       </div>
       <div class="flex items-center gap-2">
         <button
           v-if="doneTodos.length"
           type="button"
-          class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+          class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800"
           @click="showDone = !showDone"
         >{{ showDone ? '收起已完成' : `查看已完成 (${doneTodos.length})` }}</button>
         <button
           type="button"
-          class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700"
+          class="rounded-lg bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-xs font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-slate-200"
           @click="emit('add-todo', project?.id)"
         >为该项目添加待办</button>
       </div>
     </div>
 
-    <p v-if="loading" class="py-10 text-center text-sm text-slate-400">加载中…</p>
-    <p v-else-if="error" class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-600">{{ error }}</p>
+    <p v-if="loading" class="py-10 text-center text-sm text-slate-400 dark:text-slate-500">加载中…</p>
+    <p v-else-if="error" class="rounded-lg bg-rose-50 dark:bg-rose-500/15 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
     <div v-else-if="!todos.length" class="flex flex-col items-center gap-3 py-12 text-center">
-      <p class="text-sm font-medium text-slate-700">这个项目还没有待办</p>
-      <p class="text-xs text-slate-400">添加第一条待办后，就可以在这里勾选完成</p>
-      <button type="button" class="mt-1 text-sm font-medium text-blue-600 hover:text-blue-700" @click="emit('add-todo', project?.id)">添加第一条待办</button>
+      <p class="text-sm font-medium text-slate-700 dark:text-slate-300">这个项目还没有待办</p>
+      <p class="text-xs text-slate-400 dark:text-slate-500">添加第一条待办后，就可以在这里勾选完成</p>
+      <button type="button" class="mt-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300" @click="emit('add-todo', project?.id)">添加第一条待办</button>
     </div>
 
     <template v-else>
-      <ul v-if="pendingTodos.length" class="divide-y divide-slate-100">
+      <ul v-if="pendingTodos.length" class="divide-y divide-slate-100 dark:divide-slate-800">
         <TodoItemRow
           v-for="todo in pendingTodos"
           :key="todo.id"
@@ -139,15 +139,15 @@ function confirmDeleteProject() {
           @edit-time="pendingComplete = todo"
         />
       </ul>
-      <p v-else class="py-6 text-center text-sm text-slate-400">暂无未完成待办</p>
+      <p v-else class="py-6 text-center text-sm text-slate-400 dark:text-slate-500">暂无未完成待办</p>
 
       <div v-if="showDone && doneGroups.length" class="mt-6 space-y-4">
-        <div v-for="group in doneGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 ring-1 ring-slate-100">
-          <div class="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
-            <span class="text-xs font-semibold text-slate-600">{{ group.label }}</span>
-            <span class="text-xs text-slate-400">{{ group.items.length }} 项</span>
+        <div v-for="group in doneGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 ring-1 ring-slate-100 dark:ring-slate-800">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-4 py-2.5">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">{{ group.label }}</span>
+            <span class="text-xs text-slate-400 dark:text-slate-500">{{ group.items.length }} 项</span>
           </div>
-          <ul class="divide-y divide-slate-100 px-4">
+          <ul class="divide-y divide-slate-100 dark:divide-slate-800 px-4">
             <TodoItemRow
               v-for="todo in group.items"
               :key="todo.id"
@@ -166,16 +166,16 @@ function confirmDeleteProject() {
       <div class="mr-auto flex items-center gap-2">
         <button
           type="button"
-          class="rounded-xl px-4 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
+          class="rounded-xl px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 transition hover:bg-blue-50 dark:hover:bg-blue-500/20"
           @click="emit('edit-project', project)"
         >编辑项目</button>
         <button
           type="button"
-          class="rounded-xl px-4 py-2 text-sm font-medium text-rose-500 transition hover:bg-rose-50"
+          class="rounded-xl px-4 py-2 text-sm font-medium text-rose-500 dark:text-rose-400 transition hover:bg-rose-50 dark:hover:bg-rose-500/20"
           @click="pendingProject = project"
         >删除项目</button>
       </div>
-      <button type="button" class="rounded-xl bg-slate-100 px-5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-200" @click="emit('close')">关闭</button>
+      <button type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition hover:bg-slate-200 dark:hover:bg-slate-700" @click="emit('close')">关闭</button>
     </template>
   </BaseDialog>
 

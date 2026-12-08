@@ -23,23 +23,23 @@ function openDate(date) {
   <section>
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-semibold tracking-tight text-slate-900">完成统计</h2>
-        <p class="mt-1 text-sm text-slate-500">按月查看每日完成情况与类别分布，点击日期查看详情</p>
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">完成统计</h2>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">按月查看每日完成情况与类别分布，点击日期查看详情</p>
       </div>
       <div class="flex items-center gap-3 text-sm">
-        <span class="rounded-lg bg-white px-3 py-1.5 text-slate-500 shadow-sm ring-1 ring-slate-200">本月完成 <strong class="text-slate-900">{{ stats.totalCompleted.value }}</strong> 项</span>
-        <span class="rounded-lg bg-white px-3 py-1.5 text-slate-500 shadow-sm ring-1 ring-slate-200">活跃 <strong class="text-slate-900">{{ stats.activeDays.value }}</strong> 天</span>
-        <button type="button" class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-medium text-white transition hover:bg-slate-700" @click="stats.backToToday()">回到本月</button>
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">本月完成 <strong class="text-slate-900 dark:text-slate-100">{{ stats.totalCompleted.value }}</strong> 项</span>
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">活跃 <strong class="text-slate-900 dark:text-slate-100">{{ stats.activeDays.value }}</strong> 天</span>
+        <button type="button" class="rounded-lg bg-slate-900 dark:bg-slate-100 px-3.5 py-1.5 font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-slate-200" @click="stats.backToToday()">回到本月</button>
       </div>
     </div>
 
-    <p v-if="stats.error.value" class="mb-5 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">{{ stats.error.value }}</p>
+    <p v-if="stats.error.value" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/15 px-4 py-3 text-sm text-rose-600 dark:text-rose-400">{{ stats.error.value }}</p>
 
     <div class="space-y-6">
-      <div v-if="stats.categoryTotals.value.length" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <div v-if="stats.categoryTotals.value.length" class="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-slate-800">类别分布</h3>
-          <span class="text-xs text-slate-400">按当月完成数排序</span>
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">类别分布</h3>
+          <span class="text-xs text-slate-400 dark:text-slate-500">按当月完成数排序</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <span

@@ -35,7 +35,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
     <button
       type="button"
       :aria-expanded="open"
-      class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-left text-sm text-slate-800 dark:text-slate-200 outline-none transition hover:border-slate-300 dark:hover:border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       @click.stop="toggle"
     >
       <span class="flex min-w-0 items-center gap-2">
@@ -43,14 +43,14 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
           <span :class="['h-2 w-2 shrink-0 rounded-full', themeFor(selected.colorKey).dot]"></span>
           <span class="truncate">{{ selected.name }}</span>
         </template>
-        <span v-else class="text-slate-400">{{ placeholder }}</span>
+        <span v-else class="text-slate-400 dark:text-slate-500">{{ placeholder }}</span>
       </span>
-      <span :class="['shrink-0 text-xs text-slate-400 transition-transform', open ? 'rotate-180' : '']">&#9660;</span>
+      <span :class="['shrink-0 text-xs text-slate-400 dark:text-slate-500 transition-transform', open ? 'rotate-180' : '']">&#9660;</span>
     </button>
 
     <div
       v-if="open"
-      class="absolute z-20 mt-2 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+      class="absolute z-20 mt-2 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-lg"
     >
       <button
         v-for="project in projects"
@@ -58,7 +58,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
         type="button"
         :class="[
           'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition',
-          modelValue === project.id ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50'
+          modelValue === project.id ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
         ]"
         @click.stop="select(project)"
       >
@@ -66,9 +66,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
           <span :class="['h-2 w-2 shrink-0 rounded-full', themeFor(project.colorKey).dot]"></span>
           <span class="truncate">{{ project.name }}</span>
         </span>
-        <span v-if="modelValue === project.id" class="shrink-0 text-blue-600">&#10003;</span>
+        <span v-if="modelValue === project.id" class="shrink-0 text-blue-600 dark:text-blue-400">&#10003;</span>
       </button>
-      <p v-if="!projects.length" class="px-3 py-4 text-center text-xs text-slate-400">暂无项目</p>
+      <p v-if="!projects.length" class="px-3 py-4 text-center text-xs text-slate-400 dark:text-slate-500">暂无项目</p>
     </div>
   </div>
 </template>

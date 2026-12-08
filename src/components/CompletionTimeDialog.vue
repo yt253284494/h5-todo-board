@@ -45,37 +45,36 @@ function submit() {
     :open="open"
     :title="todo?.completedAt ? '修改完成时间' : '设置完成时间'"
     width="max-w-md"
-    allow-overflow
     @close="emit('close')"
   >
-    <div class="mb-5 rounded-xl bg-slate-50 px-4 py-3">
-      <p class="text-xs text-slate-400">待办</p>
-      <p class="mt-1 truncate text-sm font-medium text-slate-800">{{ todo?.title || '未命名待办' }}</p>
+    <div class="mb-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
+      <p class="text-xs text-slate-400 dark:text-slate-500">待办</p>
+      <p class="mt-1 truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ todo?.title || '未命名待办' }}</p>
     </div>
 
     <DateTimePicker v-model="value" />
 
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-4 py-3">
-      <div class="text-xs text-slate-400">
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 dark:border-slate-800 px-4 py-3">
+      <div class="text-xs text-slate-400 dark:text-slate-500">
         将记录为
-        <span class="ml-1 font-mono text-sm font-medium text-slate-800">{{ preview || '—' }}</span>
+        <span class="ml-1 font-mono text-sm font-medium text-slate-800 dark:text-slate-200">{{ preview || '—' }}</span>
       </div>
-      <button type="button" class="text-xs font-medium text-blue-600 transition hover:text-blue-700" @click="useNow">使用当前时间</button>
+      <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-400 transition hover:text-blue-700 dark:hover:text-blue-300" @click="useNow">使用当前时间</button>
     </div>
 
-    <p v-if="error" class="mt-3 text-xs text-rose-600">{{ error }}</p>
+    <p v-if="error" class="mt-3 text-xs text-rose-600 dark:text-rose-400">{{ error }}</p>
 
     <template #footer>
       <button
         type="button"
         :disabled="busy"
-        class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+        class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
         @click="emit('close')"
       >取消</button>
       <button
         type="button"
         :disabled="busy || !preview"
-        class="rounded-xl bg-slate-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+        class="rounded-xl bg-slate-900 dark:bg-slate-100 px-5 py-2 text-sm font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
         @click="submit"
       >{{ busy ? '处理中…' : '确认完成' }}</button>
     </template>
