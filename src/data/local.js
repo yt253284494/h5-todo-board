@@ -147,6 +147,30 @@ export async function createProject({ name, description = '', colorKey = 'blue' 
   return { id, name: cleanName, description: cleanDescription, colorKey, createdAt, deletedAt: null }
 }
 
+export async function updateProject(id, { name, description = '', colorKey = 'blue' }) {
+  const numericId = Number(id)
+  const existing = await getProject(numericId)
+  if (!existing || existing.deletedAt) throw new Error('项目不存在')
+
+  const cleanName = String(name ?? '').trim()
+  const cleanDescription = String(description ?? '').trim().slice(0, 255)
+  if (!cleanName || cleanName.length > 100) throw new Error('项目名称需为 1-100 个字符')
+
+  const duplicate = await run([PROJECTS], 'readonly', (tx) =>
+    tx.objectStore(PROJECTS).index('name').get(cleanName)
+  )
+  if (duplicate && duplicate.id !== numericId && !duplicate.deletedAt) throw new Error('项目名称已存在')
+
+  const updated = {
+    ...normalizeProject(existing),
+    name: cleanName,
+    description: cleanDescription,
+    colorKey
+  }
+  await run([PROJECTS], 'readwrite', (tx) => tx.objectStore(PROJECTS).put(updated))
+  return updated
+}
+
 // 软删除：项目及其下所有待办标记 deletedAt，数据保留在回收站
 export async function deleteProject(id) {
   const numericId = Number(id)
@@ -204,6 +228,29 @@ export async function createTodo({ projectId, title, notes = '', category = '' }
     createdAt,
     deletedAt: null
   }
+}
+
+export async function updateTodo(id, { projectId, title, notes = '', category = '' }) {
+  const numericId = Number(id)
+  const existing = await getTodo(numericId)
+  if (!existing || existing.deletedAt) throw new Error('待办不存在')
+
+  const numericProjectId = Number(projectId ?? existing.projectId)
+  const project = await getProject(numericProjectId)
+  if (!numericProjectId || !project || project.deletedAt) throw new Error('所属项目不存在')
+
+  const cleanTitle = String(title ?? '').trim()
+  if (!cleanTitle || cleanTitle.length > 200) throw new Error('待办标题需为 1-200 个字符')
+
+  const updated = {
+    ...normalizeTodo(existing),
+    projectId: numericProjectId,
+    title: cleanTitle,
+    notes: String(notes ?? '').trim().slice(0, 500),
+    category: String(category ?? '').trim().slice(0, 30)
+  }
+  await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
+  return updated
 }
 
 export async function updateTodoCompletion(id, isDone, completedAt) {

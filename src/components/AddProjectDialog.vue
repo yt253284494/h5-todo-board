@@ -4,7 +4,10 @@ import BaseDialog from './BaseDialog.vue'
 import { useTodoStore } from '../stores/todoStore.js'
 import { COLOR_KEYS, themeFor } from '../utils/theme.js'
 
-const props = defineProps({ open: { type: Boolean, default: false } })
+const props = defineProps({
+  open: { type: Boolean, default: false },
+  project: { type: Object, default: null }
+})
 const emit = defineEmits(['close'])
 const store = useTodoStore()
 
@@ -16,9 +19,9 @@ const saving = ref(false)
 
 watch(() => props.open, (open) => {
   if (!open) return
-  name.value = ''
-  description.value = ''
-  colorKey.value = 'blue'
+  name.value = props.project?.name ?? ''
+  description.value = props.project?.description ?? ''
+  colorKey.value = props.project?.colorKey ?? 'blue'
   error.value = ''
 })
 
@@ -27,11 +30,13 @@ async function submit() {
   saving.value = true
   error.value = ''
   try {
-    await store.addProject({
+    const payload = {
       name: name.value,
       description: description.value,
       colorKey: colorKey.value
-    })
+    }
+    if (props.project) await store.editProject(props.project.id, payload)
+    else await store.addProject(payload)
     emit('close')
   } catch (caught) {
     error.value = caught.message
@@ -42,7 +47,7 @@ async function submit() {
 </script>
 
 <template>
-  <BaseDialog :open="open" title="新建项目" @close="emit('close')">
+  <BaseDialog :open="open" :title="project ? '编辑项目' : '新建项目'" @close="emit('close')">
     <form class="space-y-5" @submit.prevent="submit">
       <div>
         <label class="mb-2 block text-sm font-medium text-slate-700" for="project-name">项目名称</label>
@@ -91,7 +96,7 @@ async function submit() {
       <div class="flex justify-end gap-3 pt-1">
         <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100" @click="emit('close')">取消</button>
         <button type="submit" :disabled="saving" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50">
-          {{ saving ? '创建中…' : '创建项目' }}
+          {{ saving ? '保存中…' : project ? '保存修改' : '创建项目' }}
         </button>
       </div>
     </form>

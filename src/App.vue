@@ -5,6 +5,7 @@ import StatsView from './views/StatsView.vue'
 import RecycleBinView from './views/RecycleBinView.vue'
 import AddProjectDialog from './components/AddProjectDialog.vue'
 import AddTodoDialog from './components/AddTodoDialog.vue'
+import ActionMenu from './components/ActionMenu.vue'
 import { useTodoStore } from './stores/todoStore.js'
 import { useUiStore } from './stores/uiStore.js'
 import { exportAllData, downloadJson } from './utils/export.js'
@@ -61,16 +62,12 @@ async function handleExport() {
           >{{ item.label }}</button>
         </nav>
 
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            :disabled="exporting"
-            class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-            @click="handleExport"
-          >{{ exporting ? '导出中…' : '导出数据' }}</button>
-          <button type="button" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" @click="ui.openAddProject()">新建项目</button>
-          <button type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-slate-700" @click="ui.openAddTodo()">新建待办</button>
-        </div>
+        <ActionMenu
+          :exporting="exporting"
+          @add-project="ui.openAddProject()"
+          @add-todo="ui.openAddTodo()"
+          @export="handleExport"
+        />
       </div>
     </header>
 
@@ -85,7 +82,12 @@ async function handleExport() {
       <RecycleBinView v-else />
     </main>
 
-    <AddProjectDialog :open="ui.state.addProjectOpen" @close="ui.closeAddProject()" />
-    <AddTodoDialog :open="ui.state.addTodoOpen" :project-id="ui.state.addTodoProjectId" @close="ui.closeAddTodo()" />
+    <AddProjectDialog :open="ui.state.addProjectOpen" :project="ui.state.editingProject" @close="ui.closeAddProject()" />
+    <AddTodoDialog
+      :open="ui.state.addTodoOpen"
+      :project-id="ui.state.addTodoProjectId"
+      :todo="ui.state.editingTodo"
+      @close="ui.closeAddTodo()"
+    />
   </div>
 </template>

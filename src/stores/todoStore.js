@@ -35,6 +35,13 @@ export function useTodoStore() {
     return created
   }
 
+  async function editProject(id, payload) {
+    const updated = await data.updateProject(id, payload)
+    state.revision += 1
+    await loadProjects(true)
+    return updated
+  }
+
   async function removeProject(id) {
     await data.deleteProject(id)
     state.revision += 1
@@ -46,6 +53,13 @@ export function useTodoStore() {
     state.revision += 1
     await loadProjects(true)
     return created
+  }
+
+  async function editTodo(id, payload) {
+    const updated = await data.updateTodo(id, payload)
+    state.revision += 1
+    await loadProjects(true)
+    return updated
   }
 
   async function toggleTodo(id, isDone, completedAt) {
@@ -66,8 +80,10 @@ export function useTodoStore() {
     remainingTotal,
     loadProjects,
     addProject,
+    editProject,
     removeProject,
     addTodo,
+    editTodo,
     toggleTodo,
     removeTodo
   }

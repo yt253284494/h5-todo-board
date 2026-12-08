@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import BaseDialog from './BaseDialog.vue'
-import { normalizeDateTime, nowText, splitDateTime } from '../utils/datetime.js'
+import DateTimePicker from './DateTimePicker.vue'
+import { normalizeDateTime, nowText } from '../utils/datetime.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -10,69 +11,49 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'confirm'])
 
-const date = ref('')
-const time = ref('')
+const value = ref('')
 const error = ref('')
 
 watch(
   () => [props.open, props.todo?.id],
   ([open]) => {
     if (!open) return
-    const parts = splitDateTime(props.todo?.completedAt)
-    date.value = parts.date
-    time.value = parts.time
+    value.value = normalizeDateTime(props.todo?.completedAt) || nowText()
     error.value = ''
   },
   { immediate: true }
 )
 
-const preview = computed(() => normalizeDateTime(`${date.value} ${time.value}`))
+const preview = computed(() => normalizeDateTime(value.value))
 
 function useNow() {
-  const parts = splitDateTime(nowText())
-  date.value = parts.date
-  time.value = parts.time
+  value.value = nowText()
   error.value = ''
 }
 
 function submit() {
-  const value = normalizeDateTime(`${date.value} ${time.value}`)
-  if (!value) {
+  if (!preview.value) {
     error.value = '请选择有效的完成时间，格式为 yyyy-mm-dd hh:mm:ss'
     return
   }
-  emit('confirm', value)
+  emit('confirm', preview.value)
 }
 </script>
 
 <template>
-  <BaseDialog :open="open" :title="todo?.completedAt ? '修改完成时间' : '设置完成时间'" width="max-w-md" @close="emit('close')">
+  <BaseDialog
+    :open="open"
+    :title="todo?.completedAt ? '修改完成时间' : '设置完成时间'"
+    width="max-w-md"
+    allow-overflow
+    @close="emit('close')"
+  >
     <div class="mb-5 rounded-xl bg-slate-50 px-4 py-3">
       <p class="text-xs text-slate-400">待办</p>
       <p class="mt-1 truncate text-sm font-medium text-slate-800">{{ todo?.title || '未命名待办' }}</p>
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700" for="completion-date">完成日期</label>
-        <input
-          id="completion-date"
-          v-model="date"
-          type="date"
-          class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        />
-      </div>
-      <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700" for="completion-time">完成时间（时:分:秒）</label>
-        <input
-          id="completion-time"
-          v-model="time"
-          type="time"
-          step="1"
-          class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        />
-      </div>
-    </div>
+    <DateTimePicker v-model="value" />
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-4 py-3">
       <div class="text-xs text-slate-400">

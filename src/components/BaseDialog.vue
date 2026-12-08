@@ -2,7 +2,8 @@
 defineProps({
   open: { type: Boolean, default: false },
   title: { type: String, default: '' },
-  width: { type: String, default: 'max-w-lg' }
+  width: { type: String, default: 'max-w-lg' },
+  allowOverflow: { type: Boolean, default: false }
 })
 const emit = defineEmits(['close'])
 </script>
@@ -12,7 +13,11 @@ const emit = defineEmits(['close'])
     <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="emit('close')"></div>
       <div
-        :class="['relative flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200', width]"
+        :class="[
+          'relative flex max-h-[88vh] w-full flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200',
+          allowOverflow ? 'overflow-visible' : 'overflow-hidden',
+          width
+        ]"
         role="dialog"
         aria-modal="true"
       >
@@ -27,7 +32,7 @@ const emit = defineEmits(['close'])
             &times;
           </button>
         </header>
-        <div class="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <div :class="['min-h-0 flex-1 px-6 py-5', allowOverflow ? 'overflow-visible' : 'overflow-y-auto']">
           <slot />
         </div>
         <footer v-if="$slots.footer" class="flex shrink-0 justify-end gap-3 border-t border-slate-100 px-6 py-4">

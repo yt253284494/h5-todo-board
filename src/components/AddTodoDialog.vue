@@ -7,7 +7,8 @@ import { PRESET_CATEGORIES, categoryColor, displayCategory } from '../utils/cate
 
 const props = defineProps({
   open: { type: Boolean, default: false },
-  projectId: { type: [Number, String], default: null }
+  projectId: { type: [Number, String], default: null },
+  todo: { type: Object, default: null }
 })
 const emit = defineEmits(['close'])
 const store = useTodoStore()
@@ -24,12 +25,14 @@ const categoryValue = computed(() => customCategory.value.trim() || selectedCate
 
 watch(() => props.open, (open) => {
   if (!open) return
-  title.value = ''
-  notes.value = ''
-  selectedCategory.value = ''
-  customCategory.value = ''
+  const source = props.todo
+  title.value = source?.title ?? ''
+  notes.value = source?.notes ?? ''
+  const category = source?.category ?? ''
+  selectedCategory.value = PRESET_CATEGORIES.some((item) => item.name === category) ? category : ''
+  customCategory.value = selectedCategory.value ? '' : category
   error.value = ''
-  selectedProjectId.value = props.projectId ?? store.state.projects[0]?.id ?? ''
+  selectedProjectId.value = props.projectId ?? source?.projectId ?? store.state.projects[0]?.id ?? ''
 })
 
 function pickCategory(name) {
@@ -42,12 +45,14 @@ async function submit() {
   saving.value = true
   error.value = ''
   try {
-    await store.addTodo({
+    const payload = {
       projectId: selectedProjectId.value,
       title: title.value,
       notes: notes.value,
       category: categoryValue.value
-    })
+    }
+    if (props.todo) await store.editTodo(props.todo.id, payload)
+    else await store.addTodo(payload)
     emit('close')
   } catch (caught) {
     error.value = caught.message
@@ -58,7 +63,7 @@ async function submit() {
 </script>
 
 <template>
-  <BaseDialog :open="open" title="新建待办" @close="emit('close')">
+  <BaseDialog :open="open" :title="todo ? '编辑待办' : '新建待办'" @close="emit('close')">
     <form class="space-y-5" @submit.prevent="submit">
       <div>
         <span class="mb-2 block text-sm font-medium text-slate-700">所属项目</span>
@@ -127,7 +132,7 @@ async function submit() {
       <div class="flex justify-end gap-3 pt-1">
         <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100" @click="emit('close')">取消</button>
         <button type="submit" :disabled="saving || !store.state.projects.length" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50">
-          {{ saving ? '保存中…' : '添加待办' }}
+          {{ saving ? '保存中…' : todo ? '保存修改' : '添加待办' }}
         </button>
       </div>
     </form>

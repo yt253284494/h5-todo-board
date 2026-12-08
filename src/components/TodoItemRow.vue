@@ -1,0 +1,43 @@
+<script setup>
+import { categoryColor, displayCategory } from '../utils/category.js'
+
+defineProps({
+  todo: { type: Object, required: true }
+})
+const emit = defineEmits(['toggle', 'edit', 'remove', 'edit-time'])
+</script>
+
+<template>
+  <li class="flex items-start gap-3 py-3.5">
+    <input
+      type="checkbox"
+      :checked="todo.isDone"
+      class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600"
+      :aria-label="`完成 ${todo.title}`"
+      @change="emit('toggle', $event)"
+    />
+    <div class="min-w-0 flex-1">
+      <p :class="['text-sm font-medium', todo.isDone ? 'text-slate-400 line-through' : 'text-slate-800']">{{ todo.title }}</p>
+      <div class="mt-1 flex flex-wrap items-center gap-2">
+        <span v-if="todo.category" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>
+        <span v-if="todo.notes" class="text-xs leading-5 text-slate-500">{{ todo.notes }}</span>
+      </div>
+      <p v-if="todo.completedAt" class="mt-1 flex flex-wrap items-center gap-2 text-xs text-emerald-600">
+        完成于 {{ todo.completedAt }}
+        <button type="button" class="text-blue-600 transition hover:text-blue-700" @click="emit('edit-time')">修改时间</button>
+      </p>
+    </div>
+    <div class="flex shrink-0 items-center gap-1">
+      <button
+        type="button"
+        class="rounded-lg px-2 py-1 text-xs text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+        @click="emit('edit')"
+      >编辑</button>
+      <button
+        type="button"
+        class="rounded-lg px-2 py-1 text-xs text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+        @click="emit('remove')"
+      >删除</button>
+    </div>
+  </li>
+</template>

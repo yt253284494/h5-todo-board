@@ -1,27 +1,33 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import BaseDialog from './BaseDialog.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import CompletionTimeDialog from './CompletionTimeDialog.vue'
+import TodoItemRow from './TodoItemRow.vue'
 import { listProjectTodos } from '../data/local.js'
 import { useTodoStore } from '../stores/todoStore.js'
-import { categoryColor, displayCategory } from '../utils/category.js'
+import { groupTodosByWeek } from '../utils/week.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
   project: { type: Object, default: null }
 })
-const emit = defineEmits(['close', 'add-todo', 'delete-project'])
+const emit = defineEmits(['close', 'add-todo', 'edit-project', 'edit-todo', 'delete-project'])
 const store = useTodoStore()
 
 const todos = ref([])
 const loading = ref(false)
 const error = ref('')
+const showDone = ref(false)
 const pendingTodo = ref(null)
 const pendingProject = ref(null)
 const pendingComplete = ref(null)
 const confirmBusy = ref(false)
 const completeBusy = ref(false)
+
+const pendingTodos = computed(() => todos.value.filter((todo) => !todo.isDone))
+const doneTodos = computed(() => todos.value.filter((todo) => todo.isDone))
+const doneGroups = computed(() => groupTodosByWeek(doneTodos.value))
 
 async function load() {
   if (!props.project?.id) return
@@ -39,6 +45,11 @@ async function load() {
 watch(
   () => [props.open, props.project?.id, store.state.revision],
   ([open]) => { if (open) load() },
+  { immediate: true }
+)
+watch(
+  () => [props.open, props.project?.id],
+  ([open]) => { if (open) showDone.value = false },
   { immediate: true }
 )
 
@@ -89,17 +100,23 @@ function confirmDeleteProject() {
 
 <template>
   <BaseDialog :open="open" :title="project?.name || '项目待办'" width="max-w-2xl" @close="emit('close')">
-    <div class="mb-4 flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
       <div class="text-sm text-slate-500">
-        共 {{ todos.length }} 项 · 剩余 {{ todos.filter((todo) => !todo.isDone).length }} 项
+        共 {{ todos.length }} 项 · 剩余 {{ pendingTodos.length }} 项
       </div>
-      <button
-        type="button"
-        class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700"
-        @click="emit('add-todo', project?.id)"
-      >
-        为该项目添加待办
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          v-if="doneTodos.length"
+          type="button"
+          class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+          @click="showDone = !showDone"
+        >{{ showDone ? '收起已完成' : `查看已完成 (${doneTodos.length})` }}</button>
+        <button
+          type="button"
+          class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700"
+          @click="emit('add-todo', project?.id)"
+        >为该项目添加待办</button>
+      </div>
     </div>
 
     <p v-if="loading" class="py-10 text-center text-sm text-slate-400">加载中…</p>
@@ -110,44 +127,54 @@ function confirmDeleteProject() {
       <button type="button" class="mt-1 text-sm font-medium text-blue-600 hover:text-blue-700" @click="emit('add-todo', project?.id)">添加第一条待办</button>
     </div>
 
-    <ul v-else class="divide-y divide-slate-100">
-      <li v-for="todo in todos" :key="todo.id" class="flex items-start gap-3 py-3.5">
-        <input
-          type="checkbox"
-          :checked="todo.isDone"
-          class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600"
-          :aria-label="`完成 ${todo.title}`"
-          @change="toggle(todo, $event)"
+    <template v-else>
+      <ul v-if="pendingTodos.length" class="divide-y divide-slate-100">
+        <TodoItemRow
+          v-for="todo in pendingTodos"
+          :key="todo.id"
+          :todo="todo"
+          @toggle="toggle(todo, $event)"
+          @edit="emit('edit-todo', todo)"
+          @remove="pendingTodo = todo"
+          @edit-time="pendingComplete = todo"
         />
-        <div class="min-w-0 flex-1">
-          <p :class="['text-sm font-medium', todo.isDone ? 'text-slate-400 line-through' : 'text-slate-800']">{{ todo.title }}</p>
-          <div class="mt-1 flex flex-wrap items-center gap-2">
-            <span v-if="todo.category" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>
-            <span v-if="todo.notes" class="text-xs leading-5 text-slate-500">{{ todo.notes }}</span>
+      </ul>
+      <p v-else class="py-6 text-center text-sm text-slate-400">暂无未完成待办</p>
+
+      <div v-if="showDone && doneGroups.length" class="mt-6 space-y-4">
+        <div v-for="group in doneGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 ring-1 ring-slate-100">
+          <div class="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
+            <span class="text-xs font-semibold text-slate-600">{{ group.label }}</span>
+            <span class="text-xs text-slate-400">{{ group.items.length }} 项</span>
           </div>
-          <p v-if="todo.completedAt" class="mt-1 flex flex-wrap items-center gap-2 text-xs text-emerald-600">
-            完成于 {{ todo.completedAt }}
-            <button type="button" class="text-blue-600 transition hover:text-blue-700" @click="pendingComplete = todo">修改时间</button>
-          </p>
+          <ul class="divide-y divide-slate-100 px-4">
+            <TodoItemRow
+              v-for="todo in group.items"
+              :key="todo.id"
+              :todo="todo"
+              @toggle="toggle(todo, $event)"
+              @edit="emit('edit-todo', todo)"
+              @remove="pendingTodo = todo"
+              @edit-time="pendingComplete = todo"
+            />
+          </ul>
         </div>
-        <button
-          type="button"
-          class="shrink-0 rounded-lg px-2 py-1 text-xs text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-          @click="pendingTodo = todo"
-        >
-          删除
-        </button>
-      </li>
-    </ul>
+      </div>
+    </template>
 
     <template #footer>
-      <button
-        type="button"
-        class="mr-auto rounded-xl px-4 py-2 text-sm font-medium text-rose-500 transition hover:bg-rose-50"
-        @click="pendingProject = project"
-      >
-        删除项目
-      </button>
+      <div class="mr-auto flex items-center gap-2">
+        <button
+          type="button"
+          class="rounded-xl px-4 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
+          @click="emit('edit-project', project)"
+        >编辑项目</button>
+        <button
+          type="button"
+          class="rounded-xl px-4 py-2 text-sm font-medium text-rose-500 transition hover:bg-rose-50"
+          @click="pendingProject = project"
+        >删除项目</button>
+      </div>
       <button type="button" class="rounded-xl bg-slate-100 px-5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-200" @click="emit('close')">关闭</button>
     </template>
   </BaseDialog>

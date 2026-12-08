@@ -1,0 +1,156 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { normalizeDateTime, nowText, pad, splitDateTime } from '../utils/datetime.js'
+
+const props = defineProps({
+  modelValue: { type: String, default: '' }
+})
+const emit = defineEmits(['update:modelValue'])
+
+const root = ref(null)
+const open = ref(false)
+const date = ref('')
+const hour = ref('00')
+const minute = ref('00')
+const second = ref('00')
+const viewYear = ref(0)
+const viewMonth = ref(0)
+
+const weekdays = ['一', '二', '三', '四', '五', '六', '日']
+const timeFields = { hour, minute, second }
+const limits = { hour: 23, minute: 59, second: 59 }
+
+function sync(value) {
+  const parts = splitDateTime(value || nowText())
+  const [year, month] = parts.date.split('-').map(Number)
+  date.value = parts.date
+  ;[hour.value, minute.value, second.value] = parts.time.split(':')
+  viewYear.value = year
+  viewMonth.value = month
+}
+
+watch(() => props.modelValue, sync, { immediate: true })
+
+const value = computed(() =>
+  normalizeDateTime(`${date.value} ${pad(hour.value)}:${pad(minute.value)}:${pad(second.value)}`)
+)
+
+watch(value, (next) => { if (next) emit('update:modelValue', next) })
+
+const cells = computed(() => {
+  const first = new Date(viewYear.value, viewMonth.value - 1, 1)
+  const leading = (first.getDay() + 6) % 7
+  const start = new Date(viewYear.value, viewMonth.value - 1, 1 - leading)
+  return Array.from({ length: 42 }, (_, index) => {
+    const current = new Date(start)
+    current.setDate(start.getDate() + index)
+    return {
+      date: `${current.getFullYear()}-${pad(current.getMonth() + 1)}-${pad(current.getDate())}`,
+      day: current.getDate(),
+      inMonth: current.getMonth() === viewMonth.value - 1
+    }
+  })
+})
+
+function shiftMonth(delta) {
+  const next = new Date(viewYear.value, viewMonth.value - 1 + delta, 1)
+  viewYear.value = next.getFullYear()
+  viewMonth.value = next.getMonth() + 1
+}
+
+function selectDate(cell) {
+  date.value = cell.date
+  viewYear.value = Number(cell.date.slice(0, 4))
+  viewMonth.value = Number(cell.date.slice(5, 7))
+}
+
+function useToday() {
+  sync(nowText())
+}
+
+function onTimeInput(field, event) {
+  const digits = event.target.value.replace(/\D/g, '').slice(0, 2)
+  timeFields[field].value = digits
+  event.target.value = digits
+}
+
+function onTimeBlur(field, event) {
+  const parsed = Number(timeFields[field].value || 0)
+  const normalized = pad(Math.min(limits[field], Math.max(0, parsed)))
+  timeFields[field].value = normalized
+  event.target.value = normalized
+}
+
+function onPointerDown(event) {
+  if (open.value && !root.value?.contains(event.target)) open.value = false
+}
+
+onMounted(() => document.addEventListener('pointerdown', onPointerDown))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown))
+</script>
+
+<template>
+  <div ref="root" class="relative">
+    <button
+      type="button"
+      :class="[
+        'flex w-full items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3 text-left transition',
+        open ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200 hover:border-slate-300'
+      ]"
+      @click="open = !open"
+    >
+      <span class="font-mono text-sm font-medium text-slate-800">{{ value || '请选择日期时间' }}</span>
+      <span class="text-xs text-slate-400">{{ open ? '收起 ▲' : '选择 ▼' }}</span>
+    </button>
+
+    <div v-if="open" class="mt-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+      <div class="mb-3 flex items-center justify-between">
+        <button type="button" class="rounded-lg px-2 py-1 text-sm text-slate-500 transition hover:bg-slate-100" @click="shiftMonth(-1)">&larr;</button>
+        <span class="text-sm font-semibold text-slate-800">{{ viewYear }} 年 {{ viewMonth }} 月</span>
+        <button type="button" class="rounded-lg px-2 py-1 text-sm text-slate-500 transition hover:bg-slate-100" @click="shiftMonth(1)">&rarr;</button>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1">
+        <span v-for="day in weekdays" :key="day" class="pb-1 text-center text-[11px] text-slate-400">{{ day }}</span>
+        <button
+          v-for="cell in cells"
+          :key="cell.date"
+          type="button"
+          :data-date="cell.date"
+          :class="[
+            'h-9 rounded-lg text-xs transition',
+            cell.date === date
+              ? 'bg-slate-900 font-semibold text-white'
+              : cell.inMonth
+                ? 'text-slate-700 hover:bg-slate-100'
+                : 'text-slate-300 hover:bg-slate-50'
+          ]"
+          @click="selectDate(cell)"
+        >{{ cell.day }}</button>
+      </div>
+
+      <div class="mt-4 border-t border-slate-100 pt-3">
+        <p class="mb-2 text-xs font-medium text-slate-500">完成时间（时:分:秒）</p>
+        <div class="flex items-center gap-2">
+          <label v-for="field in ['hour', 'minute', 'second']" :key="field" class="flex flex-1 flex-col items-center gap-1">
+            <span class="text-[11px] text-slate-400">{{ field === 'hour' ? '时' : field === 'minute' ? '分' : '秒' }}</span>
+            <input
+              :value="timeFields[field].value"
+              type="text"
+              inputmode="numeric"
+              maxlength="2"
+              class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-center font-mono text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              @input="onTimeInput(field, $event)"
+              @blur="onTimeBlur(field, $event)"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between">
+        <button type="button" class="text-xs font-medium text-blue-600 transition hover:text-blue-700" @click="useToday">今天</button>
+        <button type="button" class="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700" @click="open = false">完成</button>
+      </div>
+    </div>
+  </div>
+</template>

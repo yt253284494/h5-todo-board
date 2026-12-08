@@ -21,6 +21,14 @@ function openProject(project) {
   projectDialogOpen.value = true
 }
 
+function editProject(project) {
+  ui.openEditProject(project)
+}
+
+function editTodo(todo) {
+  ui.openEditTodo(todo)
+}
+
 function openAddTodo(projectId) {
   projectDialogOpen.value = false
   ui.openAddTodo(projectId)
@@ -65,7 +73,7 @@ async function deleteProject(project) {
     </div>
 
     <div v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      <ProjectCard v-for="project in store.state.projects" :key="project.id" :project="project" @open="openProject" />
+      <ProjectCard v-for="project in store.state.projects" :key="project.id" :project="project" @open="openProject" @edit="editProject" />
     </div>
 
     <ProjectTodosDialog
@@ -73,6 +81,8 @@ async function deleteProject(project) {
       :project="activeProject"
       @close="projectDialogOpen = false"
       @add-todo="openAddTodo"
+      @edit-project="editProject"
+      @edit-todo="editTodo"
       @delete-project="deleteProject"
     />
   </section>
