@@ -1,0 +1,144 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
+import { categoryColor, displayCategory } from '../utils/category.js'
+import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.js'
+import { useTodoStore } from '../stores/todoStore.js'
+
+const store = useTodoStore()
+const projects = ref([])
+const todos = ref([])
+const loading = ref(false)
+const error = ref('')
+const pending = ref(null)
+const busy = ref(false)
+
+async function load() {
+  loading.value = true
+  error.value = ''
+  try {
+    const data = await listDeleted()
+    projects.value = data.projects
+    todos.value = data.todos
+  } catch (caught) {
+    error.value = caught.message
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(load)
+
+function projectName(id) {
+  return store.state.projects.find((project) => project.id === id)?.name ?? '未知项目'
+}
+
+const dialogConfig = computed(() => {
+  const action = pending.value
+  if (!action) return {}
+  switch (action.type) {
+    case 'restore-project':
+      return { title: '恢复项目', message: `恢复项目「${action.label}」及其下全部待办？`, confirmText: '恢复', danger: false }
+    case 'purge-project':
+      return { title: '彻底删除项目', message: `彻底删除项目「${action.label}」及其全部待办？此操作不可恢复。`, confirmText: '彻底删除', danger: true }
+    case 'restore-todo':
+      return { title: '恢复待办', message: `恢复待办「${action.label}」？`, confirmText: '恢复', danger: false }
+    case 'purge-todo':
+      return { title: '彻底删除待办', message: `彻底删除待办「${action.label}」？此操作不可恢复。`, confirmText: '彻底删除', danger: true }
+    default:
+      return {}
+  }
+})
+
+async function confirmAction() {
+  if (!pending.value || busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    const action = pending.value
+    if (action.type === 'restore-project') await restoreProject(action.id)
+    else if (action.type === 'purge-project') await purgeProject(action.id)
+    else if (action.type === 'restore-todo') await restoreTodo(action.id)
+    else if (action.type === 'purge-todo') await purgeTodo(action.id)
+    pending.value = null
+    await store.loadProjects(true)
+    await load()
+  } catch (caught) {
+    error.value = caught.message
+  } finally {
+    busy.value = false
+  }
+}
+</script>
+
+<template>
+  <section>
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900">回收站</h2>
+        <p class="mt-1 text-sm text-slate-500">删除的项目与待办保留在此，可恢复或彻底删除</p>
+      </div>
+      <button type="button" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" @click="load">刷新</button>
+    </div>
+
+    <p v-if="error" class="mb-5 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">{{ error }}</p>
+    <p v-if="loading" class="rounded-2xl bg-white py-20 text-center text-sm text-slate-400 shadow-sm ring-1 ring-slate-200">加载中…</p>
+
+    <div v-else-if="!projects.length && !todos.length" class="flex flex-col items-center gap-4 rounded-2xl bg-white py-20 shadow-sm ring-1 ring-slate-200">
+      <span class="text-4xl text-slate-300">&#128465;</span>
+      <p class="text-sm text-slate-500">回收站是空的</p>
+    </div>
+
+    <div v-else class="space-y-6">
+      <div v-if="projects.length" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <h3 class="mb-4 text-sm font-semibold text-slate-800">已删除项目 · {{ projects.length }}</h3>
+        <ul class="space-y-4">
+          <li v-for="project in projects" :key="project.id" class="rounded-xl border border-slate-200 p-4">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-800">{{ project.name }}</p>
+                <p class="mt-1 text-xs text-slate-400">删除于 {{ project.deletedAt }} · 含 {{ project.todos.length }} 项待办</p>
+              </div>
+              <div class="flex shrink-0 gap-2">
+                <button type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50" @click="pending = { type: 'restore-project', id: project.id, label: project.name }">恢复项目</button>
+                <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 transition hover:bg-rose-50" @click="pending = { type: 'purge-project', id: project.id, label: project.name }">彻底删除</button>
+              </div>
+            </div>
+            <ul v-if="project.todos.length" class="mt-3 space-y-1.5 border-t border-slate-100 pt-3">
+              <li v-for="todo in project.todos" :key="todo.id" class="flex items-center gap-2 text-xs text-slate-500">
+                <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', categoryColor(todo.category).dot]"></span>
+                <span class="truncate">{{ todo.title }}</span>
+                <span class="shrink-0 text-slate-300">{{ displayCategory(todo.category) }}</span>
+                <span class="shrink-0 text-slate-400">{{ todo.deletedAt }}</span>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <div v-if="todos.length" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <h3 class="mb-4 text-sm font-semibold text-slate-800">已删除待办 · {{ todos.length }}</h3>
+        <ul class="divide-y divide-slate-100">
+          <li v-for="todo in todos" :key="todo.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-slate-800">{{ todo.title }}</p>
+              <p class="mt-1 text-xs text-slate-400">{{ projectName(todo.projectId) }} · {{ displayCategory(todo.category) }} · 删除于 {{ todo.deletedAt }}</p>
+            </div>
+            <div class="flex shrink-0 gap-2">
+              <button type="button" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50" @click="pending = { type: 'restore-todo', id: todo.id, label: todo.title }">恢复</button>
+              <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 transition hover:bg-rose-50" @click="pending = { type: 'purge-todo', id: todo.id, label: todo.title }">彻底删除</button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <ConfirmDialog
+      :open="!!pending"
+      v-bind="dialogConfig"
+      :busy="busy"
+      @cancel="pending = null"
+      @confirm="confirmAction"
+    />
+  </section>
+</template>

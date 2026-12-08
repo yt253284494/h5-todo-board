@@ -2,26 +2,37 @@
 import { onMounted, ref } from 'vue'
 import OverviewView from './views/OverviewView.vue'
 import StatsView from './views/StatsView.vue'
+import RecycleBinView from './views/RecycleBinView.vue'
 import AddProjectDialog from './components/AddProjectDialog.vue'
 import AddTodoDialog from './components/AddTodoDialog.vue'
 import { useTodoStore } from './stores/todoStore.js'
 import { useUiStore } from './stores/uiStore.js'
-import { dataMode, switchMode } from './data/mode.js'
+import { exportAllData, downloadJson } from './utils/export.js'
 
 const store = useTodoStore()
 const ui = useUiStore()
 const tab = ref('overview')
+const exporting = ref(false)
+const exportError = ref('')
 
 const tabs = [
   { key: 'overview', label: '总览' },
-  { key: 'stats', label: '统计' }
+  { key: 'stats', label: '统计' },
+  { key: 'recycle', label: '回收站' }
 ]
 
 onMounted(() => store.loadProjects())
 
-function toggleMode() {
-  switchMode(dataMode.value === 'local' ? 'remote' : 'local')
-  store.loadProjects(true)
+async function handleExport() {
+  exporting.value = true
+  exportError.value = ''
+  try {
+    downloadJson(await exportAllData())
+  } catch (caught) {
+    exportError.value = caught.message
+  } finally {
+    exporting.value = false
+  }
 }
 </script>
 
@@ -53,19 +64,10 @@ function toggleMode() {
         <div class="flex items-center gap-2">
           <button
             type="button"
-            :title="dataMode === 'local' ? '本地模式：数据存于当前浏览器，与服务端数据不互通；点击可切换到服务模式' : '服务模式：数据存于 MySQL，与浏览器本地数据不互通；点击可切换到本地模式'"
-            :class="[
-              'flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition',
-              dataMode === 'local'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                : 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
-            ]"
-            @click="toggleMode"
-          >
-            <span :class="['h-2 w-2 rounded-full', dataMode === 'local' ? 'bg-emerald-500' : 'bg-blue-500']"></span>
-            {{ dataMode === 'local' ? '本地模式' : '服务模式' }}
-            <span class="opacity-60">切换</span>
-          </button>
+            :disabled="exporting"
+            class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            @click="handleExport"
+          >{{ exporting ? '导出中…' : '导出数据' }}</button>
           <button type="button" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" @click="ui.openAddProject()">新建项目</button>
           <button type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-slate-700" @click="ui.openAddTodo()">新建待办</button>
         </div>
@@ -73,12 +75,14 @@ function toggleMode() {
     </header>
 
     <main class="mx-auto max-w-7xl px-6 py-8">
+      <p v-if="exportError" class="mb-6 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">{{ exportError }}</p>
       <p v-if="store.state.error" class="mb-6 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">
         {{ store.state.error }}
         <button type="button" class="ml-2 font-medium underline" @click="store.loadProjects(true)">重试</button>
       </p>
-      <OverviewView v-if="tab === 'overview'" :key="`overview-${dataMode}`" />
-      <StatsView v-else :key="`stats-${dataMode}`" />
+      <OverviewView v-if="tab === 'overview'" />
+      <StatsView v-else-if="tab === 'stats'" />
+      <RecycleBinView v-else />
     </main>
 
     <AddProjectDialog :open="ui.state.addProjectOpen" @close="ui.closeAddProject()" />

@@ -27,7 +27,7 @@ function openAddTodo(projectId) {
 }
 
 async function deleteProject(project) {
-  if (!project || !window.confirm(`确定删除项目「${project.name}」及其全部待办吗？`)) return
+  if (!project) return
   error.value = ''
   try {
     await store.removeProject(project.id)

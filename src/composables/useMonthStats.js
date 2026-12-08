@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { getMonthStats } from '../data/repository.js'
+import { getMonthStats } from '../data/local.js'
 import { categoryColor, displayCategory } from '../utils/category.js'
 
 export function useMonthStats() {

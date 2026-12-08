@@ -1,7 +1,8 @@
 <script setup>
 import { ref, watch } from 'vue'
 import BaseDialog from './BaseDialog.vue'
-import { listProjectTodos } from '../data/repository.js'
+import ConfirmDialog from './ConfirmDialog.vue'
+import { listProjectTodos } from '../data/local.js'
 import { useTodoStore } from '../stores/todoStore.js'
 import { categoryColor, displayCategory } from '../utils/category.js'
 
@@ -15,6 +16,9 @@ const store = useTodoStore()
 const todos = ref([])
 const loading = ref(false)
 const error = ref('')
+const pendingTodo = ref(null)
+const pendingProject = ref(null)
+const confirmBusy = ref(false)
 
 async function load() {
   if (!props.project?.id) return
@@ -43,12 +47,24 @@ async function toggle(todo) {
   }
 }
 
-async function remove(todo) {
+async function confirmRemoveTodo() {
+  if (!pendingTodo.value || confirmBusy.value) return
+  confirmBusy.value = true
+  error.value = ''
   try {
-    await store.removeTodo(todo.id)
+    await store.removeTodo(pendingTodo.value.id)
+    pendingTodo.value = null
   } catch (caught) {
     error.value = caught.message
+  } finally {
+    confirmBusy.value = false
   }
+}
+
+function confirmDeleteProject() {
+  const project = pendingProject.value
+  pendingProject.value = null
+  if (project) emit('delete-project', project)
 }
 </script>
 
@@ -95,7 +111,7 @@ async function remove(todo) {
         <button
           type="button"
           class="shrink-0 rounded-lg px-2 py-1 text-xs text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-          @click="remove(todo)"
+          @click="pendingTodo = todo"
         >
           删除
         </button>
@@ -106,11 +122,28 @@ async function remove(todo) {
       <button
         type="button"
         class="mr-auto rounded-xl px-4 py-2 text-sm font-medium text-rose-500 transition hover:bg-rose-50"
-        @click="emit('delete-project', project)"
+        @click="pendingProject = project"
       >
         删除项目
       </button>
       <button type="button" class="rounded-xl bg-slate-100 px-5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-200" @click="emit('close')">关闭</button>
     </template>
   </BaseDialog>
+
+  <ConfirmDialog
+    :open="!!pendingTodo"
+    title="删除待办"
+    :message="`确定删除待办「${pendingTodo?.title ?? ''}」吗？删除后可在回收站恢复。`"
+    :busy="confirmBusy"
+    @cancel="pendingTodo = null"
+    @confirm="confirmRemoveTodo"
+  />
+  <ConfirmDialog
+    :open="!!pendingProject"
+    title="删除项目"
+    :message="`确定删除项目「${pendingProject?.name ?? ''}」及其全部待办吗？删除后可在回收站恢复。`"
+    confirm-text="确认删除项目"
+    @cancel="pendingProject = null"
+    @confirm="confirmDeleteProject"
+  />
 </template>

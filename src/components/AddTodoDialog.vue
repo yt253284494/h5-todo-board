@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import BaseDialog from './BaseDialog.vue'
+import ProjectPicker from './ProjectPicker.vue'
 import { useTodoStore } from '../stores/todoStore.js'
 import { PRESET_CATEGORIES, categoryColor, displayCategory } from '../utils/category.js'
 
@@ -60,14 +61,8 @@ async function submit() {
   <BaseDialog :open="open" title="新建待办" @close="emit('close')">
     <form class="space-y-5" @submit.prevent="submit">
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700" for="todo-project">所属项目</label>
-        <select
-          id="todo-project"
-          v-model="selectedProjectId"
-          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        >
-          <option v-for="project in store.state.projects" :key="project.id" :value="project.id">{{ project.name }}</option>
-        </select>
+        <span class="mb-2 block text-sm font-medium text-slate-700">所属项目</span>
+        <ProjectPicker v-model="selectedProjectId" :projects="store.state.projects" placeholder="请选择所属项目" />
         <p v-if="!store.state.projects.length" class="mt-2 text-xs text-amber-600">请先创建一个项目</p>
       </div>
 

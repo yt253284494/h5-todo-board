@@ -1,5 +1,5 @@
 import { computed, reactive } from 'vue'
-import * as data from '../data/repository.js'
+import * as data from '../data/local.js'
 
 const state = reactive({
   projects: [],

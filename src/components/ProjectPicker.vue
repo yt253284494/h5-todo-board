@@ -1,0 +1,74 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { themeFor } from '../utils/theme.js'
+
+const props = defineProps({
+  modelValue: { type: [Number, String], default: '' },
+  projects: { type: Array, default: () => [] },
+  placeholder: { type: String, default: '请选择项目' }
+})
+const emit = defineEmits(['update:modelValue'])
+
+const root = ref(null)
+const open = ref(false)
+const selected = computed(() => props.projects.find((project) => project.id === props.modelValue))
+
+function toggle() {
+  open.value = !open.value
+}
+
+function select(project) {
+  emit('update:modelValue', project.id)
+  open.value = false
+}
+
+function onDocumentClick(event) {
+  if (root.value && !root.value.contains(event.target)) open.value = false
+}
+
+onMounted(() => document.addEventListener('click', onDocumentClick))
+onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
+</script>
+
+<template>
+  <div ref="root" class="relative">
+    <button
+      type="button"
+      :aria-expanded="open"
+      class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      @click.stop="toggle"
+    >
+      <span class="flex min-w-0 items-center gap-2">
+        <template v-if="selected">
+          <span :class="['h-2 w-2 shrink-0 rounded-full', themeFor(selected.colorKey).dot]"></span>
+          <span class="truncate">{{ selected.name }}</span>
+        </template>
+        <span v-else class="text-slate-400">{{ placeholder }}</span>
+      </span>
+      <span :class="['shrink-0 text-xs text-slate-400 transition-transform', open ? 'rotate-180' : '']">&#9660;</span>
+    </button>
+
+    <div
+      v-if="open"
+      class="absolute z-20 mt-2 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+    >
+      <button
+        v-for="project in projects"
+        :key="project.id"
+        type="button"
+        :class="[
+          'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition',
+          modelValue === project.id ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50'
+        ]"
+        @click.stop="select(project)"
+      >
+        <span class="flex min-w-0 items-center gap-2">
+          <span :class="['h-2 w-2 shrink-0 rounded-full', themeFor(project.colorKey).dot]"></span>
+          <span class="truncate">{{ project.name }}</span>
+        </span>
+        <span v-if="modelValue === project.id" class="shrink-0 text-blue-600">&#10003;</span>
+      </button>
+      <p v-if="!projects.length" class="px-3 py-4 text-center text-xs text-slate-400">暂无项目</p>
+    </div>
+  </div>
+</template>

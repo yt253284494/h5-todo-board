@@ -1,12 +1,11 @@
 // 纯浏览器模式：IndexedDB 作为本地存储引擎
-// Schema（对应 db/schema.sql 的关系结构，由 onupgradeneeded 建库）：
 //   projects: keyPath=id(autoIncrement), index name(unique), index createdAt
 //   todos:    keyPath=id(autoIncrement), index projectId, index completedAt, index category
-// 删除项目时在同一事务内级联删除其待办，模拟 InnoDB 外键 ON DELETE CASCADE。
-// v2：新增 todos.category 字段与索引（无需迁移数据，旧记录按空类别处理）。
+// 删除采用软删除（deletedAt），回收站可恢复或彻底删除；常规查询自动过滤已删除记录。
+// v3：新增 deletedAt 字段（无需迁移数据，旧记录按 null 处理）。
 
 const DB_NAME = 'todo-board'
-const DB_VERSION = 2
+const DB_VERSION = 3
 const PROJECTS = 'projects'
 const TODOS = 'todos'
 
@@ -64,6 +63,15 @@ function run(storeNames, mode, callback) {
 const getProject = (id) => run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).get(Number(id)))
 const getTodo = (id) => run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).get(Number(id)))
 
+function normalizeProject(row) {
+  return {
+    ...row,
+    description: row.description ?? '',
+    colorKey: row.colorKey ?? 'blue',
+    deletedAt: row.deletedAt ?? null
+  }
+}
+
 function normalizeTodo(row) {
   return {
     id: row.id,
@@ -73,7 +81,8 @@ function normalizeTodo(row) {
     category: row.category ?? '',
     isDone: Boolean(row.isDone),
     completedAt: row.completedAt ?? null,
-    createdAt: row.createdAt
+    createdAt: row.createdAt,
+    deletedAt: row.deletedAt ?? null
   }
 }
 
@@ -85,6 +94,7 @@ export async function listProjects() {
 
   const counts = new Map()
   for (const todo of todos) {
+    if (todo.deletedAt) continue
     const current = counts.get(todo.projectId) ?? { total: 0, remaining: 0 }
     current.total += 1
     if (!todo.isDone) current.remaining += 1
@@ -92,6 +102,7 @@ export async function listProjects() {
   }
 
   return projects
+    .filter((project) => !project.deletedAt)
     .map((project) => ({
       id: project.id,
       name: project.name,
@@ -109,6 +120,7 @@ export async function listProjectTodos(projectId) {
     tx.objectStore(TODOS).index('projectId').getAll(Number(projectId))
   )
   return rows
+    .filter((row) => !row.deletedAt)
     .map(normalizeTodo)
     .sort((a, b) =>
       Number(a.isDone) - Number(b.isDone) ||
@@ -125,7 +137,7 @@ export async function createProject({ name, description = '', colorKey = 'blue' 
   const duplicate = await run([PROJECTS], 'readonly', (tx) =>
     tx.objectStore(PROJECTS).index('name').get(cleanName)
   )
-  if (duplicate) throw new Error('项目名称已存在')
+  if (duplicate && !duplicate.deletedAt) throw new Error('项目名称已存在')
 
   const createdAt = nowText()
   const id = await run([PROJECTS], 'readwrite', (tx) =>
@@ -133,21 +145,32 @@ export async function createProject({ name, description = '', colorKey = 'blue' 
       name: cleanName,
       description: cleanDescription,
       colorKey,
-      createdAt
+      createdAt,
+      deletedAt: null
     })
   )
-  return { id, name: cleanName, description: cleanDescription, colorKey, createdAt }
+  return { id, name: cleanName, description: cleanDescription, colorKey, createdAt, deletedAt: null }
 }
 
+// 软删除：项目及其下所有待办标记 deletedAt，数据保留在回收站
 export async function deleteProject(id) {
   const numericId = Number(id)
-  if (!(await getProject(numericId))) throw new Error('项目不存在')
+  const project = await getProject(numericId)
+  if (!project || project.deletedAt) throw new Error('项目不存在')
 
+  const deletedAt = nowText()
   await run([PROJECTS, TODOS], 'readwrite', (tx) => {
-    tx.objectStore(PROJECTS).delete(numericId)
-    const keys = tx.objectStore(TODOS).index('projectId').getAllKeys(numericId)
-    keys.onsuccess = () => {
-      for (const key of keys.result) tx.objectStore(TODOS).delete(key)
+    const projects = tx.objectStore(PROJECTS)
+    const todos = tx.objectStore(TODOS)
+    const projectRequest = projects.get(numericId)
+    projectRequest.onsuccess = () => {
+      if (projectRequest.result) projects.put({ ...normalizeProject(projectRequest.result), deletedAt })
+    }
+    const rowsRequest = todos.index('projectId').getAll(numericId)
+    rowsRequest.onsuccess = () => {
+      for (const row of rowsRequest.result) {
+        if (!row.deletedAt) todos.put({ ...normalizeTodo(row), deletedAt })
+      }
     }
   })
 }
@@ -158,7 +181,9 @@ export async function createTodo({ projectId, title, notes = '', category = '' }
   const cleanNotes = String(notes ?? '').trim().slice(0, 500)
   const cleanCategory = String(category ?? '').trim().slice(0, 30)
   if (!cleanTitle || cleanTitle.length > 200) throw new Error('待办标题需为 1-200 个字符')
-  if (!numericProjectId || !(await getProject(numericProjectId))) throw new Error('所属项目不存在')
+
+  const project = await getProject(numericProjectId)
+  if (!numericProjectId || !project || project.deletedAt) throw new Error('所属项目不存在')
 
   const createdAt = nowText()
   const id = await run([TODOS], 'readwrite', (tx) =>
@@ -169,7 +194,8 @@ export async function createTodo({ projectId, title, notes = '', category = '' }
       category: cleanCategory,
       isDone: false,
       completedAt: null,
-      createdAt
+      createdAt,
+      deletedAt: null
     })
   )
   return {
@@ -180,13 +206,14 @@ export async function createTodo({ projectId, title, notes = '', category = '' }
     category: cleanCategory,
     isDone: false,
     completedAt: null,
-    createdAt
+    createdAt,
+    deletedAt: null
   }
 }
 
 export async function updateTodoCompletion(id, isDone) {
   const existing = await getTodo(id)
-  if (!existing) throw new Error('待办不存在')
+  if (!existing || existing.deletedAt) throw new Error('待办不存在')
 
   const updated = {
     ...normalizeTodo(existing),
@@ -197,10 +224,118 @@ export async function updateTodoCompletion(id, isDone) {
   return updated
 }
 
+// 软删除：单条待办标记 deletedAt
 export async function deleteTodo(id) {
+  const numericId = Number(id)
+  const existing = await getTodo(numericId)
+  if (!existing || existing.deletedAt) throw new Error('待办不存在')
+  await run([TODOS], 'readwrite', (tx) =>
+    tx.objectStore(TODOS).put({ ...normalizeTodo(existing), deletedAt: nowText() })
+  )
+}
+
+// 回收站：已删除项目（含其下已删除待办）+ 项目仍存在但被单独删除的待办
+export async function listDeleted() {
+  const [projects, todos] = await Promise.all([
+    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+  ])
+
+  const deletedProjects = projects
+    .filter((project) => project.deletedAt)
+    .map((project) => ({
+      ...normalizeProject(project),
+      todos: todos
+        .filter((todo) => todo.projectId === project.id && todo.deletedAt)
+        .map(normalizeTodo)
+        .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+    }))
+    .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+
+  const activeProjectIds = new Set(projects.filter((project) => !project.deletedAt).map((project) => project.id))
+  const orphanTodos = todos
+    .filter((todo) => todo.deletedAt && activeProjectIds.has(todo.projectId))
+    .map(normalizeTodo)
+    .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+
+  return { projects: deletedProjects, todos: orphanTodos }
+}
+
+export async function restoreProject(id) {
+  const numericId = Number(id)
+  const project = await getProject(numericId)
+  if (!project?.deletedAt) throw new Error('项目不在回收站中')
+
+  const conflict = await run([PROJECTS], 'readonly', (tx) =>
+    tx.objectStore(PROJECTS).index('name').get(project.name)
+  )
+  if (conflict && conflict.id !== numericId) throw new Error('同名项目已存在，无法恢复')
+
+  await run([PROJECTS, TODOS], 'readwrite', (tx) => {
+    const projects = tx.objectStore(PROJECTS)
+    const todos = tx.objectStore(TODOS)
+    projects.put({ ...normalizeProject(project), deletedAt: null })
+    const rowsRequest = todos.index('projectId').getAll(numericId)
+    rowsRequest.onsuccess = () => {
+      for (const row of rowsRequest.result) {
+        if (row.deletedAt) todos.put({ ...normalizeTodo(row), deletedAt: null })
+      }
+    }
+  })
+}
+
+// 恢复待办时若所属项目仍在回收站，一并恢复项目，避免数据不可见
+export async function restoreTodo(id) {
+  const numericId = Number(id)
+  const todo = await getTodo(numericId)
+  if (!todo?.deletedAt) throw new Error('待办不在回收站中')
+  const project = await getProject(todo.projectId)
+
+  await run([PROJECTS, TODOS], 'readwrite', (tx) => {
+    const todos = tx.objectStore(TODOS)
+    const projects = tx.objectStore(PROJECTS)
+    todos.put({ ...normalizeTodo(todo), deletedAt: null })
+    if (project?.deletedAt) {
+      const request = projects.get(project.id)
+      request.onsuccess = () => {
+        if (request.result?.deletedAt) projects.put({ ...normalizeProject(request.result), deletedAt: null })
+      }
+    }
+  })
+}
+
+export async function purgeProject(id) {
+  const numericId = Number(id)
+  if (!(await getProject(numericId))) throw new Error('项目不存在')
+  await run([PROJECTS, TODOS], 'readwrite', (tx) => {
+    tx.objectStore(PROJECTS).delete(numericId)
+    const request = tx.objectStore(TODOS).index('projectId').getAllKeys(numericId)
+    request.onsuccess = () => {
+      for (const key of request.result) tx.objectStore(TODOS).delete(key)
+    }
+  })
+}
+
+export async function purgeTodo(id) {
   const numericId = Number(id)
   if (!(await getTodo(numericId))) throw new Error('待办不存在')
   await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).delete(numericId))
+}
+
+// 导出全部数据（含回收站记录），供用户备份
+export async function exportSnapshot() {
+  const [projects, todos] = await Promise.all([
+    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+  ])
+  return {
+    projects: projects
+      .map(normalizeProject)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id),
+    todos: todos
+      .map(normalizeTodo)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id)
+  }
 }
 
 export async function getMonthStats(year, month) {
@@ -213,7 +348,7 @@ export async function getMonthStats(year, month) {
   const prefix = `${year}-${pad(month)}-`
 
   const completions = todos
-    .filter((todo) => todo.isDone && todo.completedAt?.startsWith(prefix))
+    .filter((todo) => !todo.deletedAt && todo.isDone && todo.completedAt?.startsWith(prefix))
     .map((todo) => ({
       id: todo.id,
       title: todo.title,
