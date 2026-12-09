@@ -461,12 +461,12 @@ export async function getGanttData(year, month) {
       id: todo.id,
       title: todo.title,
       projectId: todo.projectId,
-      category: todo.category,
-      priority: todo.priority,
+      category: todo.category ?? '',
+      priority: normalizePriority(todo.priority),
       isDone: Boolean(todo.isDone),
-      plannedStart: todo.plannedStart,
-      plannedEnd: todo.plannedEnd,
-      completedAt: todo.completedAt
+      plannedStart: todo.plannedStart ?? '',
+      plannedEnd: todo.plannedEnd ?? '',
+      completedAt: todo.completedAt ?? ''
     }))
 
   const groups = projects
@@ -507,12 +507,12 @@ export async function getMonthStats(year, month) {
     .map((todo) => ({
       id: todo.id,
       title: todo.title,
-      category: todo.category,
-      priority: todo.priority,
-      plannedStart: todo.plannedStart,
-      plannedEnd: todo.plannedEnd,
+      category: todo.category ?? '',
+      priority: normalizePriority(todo.priority),
+      plannedStart: todo.plannedStart ?? '',
+      plannedEnd: todo.plannedEnd ?? '',
       projectId: todo.projectId,
-      projectName: projectNames.get(todo.projectId),
+      projectName: projectNames.get(todo.projectId) ?? '',
       date: todo.completedAt.slice(0, 10),
       completedAt: todo.completedAt
     }))
