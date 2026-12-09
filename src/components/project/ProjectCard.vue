@@ -7,7 +7,7 @@ const props = defineProps({
   // 周期口径的 { done, remaining }；不传时回退到项目全量统计
   periodStats: { type: Object, default: null }
 })
-const emit = defineEmits(['open'])
+const emit = defineEmits(['open', 'handle-touchstart', 'handle-touchmove', 'handle-touchend'])
 
 const theme = computed(() => themeFor(props.project.colorKey))
 const initial = computed(() => projectInitial(props.project.name))
@@ -18,6 +18,7 @@ const remainCount = computed(() => props.periodStats?.remaining ?? props.project
 <template>
   <div
     draggable="true"
+    :data-project-id="project.id"
     class="group flex cursor-grab flex-col rounded-2xl bg-white dark:bg-slate-900 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600 transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-slate-300 active:cursor-grabbing"
   >
     <button type="button" class="flex flex-1 flex-col p-6 pb-3 text-left" @click="emit('open', project)">
@@ -26,8 +27,15 @@ const remainCount = computed(() => props.periodStats?.remaining ?? props.project
           <span :class="['flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold text-white', theme.dot]">{{ initial }}</span>
           项目
         </span>
-        <span class="flex shrink-0 items-center text-slate-400 dark:text-slate-400">
-          <svg viewBox="0 0 10 16" class="h-4 w-2.5 fill-current" aria-hidden="true" title="拖拽调整顺序">
+        <span
+          class="flex shrink-0 touch-none select-none items-center rounded-lg p-2 text-slate-400 dark:text-slate-400"
+          title="拖拽调整顺序"
+          @touchstart.prevent.stop="emit('handle-touchstart', $event, project.id)"
+          @touchmove.prevent.stop="emit('handle-touchmove', $event)"
+          @touchend.prevent.stop="emit('handle-touchend', $event)"
+          @touchcancel.prevent.stop="emit('handle-touchend', $event)"
+        >
+          <svg viewBox="0 0 10 16" class="h-4 w-2.5 fill-current" aria-hidden="true">
             <circle cx="2" cy="3" r="1.2" /><circle cx="8" cy="3" r="1.2" />
             <circle cx="2" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" />
             <circle cx="2" cy="13" r="1.2" /><circle cx="8" cy="13" r="1.2" />

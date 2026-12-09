@@ -145,6 +145,7 @@ onMounted(() => gantt.load())
     </p>
 
     <div v-else class="overflow-x-auto rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
+      <p class="mb-2 text-center text-xs text-slate-400 dark:text-slate-400 sm:hidden">← 左右滑动查看整月 →</p>
       <svg
         :viewBox="`0 0 ${CHART_X + CHART_W + 16} ${rows.height}`"
         class="w-full min-w-225"

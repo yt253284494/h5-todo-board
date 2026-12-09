@@ -16,6 +16,10 @@ const projectDialogOpen = ref(false)
 const error = ref('')
 const dragId = ref(null)
 const overId = ref(null)
+const touchDragId = ref(null)
+const touchOverId = ref(null)
+let touchGhost = null
+let touchOffset = { x: 0, y: 0 }
 
 onMounted(() => {
   store.loadProjects()
@@ -68,14 +72,13 @@ function onDragEnd() {
   overId.value = null
 }
 
-async function onDrop(target) {
-  const sourceId = dragId.value
-  onDragEnd()
-  if (!sourceId || sourceId === target.id) return
+async function reorderProjects(sourceId, targetId) {
+  if (sourceId == null || targetId == null) return
   const ids = store.state.projects.map((project) => project.id)
-  const from = ids.indexOf(sourceId)
-  const to = ids.indexOf(target.id)
-  if (from < 0 || to < 0) return
+  // dataset.projectId 是字符串，project.id 是数字，统一按数字比较
+  const from = ids.findIndex((id) => Number(id) === Number(sourceId))
+  const to = ids.findIndex((id) => Number(id) === Number(targetId))
+  if (from < 0 || to < 0 || from === to) return
   ids.splice(to, 0, ids.splice(from, 1)[0])
   error.value = ''
   try {
@@ -84,6 +87,62 @@ async function onDrop(target) {
     error.value = caught.message
     await store.loadProjects(true)
   }
+}
+
+async function onDrop(target) {
+  const sourceId = dragId.value
+  onDragEnd()
+  await reorderProjects(sourceId, target.id)
+}
+
+function onTouchDragStart(event, sourceId) {
+  const touch = event.touches[0]
+  if (!touch) return
+  touchDragId.value = sourceId
+  touchOverId.value = sourceId
+  const card = document.querySelector(`[data-project-id="${sourceId}"]`)
+  if (!card) return
+  const rect = card.getBoundingClientRect()
+  touchOffset = { x: touch.clientX - rect.left, y: touch.clientY - rect.top }
+  const ghost = card.cloneNode(true)
+  ghost.classList.add('pointer-events-none', 'shadow-xl', 'opacity-90')
+  Object.assign(ghost.style, {
+    position: 'fixed',
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    zIndex: '9999',
+    pointerEvents: 'none'
+  })
+  document.body.appendChild(ghost)
+  touchGhost = ghost
+}
+
+function onTouchDragMove(event) {
+  if (!touchDragId.value) return
+  const touch = event.touches[0]
+  if (!touch) return
+  if (touchGhost) {
+    touchGhost.style.left = `${touch.clientX - touchOffset.x}px`
+    touchGhost.style.top = `${touch.clientY - touchOffset.y}px`
+  }
+  const under = document.elementFromPoint(touch.clientX, touch.clientY)
+  const card = under?.closest?.('[data-project-id]')
+  const targetId = card?.dataset.projectId
+  if (targetId && Number(targetId) !== Number(touchDragId.value)) touchOverId.value = targetId
+}
+
+async function onTouchDragEnd() {
+  const sourceId = touchDragId.value
+  const targetId = touchOverId.value
+  touchDragId.value = null
+  touchOverId.value = null
+  if (touchGhost) {
+    touchGhost.remove()
+    touchGhost = null
+  }
+  await reorderProjects(sourceId, targetId)
 }
 </script>
 
@@ -135,13 +194,16 @@ async function onDrop(target) {
         :project="project"
         :period-stats="period.projectStats.value.get(project.id) || { done: 0, remaining: 0 }"
         :class="[
-          dragId === project.id ? 'opacity-40' : '',
-          overId === project.id ? 'outline-2 outline-blue-500' : ''
+          dragId === project.id || touchDragId === project.id ? 'opacity-40' : '',
+          overId === project.id || touchOverId === project.id ? 'outline-2 outline-blue-500' : ''
         ]"
         @dragstart="onDragStart(project, $event)"
         @dragover.prevent="onDragOver(project)"
         @drop.prevent="onDrop(project)"
         @dragend="onDragEnd"
+        @handle-touchstart="onTouchDragStart"
+        @handle-touchmove="onTouchDragMove"
+        @handle-touchend="onTouchDragEnd"
         @open="openProject"
       />
     </div>

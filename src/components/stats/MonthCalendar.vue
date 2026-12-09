@@ -38,8 +38,8 @@ const decoratedDays = computed(() =>
 </script>
 
 <template>
-  <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
-    <div class="mb-5 flex items-center justify-between">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 p-3 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600 sm:p-6">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">完成日历</h2>
       <div class="flex items-center gap-2">
         <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('prev')">&larr;</button>
@@ -48,16 +48,16 @@ const decoratedDays = computed(() =>
       </div>
     </div>
 
-    <div class="grid grid-cols-7 gap-2">
+    <div class="grid grid-cols-7 gap-1 sm:gap-2">
       <div v-for="day in weekdays" :key="day" class="pb-2 text-center text-xs font-medium text-slate-400 dark:text-slate-400">{{ day }}</div>
-      <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-32 rounded-xl bg-slate-50/60 dark:bg-slate-800/60"></div>
+      <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-20 rounded-xl bg-slate-50/60 dark:bg-slate-800/60 sm:min-h-32"></div>
 
       <button
         v-for="day in decoratedDays"
         :key="day.date"
         type="button"
         :class="[
-          'flex min-h-32 flex-col rounded-xl border p-2.5 text-left transition-colors',
+          'flex min-h-20 flex-col rounded-xl border p-1 text-left transition-colors sm:min-h-32 sm:p-2.5',
           day.count > 0 && day.top
             ? day.top.cell
             : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -69,21 +69,22 @@ const decoratedDays = computed(() =>
           <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ day.day }}</span>
           <span v-if="day.count" :class="['rounded-full px-2 py-0.5 text-xs font-semibold text-white', day.top?.chip ?? 'bg-blue-600']">{{ day.count }}</span>
         </div>
-        <div v-if="day.categories.length" class="mt-1.5 flex flex-wrap gap-1">
+        <div v-if="day.categories.length" class="mt-1.5 flex flex-wrap gap-0.5 sm:gap-1">
           <span
             v-for="category in day.categories"
             :key="category.name"
-            :class="['inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', category.color.badge]"
+            :class="['inline-flex items-center gap-1 rounded px-1 py-0.5 text-[10px] font-medium ring-1 sm:px-1.5', category.color.badge]"
           >
-            <span :class="['h-1.5 w-1.5 rounded-full', category.color.dot]"></span>{{ category.name }} {{ category.count }}
+            <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', category.color.dot]"></span>
+            <span class="hidden truncate sm:inline">{{ category.name }} {{ category.count }}</span>
           </span>
         </div>
-        <div class="mt-2 min-w-0 space-y-1.5">
-          <p v-for="item in day.visibleItems" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600 dark:text-slate-300">
+        <div class="mt-2 min-w-0 space-y-1 sm:space-y-1.5">
+          <p v-for="item in day.visibleItems" :key="item.id" class="flex items-center gap-1 text-[10px] text-slate-600 dark:text-slate-300 sm:gap-1.5 sm:text-xs">
             <PriorityBars :priority="item.priority" />
             <span class="truncate">{{ item.title }}</span>
           </p>
-          <p v-if="day.moreCount" class="text-xs text-slate-400 dark:text-slate-400">还有 {{ day.moreCount }} 项</p>
+          <p v-if="day.moreCount" class="text-[10px] text-slate-400 dark:text-slate-400 sm:text-xs">还有 {{ day.moreCount }} 项</p>
         </div>
       </button>
     </div>

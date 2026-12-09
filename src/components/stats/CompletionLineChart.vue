@@ -53,6 +53,7 @@ const areaPath = computed(() => {
       <span class="rounded-lg bg-blue-50 dark:bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-200">峰值 {{ maxCount }} 项/天</span>
     </div>
 
+    <p class="mb-2 text-center text-xs text-slate-400 dark:text-slate-400 sm:hidden">← 左右滑动查看整月 →</p>
     <div class="w-full overflow-x-auto">
       <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-56 w-full min-w-150" role="img" aria-label="每日完成数量折线图">
         <line

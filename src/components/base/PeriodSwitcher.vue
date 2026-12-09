@@ -12,8 +12,8 @@ const emit = defineEmits(['update:dimension', 'prev', 'next', 'today'])
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2" :class="compact ? 'text-xs' : 'text-sm'">
-    <div v-if="!dimensionOnly" class="inline-flex w-20 shrink-0">
+  <div class="flex flex-wrap items-center gap-2 max-sm:w-full" :class="compact ? 'text-xs' : 'text-sm'">
+    <div v-if="!dimensionOnly" class="inline-flex w-20 shrink-0 max-sm:hidden">
       <button
         v-if="!isCurrent"
         type="button"
@@ -35,14 +35,20 @@ const emit = defineEmits(['update:dimension', 'prev', 'next', 'today'])
         @click="emit('update:dimension', item.key)"
       >{{ item.label }}</button>
     </div>
-    <div v-if="!dimensionOnly" class="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 px-1 py-0.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
+    <button
+      v-if="!dimensionOnly && !isCurrent"
+      type="button"
+      class="shrink-0 rounded-lg bg-slate-900 dark:bg-blue-600 px-2.5 py-1 font-medium text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500 sm:hidden"
+      @click="emit('today')"
+    >回到当前</button>
+    <div v-if="!dimensionOnly" class="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 px-1 py-0.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600 max-sm:w-full max-sm:justify-between">
       <button
         type="button"
         class="rounded-md px-1.5 py-0.5 text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
         aria-label="上一周期"
         @click="emit('prev')"
       >‹</button>
-      <span class="w-52 whitespace-nowrap text-center font-medium tabular-nums text-slate-700 dark:text-slate-200">{{ label }}</span>
+      <span class="w-52 whitespace-nowrap text-center font-medium tabular-nums text-slate-700 dark:text-slate-200 max-sm:w-auto max-sm:flex-1">{{ label }}</span>
       <button
         type="button"
         class="rounded-md px-1.5 py-0.5 text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
