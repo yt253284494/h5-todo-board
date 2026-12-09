@@ -2,6 +2,8 @@
 
 [简体中文](./README.zh-CN.md)
 
+[![Download todo-board.html](https://img.shields.io/badge/download-todo--board.html-blue?style=for-the-badge)](https://github.com/yt253284494/h5-todo-board/releases/latest/download/todo-board.html)
+
 **A work todo list you open only while at work — one file, offline, and entirely yours.**
 
 Todo Board is a lightweight personal task manager built for people stuck behind a corporate intranet. There is no server, no account, and no network call. Everything lives in a single HTML file that runs straight from your local disk, and all of your data stays in your own browser.

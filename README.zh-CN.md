@@ -2,6 +2,8 @@
 
 [English](./README.md)
 
+[![下载 todo-board.html](https://img.shields.io/badge/下载-todo--board.html-blue?style=for-the-badge)](https://github.com/yt253284494/h5-todo-board/releases/latest/download/todo-board.html)
+
 **一个只在办公时打开的工作待办本——单文件、离线、完全属于你。**
 
 Todo Board 是一个轻量的个人待办工具，为受企业内网限制的人而做。没有服务器、没有账号、不发起任何网络请求。所有功能都装在一个 HTML 文件里，直接从本地磁盘打开即可运行，你的数据始终留在自己的浏览器中。
