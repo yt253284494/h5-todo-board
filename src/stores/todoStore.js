@@ -1,8 +1,10 @@
 import { computed, reactive } from 'vue'
 import * as data from '../data/local.js'
+import { setCustomCategoryColors } from '../utils/category.js'
 
 const state = reactive({
   projects: [],
+  categories: [],
   loading: false,
   error: '',
   revision: 0
@@ -53,7 +55,13 @@ export function useTodoStore() {
     state.loading = true
     state.error = ''
     try {
-      state.projects = await data.listProjects()
+      const [projects, categories] = await Promise.all([
+        data.listProjects(),
+        data.listCategories()
+      ])
+      state.projects = projects
+      state.categories = categories
+      setCustomCategoryColors(categories)
       loaded = true
     } catch (error) {
       state.error = error.message
@@ -102,6 +110,26 @@ export function useTodoStore() {
       state.projects.splice(0, state.projects.length, ...reordered)
     }
     state.revision += 1
+  }
+
+  async function addCategory(name, color) {
+    const created = await data.createCategory(name, color)
+    const { existed, ...saved } = created
+    const index = state.categories.findIndex((item) => item.name === saved.name)
+    if (index >= 0) state.categories.splice(index, 1, { ...state.categories[index], ...saved })
+    else state.categories.push(saved)
+    state.categories.sort((a, b) =>
+      a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name)
+    )
+    setCustomCategoryColors(state.categories)
+    return created
+  }
+
+  async function removeCategory(name) {
+    await data.deleteCategory(name)
+    const index = state.categories.findIndex((item) => item.name === name)
+    if (index >= 0) state.categories.splice(index, 1)
+    setCustomCategoryColors(state.categories)
   }
 
   async function addTodo(payload) {
@@ -155,6 +183,8 @@ export function useTodoStore() {
     editProject,
     removeProject,
     reorderProjects,
+    addCategory,
+    removeCategory,
     addTodo,
     editTodo,
     toggleTodo,

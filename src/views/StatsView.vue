@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import MonthCalendar from '../components/stats/MonthCalendar.vue'
 import CompletionLineChart from '../components/stats/CompletionLineChart.vue'
 import DayDetailDialog from '../components/stats/DayDetailDialog.vue'
+import PriorityBars from '../components/base/PriorityBars.vue'
 import { useMonthStats } from '../stores/useMonthStats.js'
 
 const stats = useMonthStats()
@@ -65,7 +66,7 @@ function openDate(date) {
             :key="item.key"
             :class="['inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium ring-1', item.color.badge]"
           >
-            <span :class="['h-2 w-2 rounded-full', item.color.dot]"></span>
+            <PriorityBars :priority="item.key" />
             {{ item.name }}
             <strong class="ml-1">{{ item.count }}</strong>
           </span>

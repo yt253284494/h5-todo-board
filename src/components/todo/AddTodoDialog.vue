@@ -1,10 +1,17 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
+import PriorityBars from '../base/PriorityBars.vue'
 import ProjectPicker from '../base/ProjectPicker.vue'
 import DateTimePicker from '../base/DateTimePicker.vue'
 import { useTodoStore } from '../../stores/todoStore.js'
-import { PRESET_CATEGORIES, categoryColor, displayCategory } from '../../utils/category.js'
+import {
+  PRESET_CATEGORIES,
+  CUSTOM_COLOR_KEYS,
+  CUSTOM_COLOR_PALETTE,
+  categoryColor,
+  displayCategory
+} from '../../utils/category.js'
 import { PRIORITIES, priorityColor, normalizePriority } from '../../utils/priority.js'
 import { nowText } from '../../utils/datetime.js'
 
@@ -21,6 +28,10 @@ const title = ref('')
 const notes = ref('')
 const selectedCategory = ref('')
 const customCategory = ref('')
+const newTagOpen = ref(false)
+const newTagInput = ref('')
+const newTagColor = ref(CUSTOM_COLOR_KEYS[0])
+const categoryError = ref('')
 const selectedPriority = ref('medium')
 const plannedStart = ref('')
 const plannedEnd = ref('')
@@ -28,6 +39,14 @@ const error = ref('')
 const saving = ref(false)
 
 const categoryValue = computed(() => customCategory.value.trim() || selectedCategory.value)
+const allCategories = computed(() => [
+  ...PRESET_CATEGORIES.map((item) => ({ name: item.name, preset: true })),
+  ...store.state.categories.map((item) => ({ name: item.name, preset: false }))
+])
+const existingTag = computed(() => {
+  const name = newTagInput.value.trim().slice(0, 30)
+  return name ? store.state.categories.find((item) => item.name === name) : null
+})
 
 watch(() => props.open, (open) => {
   if (!open) return
@@ -35,8 +54,13 @@ watch(() => props.open, (open) => {
   title.value = source?.title ?? ''
   notes.value = source?.notes ?? ''
   const category = source?.category ?? ''
-  selectedCategory.value = PRESET_CATEGORIES.some((item) => item.name === category) ? category : ''
-  customCategory.value = selectedCategory.value ? '' : category
+  const known = allCategories.value.some((item) => item.name === category)
+  selectedCategory.value = known ? category : ''
+  customCategory.value = known ? '' : category
+  newTagOpen.value = false
+  newTagInput.value = ''
+  newTagColor.value = CUSTOM_COLOR_KEYS[0]
+  categoryError.value = ''
   selectedPriority.value = normalizePriority(source?.priority)
   if (source) {
     plannedStart.value = source.plannedStart ?? ''
@@ -53,6 +77,39 @@ watch(() => props.open, (open) => {
 function pickCategory(name) {
   selectedCategory.value = selectedCategory.value === name ? '' : name
   customCategory.value = ''
+  categoryError.value = ''
+}
+
+async function addNewTag() {
+  const name = newTagInput.value.trim().slice(0, 30)
+  if (!name) {
+    categoryError.value = '请输入标签名称'
+    return
+  }
+  if (PRESET_CATEGORIES.some((item) => item.name === name)) {
+    categoryError.value = '内置标签无需重复添加'
+    return
+  }
+  try {
+    await store.addCategory(name, newTagColor.value)
+    selectedCategory.value = name
+    customCategory.value = ''
+    newTagInput.value = ''
+    newTagOpen.value = false
+    categoryError.value = ''
+  } catch (caught) {
+    categoryError.value = caught.message
+  }
+}
+
+async function removeTag(name) {
+  try {
+    await store.removeCategory(name)
+    if (selectedCategory.value === name) selectedCategory.value = ''
+    categoryError.value = ''
+  } catch (caught) {
+    categoryError.value = caught.message
+  }
 }
 
 async function submit() {
@@ -102,32 +159,86 @@ async function submit() {
       </div>
 
       <div>
-        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">类别 / 标签</span>
-        <div class="flex flex-wrap gap-2">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-700 dark:text-slate-300">类别 / 标签</span>
           <button
-            v-for="category in PRESET_CATEGORIES"
-            :key="category.name"
             type="button"
-            :class="[
-              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors',
-              !customCategory.trim() && selectedCategory === category.name
-                ? [categoryColor(category.name).badge, 'ring-1']
-                : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-            ]"
-            @click="pickCategory(category.name)"
+            class="rounded-lg px-2 py-1 text-xs font-medium text-blue-600 dark:text-blue-300 transition-colors hover:bg-blue-50 dark:hover:bg-blue-500/20"
+            @click="newTagOpen = !newTagOpen"
           >
-            <span :class="['h-2 w-2 rounded-full', categoryColor(category.name).dot]"></span>
-            {{ category.name }}
+            {{ newTagOpen ? '取消' : '+ 新建标签' }}
           </button>
         </div>
-        <input
-          id="todo-category-custom"
-          v-model="customCategory"
-          type="text"
-          maxlength="30"
-          placeholder="或输入自定义标签（最多 30 字）"
-          class="mt-3 w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        />
+        <div class="flex flex-wrap gap-2">
+          <div
+            v-for="item in allCategories"
+            :key="item.name"
+            :class="[
+              'inline-flex items-center rounded-lg border transition-colors',
+              !customCategory.trim() && selectedCategory === item.name
+                ? [categoryColor(item.name).badge, 'ring-1']
+                : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+            ]"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium"
+              @click="pickCategory(item.name)"
+            >
+              <span :class="['h-2 w-2 rounded-full', categoryColor(item.name).dot]"></span>
+              {{ item.name }}
+            </button>
+            <button
+              v-if="!item.preset"
+              type="button"
+              title="删除标签"
+              class="pr-1.5 text-sm leading-none text-slate-400 dark:text-slate-400 transition-colors hover:text-rose-500 dark:hover:text-rose-300"
+              @click="removeTag(item.name)"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <div v-if="newTagOpen" class="mt-2 space-y-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="shrink-0 text-xs text-slate-500 dark:text-slate-300">颜色</span>
+            <button
+              v-for="item in CUSTOM_COLOR_PALETTE"
+              :key="item.key"
+              type="button"
+              :aria-label="'标签颜色 ' + item.key"
+              :class="[
+                'h-6 w-6 rounded-full ring-2 ring-offset-2 dark:ring-offset-slate-900 transition-colors',
+                item.dot,
+                newTagColor === item.key
+                  ? 'ring-slate-800 dark:ring-slate-200'
+                  : 'ring-transparent hover:ring-slate-300'
+              ]"
+              @click="newTagColor = item.key"
+            ></button>
+          </div>
+          <div class="flex gap-2">
+            <input
+              v-model="newTagInput"
+              type="text"
+              maxlength="30"
+              placeholder="输入标签名称（最多 30 字）"
+              class="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              @keyup.enter.prevent="addNewTag"
+            />
+            <button
+              type="button"
+              class="shrink-0 rounded-xl bg-slate-900 dark:bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500"
+              @click="addNewTag"
+            >
+              {{ existingTag ? '更新颜色' : '添加' }}
+            </button>
+          </div>
+          <p v-if="existingTag" class="text-xs text-amber-600 dark:text-amber-300">
+            标签「{{ existingTag.name }}」已存在，点击「更新颜色」将改用所选颜色
+          </p>
+        </div>
+        <p v-if="categoryError" class="mt-2 text-xs text-rose-600 dark:text-rose-300">{{ categoryError }}</p>
         <p class="mt-2 text-xs text-slate-400 dark:text-slate-400">
           当前类别：<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
         </p>
@@ -148,7 +259,7 @@ async function submit() {
             ]"
             @click="selectedPriority = item.key"
           >
-            <span :class="['h-2 w-2 rounded-full', priorityColor(item.key).dot]"></span>
+            <PriorityBars :priority="item.key" />
             {{ item.label }}
           </button>
         </div>

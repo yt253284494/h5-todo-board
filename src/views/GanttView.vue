@@ -233,6 +233,7 @@ onMounted(() => gantt.load())
       </svg>
 
       <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 dark:border-slate-700 pt-3">
+        <span class="text-xs font-medium text-slate-600 dark:text-slate-300">优先级</span>
         <span v-for="item in LEGEND" :key="item.key" class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-300">
           <span :class="['h-2.5 w-2.5 rounded-sm', item.dot]"></span>
           {{ item.label }}

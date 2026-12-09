@@ -1,11 +1,13 @@
 // 导入备份：结构校验与精确错误提示
 // 校验只做结构判断，不修改数据；错误一次性全部收集，路径精确到字段。
 import { PRIORITIES } from './priority.js'
-import { COLOR_KEYS } from './theme.js'
+import { ALL_COLOR_KEYS } from './theme.js'
+import { PRESET_CATEGORIES, UNCATEGORIZED, CATEGORY_COLOR_KEYS } from './category.js'
 import { normalizeDateTime } from './datetime.js'
 
 const PRIORITY_KEYS = new Set(PRIORITIES.map((item) => item.key))
-const COLOR_KEY_SET = new Set(COLOR_KEYS)
+const COLOR_KEY_SET = new Set(ALL_COLOR_KEYS)
+const CATEGORY_COLOR_SET = new Set(CATEGORY_COLOR_KEYS)
 const APP_NAME = 'Todo Board'
 const SUPPORTED_VERSION = 1
 
@@ -91,10 +93,13 @@ export function validateImport(text) {
 
   const projectsOk = Array.isArray(payload.projects)
   const todosOk = Array.isArray(payload.todos)
+  const categoriesOk = payload.categories === undefined || Array.isArray(payload.categories)
   if (!projectsOk) fail('projects', '数组', payload.projects)
   if (!todosOk) fail('todos', '数组', payload.todos)
+  if (!categoriesOk) fail('categories', '数组（可选，旧备份可缺失）', payload.categories)
   const projects = projectsOk ? payload.projects : []
   const todos = todosOk ? payload.todos : []
+  const categories = categoriesOk ? (payload.categories ?? []) : []
 
   // 项目
   const projectIdIndex = new Map()
@@ -156,13 +161,33 @@ export function validateImport(text) {
     checkTime(`${path}.deletedAt`, row.deletedAt, { allowNull: true })
   })
 
+  // 自定义标签（可选字段，旧备份可缺失）
+  const categoryIndex = new Map(PRESET_CATEGORIES.map((item) => [item.name, '内置标签']))
+  categories.forEach((row, index) => {
+    const path = `categories[${index}]`
+    if (!row || typeof row !== 'object' || Array.isArray(row)) {
+      fail(path, '对象', row)
+      return
+    }
+    checkString(`${path}.name`, row.name, { min: 1, max: 30 })
+    if (typeof row.name === 'string' && row.name) {
+      if (row.name === UNCATEGORIZED) complain(`${path}.name`, `不能是保留名称「${UNCATEGORIZED}」`)
+      else if (categoryIndex.has(row.name)) {
+        complain(`${path}.name`, `与${categoryIndex.get(row.name)}重名（${brief(row.name)}）`)
+      } else categoryIndex.set(row.name, `${path}.name`)
+    }
+    if (row.color !== undefined) checkEnum(`${path}.color`, row.color, CATEGORY_COLOR_SET, '标签颜色')
+    checkTime(`${path}.createdAt`, row.createdAt)
+  })
+
   return {
     ok: errors.length === 0,
     errors,
-    snapshot: errors.length === 0 ? { projects, todos } : null,
+    snapshot: errors.length === 0 ? { projects, todos, categories } : null,
     summary: {
       projectCount: projects.length,
       todoCount: todos.length,
+      categoryCount: categories.length,
       deletedProjectCount: projects.filter((row) => row && row.deletedAt).length,
       deletedTodoCount: todos.filter((row) => row && row.deletedAt).length,
       exportedAt: typeof payload.exportedAt === 'string' ? payload.exportedAt : ''

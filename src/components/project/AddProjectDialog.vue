@@ -13,7 +13,7 @@ const store = useTodoStore()
 
 const name = ref('')
 const description = ref('')
-const colorKey = ref('blue')
+const colorKey = ref(COLOR_KEYS[0])
 const error = ref('')
 const saving = ref(false)
 
@@ -21,7 +21,7 @@ watch(() => props.open, (open) => {
   if (!open) return
   name.value = props.project?.name ?? ''
   description.value = props.project?.description ?? ''
-  colorKey.value = props.project?.colorKey ?? 'blue'
+  colorKey.value = props.project?.colorKey ?? COLOR_KEYS[0]
   error.value = ''
 })
 

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { themeFor } from '../../utils/theme.js'
+import { projectInitial, themeFor } from '../../utils/theme.js'
 
 const props = defineProps({
   project: { type: Object, required: true }
@@ -8,6 +8,7 @@ const props = defineProps({
 const emit = defineEmits(['open'])
 
 const theme = computed(() => themeFor(props.project.colorKey))
+const initial = computed(() => projectInitial(props.project.name))
 </script>
 
 <template>
@@ -17,8 +18,8 @@ const theme = computed(() => themeFor(props.project.colorKey))
   >
     <button type="button" class="flex flex-1 flex-col p-6 pb-3 text-left" @click="emit('open', project)">
       <div class="flex items-start justify-between gap-4">
-        <span :class="['inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium', theme.soft]">
-          <span :class="['h-2 w-2 rounded-full', theme.dot]"></span>
+        <span :class="['inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-medium', theme.soft]">
+          <span :class="['flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold text-white', theme.dot]">{{ initial }}</span>
           项目
         </span>
         <span class="flex shrink-0 items-center text-slate-400 dark:text-slate-400">

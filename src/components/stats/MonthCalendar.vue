@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import PriorityBars from '../base/PriorityBars.vue'
 import { categoryColor } from '../../utils/category.js'
 import { priorityColor } from '../../utils/priority.js'
 
@@ -29,7 +30,7 @@ const decoratedDays = computed(() =>
       ...day,
       categories,
       top: topKey ? priorityColor(topKey) : null,
-      visibleItems: items.slice(0, 2).map((item) => ({ ...item, dot: priorityColor(item.priority).dot })),
+      visibleItems: items.slice(0, 2),
       moreCount: Math.max(0, items.length - 2)
     }
   })
@@ -77,9 +78,9 @@ const decoratedDays = computed(() =>
             <span :class="['h-1.5 w-1.5 rounded-full', category.color.dot]"></span>{{ category.name }} {{ category.count }}
           </span>
         </div>
-        <div class="mt-2 min-w-0 space-y-1">
+        <div class="mt-2 min-w-0 space-y-1.5">
           <p v-for="item in day.visibleItems" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600 dark:text-slate-300">
-            <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', item.dot]"></span>
+            <PriorityBars :priority="item.priority" />
             <span class="truncate">{{ item.title }}</span>
           </p>
           <p v-if="day.moreCount" class="text-xs text-slate-400 dark:text-slate-400">还有 {{ day.moreCount }} 项</p>

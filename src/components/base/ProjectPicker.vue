@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { themeFor } from '../../utils/theme.js'
+import { projectInitial, themeFor } from '../../utils/theme.js'
 
 const props = defineProps({
   modelValue: { type: [Number, String], default: '' },
@@ -40,7 +40,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
     >
       <span class="flex min-w-0 items-center gap-2">
         <template v-if="selected">
-          <span :class="['h-2 w-2 shrink-0 rounded-full', themeFor(selected.colorKey).dot]"></span>
+          <span :class="['flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white', themeFor(selected.colorKey).dot]">{{ projectInitial(selected.name) }}</span>
           <span class="truncate">{{ selected.name }}</span>
         </template>
         <span v-else class="text-slate-400 dark:text-slate-400">{{ placeholder }}</span>
@@ -63,7 +63,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
         @click.stop="select(project)"
       >
         <span class="flex min-w-0 items-center gap-2">
-          <span :class="['h-2 w-2 shrink-0 rounded-full', themeFor(project.colorKey).dot]"></span>
+          <span :class="['flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white', themeFor(project.colorKey).dot]">{{ projectInitial(project.name) }}</span>
           <span class="truncate">{{ project.name }}</span>
         </span>
         <span v-if="modelValue === project.id" class="shrink-0 text-blue-600 dark:text-blue-300">&#10003;</span>

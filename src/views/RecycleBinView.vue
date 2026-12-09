@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import ConfirmDialog from '../components/base/ConfirmDialog.vue'
+import PriorityBars from '../components/base/PriorityBars.vue'
 import { categoryColor, displayCategory } from '../utils/category.js'
 import { priorityColor, priorityLabel } from '../utils/priority.js'
 import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.js'
@@ -107,7 +108,7 @@ async function confirmAction() {
             </div>
             <ul v-if="project.todos.length" class="mt-3 space-y-1.5 border-t border-slate-100 dark:border-slate-700 pt-3">
               <li v-for="todo in project.todos" :key="todo.id" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-300">
-                <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', priorityColor(todo.priority).dot]"></span>
+                <PriorityBars :priority="todo.priority" />
                 <span class="shrink-0" :class="priorityColor(todo.priority).text">{{ priorityLabel(todo.priority) }}</span>
                 <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', categoryColor(todo.category).dot]"></span>
                 <span class="truncate">{{ todo.title }}</span>

@@ -1,16 +1,21 @@
 // 类别颜色只存 key，映射为字面量 Tailwind 类，避免任何内联样式
+// 类别统一用冷色系，和优先级的暖色（红/橙）、项目的暖色区分开
 export const PRESET_CATEGORIES = [
-  { name: '运维', color: 'violet' },
+  { name: '运维', color: 'indigo' },
   { name: '开发', color: 'blue' },
-  { name: '文档', color: 'amber' },
+  { name: '文档', color: 'cyan' },
   { name: '调研', color: 'emerald' },
-  { name: '优化', color: 'rose' }
+  { name: '优化', color: 'violet' }
 ]
 
 export const UNCATEGORIZED = '未分类'
 
-// 自定义标签按字符串 hash 从固定色板取色，保证同一标签颜色稳定
-const EXTRA_COLORS = ['cyan', 'indigo', 'fuchsia', 'teal', 'orange', 'lime', 'sky', 'pink']
+// 自定义标签可选色板：保持冷色系，与优先级（红橙蓝灰）、项目（暖色）分区
+export const CUSTOM_COLOR_KEYS = ['cyan', 'indigo', 'teal', 'sky', 'violet', 'emerald', 'blue', 'fuchsia']
+
+// 用户为自定义标签选的颜色，由 store 加载标签时注册；未注册时按名称 hash 取稳定色
+const CUSTOM_COLOR_SET = new Set(CUSTOM_COLOR_KEYS)
+const customColors = new Map()
 
 const PALETTE = {
   slate: { dot: 'bg-slate-400', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ring-slate-200 dark:ring-slate-600', text: 'text-slate-500 dark:text-slate-300' },
@@ -29,6 +34,11 @@ const PALETTE = {
   pink: { dot: 'bg-pink-500', badge: 'bg-pink-50 dark:bg-pink-500/20 text-pink-700 dark:text-pink-200 ring-pink-200 dark:ring-pink-500/30', text: 'text-pink-600 dark:text-pink-300' }
 }
 
+// 校验用：全部合法类别色（含预设色与历史色）
+export const CATEGORY_COLOR_KEYS = Object.keys(PALETTE)
+// 供颜色选择器直接渲染，避免把颜色 key 当标签名传给 categoryColor
+export const CUSTOM_COLOR_PALETTE = CUSTOM_COLOR_KEYS.map((key) => ({ key, dot: PALETTE[key].dot }))
+
 const PRESET_COLOR = new Map(PRESET_CATEGORIES.map((item) => [item.name, item.color]))
 
 function hash(text) {
@@ -45,9 +55,23 @@ export function displayCategory(value) {
   return normalizeCategory(value) || UNCATEGORIZED
 }
 
+// 未指定颜色时，按名称 hash 取稳定冷色
+export function defaultCategoryColor(name) {
+  return CUSTOM_COLOR_KEYS[hash(String(name ?? '')) % CUSTOM_COLOR_KEYS.length]
+}
+
+// store 加载/变更自定义标签时同步注册表，让所有 categoryColor 调用立即生效
+export function setCustomCategoryColors(categories) {
+  customColors.clear()
+  for (const item of categories ?? []) {
+    if (!item?.name || !Object.hasOwn(PALETTE, item.color)) continue
+    customColors.set(item.name, item.color)
+  }
+}
+
 export function categoryColor(value) {
   const name = normalizeCategory(value)
   if (!name || name === UNCATEGORIZED) return PALETTE.slate
-  const color = PRESET_COLOR.get(name) ?? EXTRA_COLORS[hash(name) % EXTRA_COLORS.length]
+  const color = customColors.get(name) ?? PRESET_COLOR.get(name) ?? defaultCategoryColor(name)
   return PALETTE[color] ?? PALETTE.slate
 }

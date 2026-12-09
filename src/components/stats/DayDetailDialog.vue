@@ -1,5 +1,6 @@
 <script setup>
 import BaseDialog from '../base/BaseDialog.vue'
+import PriorityBars from '../base/PriorityBars.vue'
 import { categoryColor, displayCategory } from '../../utils/category.js'
 import { priorityColor, priorityLabel } from '../../utils/priority.js'
 
@@ -25,8 +26,8 @@ const emit = defineEmits(['close'])
           <p v-if="item.completedAt" class="mt-1 text-xs text-emerald-600 dark:text-emerald-300">完成于 {{ item.completedAt }}</p>
         </div>
         <div class="flex shrink-0 flex-col items-end gap-1">
-          <span :class="['inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ring-1', priorityColor(item.priority).badge]">
-            <span :class="['h-1.5 w-1.5 rounded-full', priorityColor(item.priority).dot]"></span>
+          <span :class="['inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ring-1', priorityColor(item.priority).badge]">
+            <PriorityBars :priority="item.priority" size="md" />
             {{ priorityLabel(item.priority) }}
           </span>
           <span :class="['rounded-lg px-2.5 py-1 text-xs font-medium ring-1', categoryColor(item.category).badge]">

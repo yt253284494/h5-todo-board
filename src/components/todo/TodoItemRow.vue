@@ -1,4 +1,5 @@
 <script setup>
+import PriorityBars from '../base/PriorityBars.vue'
 import { categoryColor, displayCategory } from '../../utils/category.js'
 import { priorityColor, priorityLabel } from '../../utils/priority.js'
 
@@ -20,8 +21,8 @@ const emit = defineEmits(['toggle', 'edit', 'remove', 'edit-time'])
     <div class="min-w-0 flex-1">
       <p :class="['text-sm font-medium', todo.isDone ? 'text-slate-400 dark:text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200']">{{ todo.title }}</p>
       <div class="mt-1 flex flex-wrap items-center gap-2">
-        <span :class="['inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', priorityColor(todo.priority).badge]">
-          <span :class="['h-1.5 w-1.5 rounded-full', priorityColor(todo.priority).dot]"></span>
+        <span :class="['inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', priorityColor(todo.priority).badge]">
+          <PriorityBars :priority="todo.priority" />
           {{ priorityLabel(todo.priority) }}
         </span>
         <span v-if="todo.category" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>

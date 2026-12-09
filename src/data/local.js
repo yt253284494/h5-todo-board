@@ -1,15 +1,24 @@
 // 纯浏览器模式：IndexedDB 作为本地存储引擎
-//   projects: keyPath=id(autoIncrement), index name(unique), index createdAt（sortOrder 用于卡片排序）
-//   todos:    keyPath=id(autoIncrement), index projectId, index completedAt, index category, index priority, index plannedStart
+//   projects:   keyPath=id(autoIncrement), index name(unique), index createdAt（sortOrder 用于卡片排序）
+//   todos:      keyPath=id(autoIncrement), index projectId, index completedAt, index category, index priority, index plannedStart
+//   categories: keyPath=name，用户添加的自定义标签，独立于待办持久化，可复用并随备份导出
 // 删除采用软删除（deletedAt），回收站可恢复或彻底删除；常规查询自动过滤已删除记录。
 
 import { nowText, normalizeDateTime, pad } from '../utils/datetime.js'
 import { normalizePriority, priorityRank } from '../utils/priority.js'
+import {
+  PRESET_CATEGORIES,
+  UNCATEGORIZED,
+  CUSTOM_COLOR_KEYS,
+  CATEGORY_COLOR_KEYS,
+  defaultCategoryColor
+} from '../utils/category.js'
 
 const DB_NAME = 'todo-board'
-const DB_VERSION = 6
+const DB_VERSION = 7
 const PROJECTS = 'projects'
 const TODOS = 'todos'
+const CATEGORIES = 'categories'
 
 let dbPromise = null
 
@@ -35,6 +44,9 @@ function openDatabase() {
         todos.createIndex('category', 'category')
         todos.createIndex('priority', 'priority')
         todos.createIndex('plannedStart', 'plannedStart')
+      }
+      if (!db.objectStoreNames.contains(CATEGORIES)) {
+        db.createObjectStore(CATEGORIES, { keyPath: 'name' })
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -102,7 +114,7 @@ export async function listProjectTodos(projectId) {
     )
 }
 
-export async function createProject({ name, description = '', colorKey = 'blue' }) {
+export async function createProject({ name, description = '', colorKey = 'rose' }) {
   const cleanName = String(name ?? '').trim()
   const cleanDescription = String(description ?? '').trim().slice(0, 255)
   if (!cleanName || cleanName.length > 100) throw new Error('项目名称需为 1-100 个字符')
@@ -140,7 +152,7 @@ export async function reorderProjects(orderedIds) {
   })
 }
 
-export async function updateProject(id, { name, description = '', colorKey = 'blue' }) {
+export async function updateProject(id, { name, description = '', colorKey = 'rose' }) {
   const numericId = Number(id)
   const existing = await getProject(numericId)
   if (!existing || existing.deletedAt) throw new Error('项目不存在')
@@ -403,11 +415,51 @@ export async function purgeTodo(id) {
   await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).delete(numericId))
 }
 
+// 自定义标签：名称即主键，独立于待办持久化；颜色由用户选择，旧记录按名称 hash 兜底
+export async function listCategories() {
+  const rows = await run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
+  return rows
+    .map((row) => ({
+      name: row.name,
+      color: CATEGORY_COLOR_KEYS.includes(row.color) ? row.color : defaultCategoryColor(row.name),
+      createdAt: row.createdAt
+    }))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name))
+}
+
+export async function createCategory(name, color) {
+  const cleanName = String(name ?? '').trim().slice(0, 30)
+  if (!cleanName || cleanName === UNCATEGORIZED) throw new Error('标签名称需为 1-30 个字符')
+  if (PRESET_CATEGORIES.some((item) => item.name === cleanName)) throw new Error('内置标签无需重复添加')
+
+  const cleanColor = CUSTOM_COLOR_KEYS.includes(color) ? color : defaultCategoryColor(cleanName)
+  const existing = await run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).get(cleanName))
+  if (existing) {
+    // 同名再次添加视为改色，避免用户删掉重建而丢失标签引用
+    const updated = { ...existing, color: cleanColor }
+    if (existing.color !== cleanColor) {
+      await run([CATEGORIES], 'readwrite', (tx) => tx.objectStore(CATEGORIES).put(updated))
+    }
+    return { ...updated, existed: true }
+  }
+
+  const createdAt = nowText()
+  await run([CATEGORIES], 'readwrite', (tx) =>
+    tx.objectStore(CATEGORIES).add({ name: cleanName, color: cleanColor, createdAt })
+  )
+  return { name: cleanName, color: cleanColor, createdAt, existed: false }
+}
+
+export async function deleteCategory(name) {
+  await run([CATEGORIES], 'readwrite', (tx) => tx.objectStore(CATEGORIES).delete(String(name ?? '').trim()))
+}
+
 // 导出全部数据（含回收站记录），供用户备份
 export async function exportSnapshot() {
-  const [projects, todos] = await Promise.all([
+  const [projects, todos, categories] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll()),
+    run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
   ])
   return {
     projects: projects
@@ -415,16 +467,24 @@ export async function exportSnapshot() {
       .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id),
     todos: todos
       .map((row) => ({ ...row }))
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id),
+    categories: categories
+      .map((row) => ({
+        name: row.name,
+        color: CATEGORY_COLOR_KEYS.includes(row.color) ? row.color : defaultCategoryColor(row.name),
+        createdAt: row.createdAt
+      }))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name))
   }
 }
 
 // 合并导入备份：重新分配 id 避免与现有数据冲突，同名项目加后缀保证 name 唯一索引成立。
-// 单事务写入两个仓库，失败则整体回滚。
-export async function importSnapshot({ projects, todos }) {
-  const [existingProjects, existingTodos] = await Promise.all([
+// 自定义标签按名称去重追加；单事务写入全部仓库，失败则整体回滚。
+export async function importSnapshot({ projects, todos, categories = [] }) {
+  const [existingProjects, existingTodos, existingCategories] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll()),
+    run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
   ])
 
   const usedNames = new Set(existingProjects.map((row) => row.name))
@@ -451,7 +511,7 @@ export async function importSnapshot({ projects, todos }) {
       id,
       name,
       description: row.description ?? '',
-      colorKey: row.colorKey ?? 'blue',
+      colorKey: row.colorKey ?? 'rose',
       sortOrder: minSortOrder - 1 - index,
       deletedAt: row.deletedAt ?? null
     }
@@ -471,14 +531,37 @@ export async function importSnapshot({ projects, todos }) {
     deletedAt: row.deletedAt ?? null
   }))
 
-  await run([PROJECTS, TODOS], 'readwrite', (tx) => {
+  const usedCategoryNames = new Set([
+    ...existingCategories.map((row) => row.name),
+    ...PRESET_CATEGORIES.map((item) => item.name)
+  ])
+  const preparedCategories = []
+  for (const row of categories) {
+    const name = String(row?.name ?? '').trim().slice(0, 30)
+    if (!name || name === UNCATEGORIZED || usedCategoryNames.has(name)) continue
+    usedCategoryNames.add(name)
+    preparedCategories.push({
+      name,
+      color: CATEGORY_COLOR_KEYS.includes(row?.color) ? row.color : defaultCategoryColor(name),
+      createdAt: row?.createdAt || nowText()
+    })
+  }
+
+  await run([PROJECTS, TODOS, CATEGORIES], 'readwrite', (tx) => {
     const projectsStore = tx.objectStore(PROJECTS)
     const todosStore = tx.objectStore(TODOS)
+    const categoriesStore = tx.objectStore(CATEGORIES)
     for (const project of preparedProjects) projectsStore.add(project)
     for (const todo of preparedTodos) todosStore.add(todo)
+    for (const category of preparedCategories) categoriesStore.add(category)
   })
 
-  return { projectCount: preparedProjects.length, todoCount: preparedTodos.length, renamed }
+  return {
+    projectCount: preparedProjects.length,
+    todoCount: preparedTodos.length,
+    categoryCount: preparedCategories.length,
+    renamed
+  }
 }
 
 // 甘特图：返回与指定月份有交集的待办，按项目分组。
