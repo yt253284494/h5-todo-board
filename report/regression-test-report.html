@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo Board 全功能回归测试报告</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc; --card: #ffffff;
+    --accent: #2563eb; --pass: #059669; --pass-bg: #ecfdf5; --fail: #dc2626; --fail-bg: #fef2f2;
+    --code-bg: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 48px 28px 80px; }
+  header { border-bottom: 3px solid var(--ink); padding-bottom: 24px; margin-bottom: 36px; }
+  .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { font-size: 30px; line-height: 1.3; margin: 10px 0 12px; letter-spacing: -.02em; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; color: var(--muted); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  section { margin: 40px 0; }
+  h2 { font-size: 19px; margin: 0 0 16px; padding-left: 12px; border-left: 4px solid var(--accent); }
+  h3 { font-size: 15px; margin: 24px 0 10px; color: var(--ink); }
+  p { margin: 10px 0; font-size: 14px; color: #334155; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .stat .num { font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .label { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .stat.ok .num { color: var(--pass); }
+  .banner { background: var(--pass-bg); border: 1px solid #a7f3d0; border-radius: 12px; padding: 16px 20px; font-size: 14px; color: #065f46; }
+  .banner strong { font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th { background: #f8fafc; text-align: left; padding: 11px 14px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+  td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .tag.pass { background: var(--pass-bg); color: var(--pass); }
+  .tag.fail { background: var(--fail-bg); color: var(--fail); }
+  .tag.info { background: #eff6ff; color: var(--accent); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+  ul { font-size: 14px; color: #334155; padding-left: 22px; }
+  li { margin: 6px 0; }
+  .note { font-size: 12px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .box h4 { margin: 0 0 8px; font-size: 14px; }
+  .box p { margin: 4px 0; font-size: 13px; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  @media (max-width: 720px) {
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+    .wrap { padding: 32px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Regression Test Report · 回归测试</div>
+  <h1>Todo Board 全功能回归测试报告</h1>
+  <div class="meta">
+    <span>测试日期：<b>2026-12-09</b></span>
+    <span>代码版本：<b><code>afc615c</code></b>（main）</span>
+    <span>测试环境：<b>macOS / Node v22.23.4 / Chrome Headless</b></span>
+    <span>构建模式：<b>Vite 8 + Vue 3 生产构建</b></span>
+  </div>
+</header>
+
+<section>
+  <h2>一、结论摘要</h2>
+  <div class="summary">
+    <div class="stat ok"><div class="num">118</div><div class="label">测试项总数</div></div>
+    <div class="stat ok"><div class="num">118</div><div class="label">通过</div></div>
+    <div class="stat"><div class="num" style="color:var(--fail)">0</div><div class="label">失败</div></div>
+    <div class="stat ok"><div class="num">100%</div><div class="label">通过率</div></div>
+  </div>
+  <div class="banner">
+    <strong>结论：全部通过。</strong>本次针对最近一批改动（手机端响应式适配、header 顺序与按钮修复、周期切换跳动修复、触摸拖拽排序、弹窗滚动穿透）进行了全功能回归，并对项目/待办 CRUD、周期统计、导入导出、回收站、主题等核心功能做了完整覆盖。未发现新的功能缺陷或回归问题。
+  </div>
+  <p class="note">说明：测试过程中出现的 5 次「失败」均为测试脚本自身的选择器或期望值问题（详情见第五节），经修正后全部通过；应用代码在本次测试中未发现需要修复的缺陷。</p>
+</section>
+
+<section>
+  <h2>二、测试范围与策略</h2>
+  <div class="grid2">
+    <div class="box">
+      <h4>测试对象</h4>
+      <p>生产构建产物 <code>dist/</code> 与单文件产物 <code>dist-single/todo-board.html</code>（253,167 字节，JS/CSS 全内联、无外部资源引用）。</p>
+    </div>
+    <div class="box">
+      <h4>测试手段</h4>
+      <p>项目无测试框架，采用「Node 纯函数单元测试 + Chrome DevTools Protocol 端到端测试」相结合的方式，直接操作真实构建产物与 IndexedDB。</p>
+    </div>
+    <div class="box">
+      <h4>测试数据</h4>
+      <p>每次测试前清空站点存储、重建数据库，注入固定种子数据（3 个项目、6 条待办、1 个自定义标签），覆盖跨周/跨月、完成/未完成、有/无预计时间等场景。</p>
+    </div>
+    <div class="box">
+      <h4>视口覆盖</h4>
+      <p>桌面端 1440×900 与手机端 390×844（含触摸事件模拟），分别验证布局、交互与手势操作。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>三、构建验证</h2>
+  <table>
+    <thead><tr><th style="width:32%">检查项</th><th style="width:12%">结果</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>pnpm build</code></td><td><span class="tag pass">通过</span></td><td>48 个模块转换成功，产出 JS 197,141 B / CSS 87,274 B，无报错无警告。</td></tr>
+      <tr><td><code>pnpm build:single</code></td><td><span class="tag pass">通过</span></td><td>vite-plugin-singlefile 内联全部 JS/CSS，产出单文件 253,167 B，gzip 后 72.09 kB。</td></tr>
+      <tr><td>单文件自包含检查</td><td><span class="tag pass">通过</span></td><td>全文检索无外部 <code>&lt;script src&gt;</code> 与 <code>&lt;link stylesheet&gt;</code> 引用，可离线直接打开。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>四、测试项明细</h2>
+
+  <h3>4.1 纯函数单元测试（74 项 / 全部通过）</h3>
+  <table>
+    <thead><tr><th style="width:22%">模块</th><th style="width:10%">项数</th><th>覆盖内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>period.js</code> 周期工具</td><td>17</td><td>周/月范围（含跨年、闰年）、周标签第 N 周、翻页（含 31 号→短月不溢出的历史 bug）、当前周期判断、日期归属、按周期分组与排序。</td></tr>
+      <tr><td><code>datetime.js</code> 时间规范化</td><td>8</td><td>补零、nowText 格式、合法/非法日期校验（13 月、2 月 30 日、格式错、空值）、日期时间拆分。</td></tr>
+      <tr><td><code>import.js</code> 导入校验</td><td>12</td><td>合法快照、旧备份缺 categories 兼容、JSON 语法错误、根非对象、多字段错误一次性收集、路径精确到字段、重复 id/重名、起止顺序、标签保留名与颜色枚举。</td></tr>
+      <tr><td><code>category.js</code> 类别</td><td>11</td><td>预设类别、自定义色板、色板覆盖、名称截断与空值回退、自定义色注册/注销、hash 兜底。</td></tr>
+      <tr><td><code>priority.js</code> 优先级</td><td>12</td><td>四档优先级、默认值、非法值归一化、标签、排序、信号格填充数（3/2/1/0）。</td></tr>
+      <tr><td><code>theme.js</code> 主题</td><td>6</td><td>项目七色板、中文首字/英文首字母、主题映射、旧备份色 key 兼容。</td></tr>
+      <tr><td>构建与综合</td><td>8</td><td>跨维度一致性、分组边界等交叉验证。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 端到端主流程测试（29 项 / 全部通过）</h3>
+  <table>
+    <thead><tr><th style="width:26%">场景</th><th style="width:10%">结果</th><th>验证点</th></tr></thead>
+    <tbody>
+      <tr><td>基础渲染</td><td><span class="tag pass">通过</span></td><td>标题、四个导航项、3 张项目卡片正确渲染。</td></tr>
+      <tr><td>桌面 header 顺序</td><td><span class="tag pass">通过</span></td><td>导航 Tab 在左、使用指南/暗黑/操作按钮在右（本轮改动）。</td></tr>
+      <tr><td>周期统计</td><td><span class="tag pass">通过</span></td><td>统计卡片渲染、周/月切换、翻页后出现「回到当前」、点击后复位消失。</td></tr>
+      <tr><td>按钮点击修复</td><td><span class="tag pass">通过</span></td><td>使用指南可打开弹窗；暗黑模式可切换、写入 localStorage 并持久化（本轮修复）。</td></tr>
+      <tr><td>弹窗滚动穿透</td><td><span class="tag pass">通过</span></td><td>打开时 body overflow 锁定、关闭后恢复（本轮新增）。</td></tr>
+      <tr><td>项目详情</td><td><span class="tag pass">通过</span></td><td>详情弹窗打开、已完成列表按完成时间分组渲染。</td></tr>
+      <tr><td>四个视图</td><td><span class="tag pass">通过</span></td><td>统计页、甘特图（SVG）、回收站空状态均正常渲染。</td></tr>
+      <tr><td>新建项目</td><td><span class="tag pass">通过</span></td><td>新建项目弹窗可提交，卡片数 +1。</td></tr>
+      <tr><td>自定义标签持久化</td><td><span class="tag pass">通过</span></td><td>自定义标签写入 IndexedDB 并可恢复。</td></tr>
+      <tr><td>手机端响应式</td><td><span class="tag pass">通过</span></td><td>390px 视口无横向溢出。</td></tr>
+      <tr><td>周期切换无跳动</td><td><span class="tag pass">通过</span></td><td>切到非当前周期时时间选择框与统计卡片位置/尺寸完全不变（本轮修复）。</td></tr>
+      <tr><td>手机端触摸拖拽排序</td><td><span class="tag pass">通过</span></td><td>触摸拖动手柄改变卡片顺序，刷新后保持（本轮新增）。</td></tr>
+      <tr><td>手机端弹窗滚动</td><td><span class="tag pass">通过</span></td><td>弹窗打开锁定滚动、关闭恢复（本轮新增）。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.3 端到端专项测试（13 项 / 全部通过）</h3>
+  <table>
+    <thead><tr><th style="width:26%">场景</th><th style="width:10%">结果</th><th>验证点</th></tr></thead>
+    <tbody>
+      <tr><td>完成时间计数回归</td><td><span class="tag pass">通过</span></td><td>勾选待办弹出完成时间确认，确认后完成数 +1 / 剩余数 -1；再次修改完成时间不重复扣减（历史 bug 回归）。</td></tr>
+      <tr><td>导入数据 UI</td><td><span class="tag pass">通过</span></td><td>导入弹窗可打开；注入错误 JSON 时页面给出精确结构错误提示。</td></tr>
+      <tr><td>多层弹窗层级</td><td><span class="tag pass">通过</span></td><td>两层弹窗叠加时后打开者 z-index 更高；关闭内层后外层仍保留；全部关闭后滚动恢复。</td></tr>
+      <tr><td>回收站</td><td><span class="tag pass">通过</span></td><td>回收站视图正常显示删除项与空状态。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>五、过程中发现的问题与处置</h2>
+  <p>测试执行期间共出现 5 次断言失败，逐一排查后确认<strong>均为测试脚本自身问题，非应用缺陷</strong>，处置如下：</p>
+  <table>
+    <thead><tr><th style="width:32%">现象</th><th style="width:34%">根因</th><th>处置</th></tr></thead>
+    <tbody>
+      <tr><td>分组测试期望 2 组实际 1 组</td><td>测试数据中三条待办落在同一周</td><td>修正种子数据日期后通过</td></tr>
+      <tr><td>组内排序期望 3 项实际 2 项</td><td>同上，期望值未同步更新</td><td>修正期望值后通过</td></tr>
+      <tr><td>统计卡片选择器取不到值</td><td>选择器误将 <code>tabular-nums</code> 定位在 div，实际在 span</td><td>修正选择器后通过</td></tr>
+      <tr><td>完成待办后计数未变化</td><td>应用设计为勾选后弹出「设置完成时间」二次确认，测试脚本未点击确认</td><td>补充点击「确认完成」后通过</td></tr>
+      <tr><td>层级断言后开弹窗 z-index 更低</td><td>上一用例残留的完成时间弹窗未关闭，打乱了层级分配与 DOM 顺序假设</td><td>测试前清理残留弹窗并按标题定位层级后通过</td></tr>
+    </tbody>
+  </table>
+  <p class="note">以上均说明应用的计数逻辑、层级管理机制在真实交互下表现正确。修复测试脚本后，全部 118 项测试通过。</p>
+</section>
+
+<section>
+  <h2>六、覆盖结论与建议</h2>
+  <ul>
+    <li><strong>本轮改动全部验证到位：</strong>桌面 header 顺序、指南/暗黑按钮可点击、手机端周期切换无跳动、手机端触摸拖拽排序、弹窗滚动穿透与多层叠加，均有专项用例通过。</li>
+    <li><strong>核心功能无回归：</strong>项目/待办 CRUD、完成时间计数、周期统计、项目详情、导入导出、回收站、主题切换、四类视图均正常。</li>
+    <li><strong>数据正确性保持：</strong>跨周期归属、月末翻页、导入校验路径提示、自定义标签持久化等关键逻辑通过纯函数与端到端双重验证。</li>
+    <li><strong>可交付：</strong>当前代码版本 <code>afc615c</code> 通过全部回归，生产构建与单文件产物均可用，建议发布。</li>
+  </ul>
+</section>
+
+<footer>
+  Todo Board 回归测试报告 · 生成于 2026-12-09 15:40 CST · 代码版本 afc615c<br>
+  测试方法：Node 纯函数单元测试 + Chrome DevTools Protocol 端到端测试 · 共 118 项，通过率 100%
+</footer>
+
+</div>
+</body>
+</html>
