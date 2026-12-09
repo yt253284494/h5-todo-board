@@ -21,8 +21,7 @@ const theme = computed(() => themeFor(props.project.colorKey))
           <span :class="['h-2 w-2 rounded-full', theme.dot]"></span>
           项目
         </span>
-        <span class="flex shrink-0 items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
-          {{ project.createdAt }}
+        <span class="flex shrink-0 items-center text-slate-400 dark:text-slate-500">
           <svg viewBox="0 0 10 16" class="h-4 w-2.5 fill-current" aria-hidden="true" title="拖拽调整顺序">
             <circle cx="2" cy="3" r="1.2" /><circle cx="8" cy="3" r="1.2" />
             <circle cx="2" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" />
