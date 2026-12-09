@@ -40,7 +40,7 @@ const theme = computed(() => themeFor(props.project.colorKey))
     <div class="mt-auto flex items-end justify-between px-6 pb-6">
       <button type="button" class="text-left" @click="emit('open', project)">
         <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ project.remaining }}</div>
-        <div class="mt-1 text-xs text-slate-400 dark:text-slate-500">已完成 {{ project.total - project.remaining }} 项，剩余 {{ project.remaining }} 项</div>
+        <div class="mt-1 text-xs text-slate-400 dark:text-slate-500">完成待办 {{ project.total - project.remaining }}，剩余待办 {{ project.remaining }}</div>
       </button>
       <button
         type="button"
