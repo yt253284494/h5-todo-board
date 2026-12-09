@@ -44,19 +44,19 @@ function submit() {
     @close="emit('close')"
   >
     <div class="mb-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
-      <p class="text-xs text-slate-400 dark:text-slate-500">待办</p>
+      <p class="text-xs text-slate-400 dark:text-slate-400">待办</p>
       <p class="mt-1 truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ todo?.title || '未命名待办' }}</p>
     </div>
 
     <DateTimePicker v-model="value" />
 
-    <p v-if="error" class="mt-3 text-xs text-rose-600 dark:text-rose-400">{{ error }}</p>
+    <p v-if="error" class="mt-3 text-xs text-rose-600 dark:text-rose-300">{{ error }}</p>
 
     <template #footer>
       <button
         type="button"
         :disabled="busy"
-        class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
+        class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
         @click="emit('close')"
       >取消</button>
       <button

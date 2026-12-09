@@ -121,30 +121,30 @@ onMounted(() => gantt.load())
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">甘特图</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">按月查看项目待办的预计区间与实际完成时间</p>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按月查看项目待办的预计区间与实际完成时间</p>
       </div>
       <div class="flex flex-wrap items-center gap-3 text-sm">
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-300 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
           本月 <strong class="text-slate-900 dark:text-slate-100">{{ gantt.total.value }}</strong> 项 · 已完成 <strong class="text-slate-900 dark:text-slate-100">{{ gantt.doneCount.value }}</strong> 项
         </span>
-        <div class="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 p-1 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
-          <button type="button" class="rounded-md px-2.5 py-1 text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" title="上个月" @click="gantt.shift(-1)">&larr;</button>
+        <div class="flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 p-1 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
+          <button type="button" class="rounded-md px-2.5 py-1 text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" title="上个月" @click="gantt.shift(-1)">&larr;</button>
           <span class="min-w-24 text-center text-xs font-medium text-slate-700 dark:text-slate-200">{{ gantt.year.value }} 年 {{ gantt.month.value }} 月</span>
-          <button type="button" class="rounded-md px-2.5 py-1 text-slate-500 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" title="下个月" @click="gantt.shift(1)">&rarr;</button>
+          <button type="button" class="rounded-md px-2.5 py-1 text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" title="下个月" @click="gantt.shift(1)">&rarr;</button>
         </div>
         <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3.5 py-1.5 font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="gantt.backToToday()">回到本月</button>
       </div>
     </div>
 
-    <p v-if="gantt.error.value" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/15 px-4 py-3 text-sm text-rose-600 dark:text-rose-400">{{ gantt.error.value }}</p>
+    <p v-if="gantt.error.value" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/20 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">{{ gantt.error.value }}</p>
 
-    <p v-if="gantt.loading.value" class="py-16 text-center text-sm text-slate-400 dark:text-slate-500">加载中…</p>
-    <p v-else-if="!gantt.total.value" class="py-16 text-center text-sm text-slate-400 dark:text-slate-500">
+    <p v-if="gantt.loading.value" class="py-16 text-center text-sm text-slate-400 dark:text-slate-400">加载中…</p>
+    <p v-else-if="!gantt.total.value" class="py-16 text-center text-sm text-slate-400 dark:text-slate-400">
       这个月没有设置预计时间的待办
       <span class="mt-2 block text-xs">在新建待办时填写预计开始与结束时间，即可在此查看排期</span>
     </p>
 
-    <div v-else class="overflow-x-auto rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+    <div v-else class="overflow-x-auto rounded-2xl bg-white dark:bg-slate-900 p-4 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
       <svg
         :viewBox="`0 0 ${CHART_X + CHART_W + 16} ${rows.height}`"
         class="w-full min-w-225"
@@ -160,7 +160,7 @@ onMounted(() => gantt.load())
             :width="CHART_X + CHART_W"
             :height="GROUP_H - 4"
             rx="6"
-            class="fill-slate-50 dark:fill-slate-800/70"
+            class="fill-slate-50 dark:fill-slate-700/70"
           />
         </template>
 
@@ -171,13 +171,13 @@ onMounted(() => gantt.load())
             :x2="CHART_X + (day - 1) * dayWidth"
             :y1="HEADER_H - 6"
             :y2="rows.height"
-            class="stroke-slate-100 dark:stroke-slate-800"
+            class="stroke-slate-100 dark:stroke-slate-700"
             stroke-width="1"
           />
           <text
             :x="CHART_X + (day - 1) * dayWidth + 3"
             :y="26"
-            class="fill-slate-400 dark:fill-slate-500 text-[11px]"
+            class="fill-slate-400 dark:fill-slate-400 text-[11px]"
           >{{ day }}日</text>
         </g>
 
@@ -232,12 +232,12 @@ onMounted(() => gantt.load())
         </template>
       </svg>
 
-      <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 dark:border-slate-800 pt-3">
-        <span v-for="item in LEGEND" :key="item.key" class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+      <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-100 dark:border-slate-700 pt-3">
+        <span v-for="item in LEGEND" :key="item.key" class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-300">
           <span :class="['h-2.5 w-2.5 rounded-sm', item.dot]"></span>
           {{ item.label }}
         </span>
-        <span class="ml-auto text-xs text-slate-400 dark:text-slate-500">条形起止：预计开始 → 预计结束 / 实际完成</span>
+        <span class="ml-auto text-xs text-slate-400 dark:text-slate-400">条形起止：预计开始 → 预计结束 / 实际完成</span>
       </div>
     </div>
   </section>

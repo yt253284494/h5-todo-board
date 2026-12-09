@@ -37,18 +37,18 @@ const decoratedDays = computed(() =>
 </script>
 
 <template>
-  <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
     <div class="mb-5 flex items-center justify-between">
       <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">完成日历</h2>
       <div class="flex items-center gap-2">
-        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('prev')">&larr;</button>
+        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('prev')">&larr;</button>
         <span class="min-w-28 text-center text-sm font-semibold text-slate-800 dark:text-slate-200">{{ year }} 年 {{ month }} 月</span>
-        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('next')">&rarr;</button>
+        <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('next')">&rarr;</button>
       </div>
     </div>
 
     <div class="grid grid-cols-7 gap-2">
-      <div v-for="day in weekdays" :key="day" class="pb-2 text-center text-xs font-medium text-slate-400 dark:text-slate-500">{{ day }}</div>
+      <div v-for="day in weekdays" :key="day" class="pb-2 text-center text-xs font-medium text-slate-400 dark:text-slate-400">{{ day }}</div>
       <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-32 rounded-xl bg-slate-50/60 dark:bg-slate-800/60"></div>
 
       <button
@@ -59,7 +59,7 @@ const decoratedDays = computed(() =>
           'flex min-h-32 flex-col rounded-xl border p-2.5 text-left transition-colors',
           day.count > 0 && day.top
             ? day.top.cell
-            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
+            : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
         ]"
         :aria-label="`${day.date}，完成 ${day.count} 项`"
         @click="emit('select-date', day.date)"
@@ -78,11 +78,11 @@ const decoratedDays = computed(() =>
           </span>
         </div>
         <div class="mt-2 min-w-0 space-y-1">
-          <p v-for="item in day.visibleItems" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600 dark:text-slate-400">
+          <p v-for="item in day.visibleItems" :key="item.id" class="flex items-center gap-1.5 truncate text-xs text-slate-600 dark:text-slate-300">
             <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', item.dot]"></span>
             <span class="truncate">{{ item.title }}</span>
           </p>
-          <p v-if="day.moreCount" class="text-xs text-slate-400 dark:text-slate-500">还有 {{ day.moreCount }} 项</p>
+          <p v-if="day.moreCount" class="text-xs text-slate-400 dark:text-slate-400">还有 {{ day.moreCount }} 项</p>
         </div>
       </button>
     </div>

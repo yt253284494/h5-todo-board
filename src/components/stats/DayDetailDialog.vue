@@ -13,16 +13,16 @@ const emit = defineEmits(['close'])
 
 <template>
   <BaseDialog :open="open" :title="`${date} 完成详情`" width="max-w-xl" @close="emit('close')">
-    <div v-if="!items.length" class="py-10 text-center text-sm text-slate-400 dark:text-slate-500">这一天没有完成记录</div>
-    <ul v-else class="divide-y divide-slate-100 dark:divide-slate-800">
+    <div v-if="!items.length" class="py-10 text-center text-sm text-slate-400 dark:text-slate-400">这一天没有完成记录</div>
+    <ul v-else class="divide-y divide-slate-100 dark:divide-slate-700">
       <li v-for="item in items" :key="item.id" class="flex items-start justify-between gap-4 py-3.5">
         <div class="min-w-0">
           <p class="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ item.title }}</p>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ item.projectName }}</p>
-          <p v-if="item.plannedStart || item.plannedEnd" class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-300">{{ item.projectName }}</p>
+          <p v-if="item.plannedStart || item.plannedEnd" class="mt-1 text-xs text-slate-500 dark:text-slate-300">
             计划 <span v-if="item.plannedStart">{{ item.plannedStart }}</span><span v-if="item.plannedStart && item.plannedEnd"> → </span><span v-if="item.plannedEnd">{{ item.plannedEnd }}</span>
           </p>
-          <p v-if="item.completedAt" class="mt-1 text-xs text-emerald-600 dark:text-emerald-400">完成于 {{ item.completedAt }}</p>
+          <p v-if="item.completedAt" class="mt-1 text-xs text-emerald-600 dark:text-emerald-300">完成于 {{ item.completedAt }}</p>
         </div>
         <div class="flex shrink-0 flex-col items-end gap-1">
           <span :class="['inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ring-1', priorityColor(item.priority).badge]">
@@ -32,7 +32,7 @@ const emit = defineEmits(['close'])
           <span :class="['rounded-lg px-2.5 py-1 text-xs font-medium ring-1', categoryColor(item.category).badge]">
             {{ displayCategory(item.category) }}
           </span>
-          <span class="text-xs text-slate-400 dark:text-slate-500">#{{ item.id }}</span>
+          <span class="text-xs text-slate-400 dark:text-slate-400">#{{ item.id }}</span>
         </div>
       </li>
     </ul>

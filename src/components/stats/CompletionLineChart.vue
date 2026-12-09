@@ -44,13 +44,13 @@ const areaPath = computed(() => {
 </script>
 
 <template>
-  <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+  <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
     <div class="mb-4 flex items-center justify-between gap-4">
       <div>
         <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">每日完成数量</h2>
-        <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">当月每天完成的待办数趋势</p>
+        <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">当月每天完成的待办数趋势</p>
       </div>
-      <span class="rounded-lg bg-blue-50 dark:bg-blue-500/15 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300">峰值 {{ maxCount }} 项/天</span>
+      <span class="rounded-lg bg-blue-50 dark:bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-200">峰值 {{ maxCount }} 项/天</span>
     </div>
 
     <div class="w-full overflow-x-auto">
@@ -62,9 +62,9 @@ const areaPath = computed(() => {
           :x2="WIDTH - PAD_RIGHT"
           :y1="yAt(tick)"
           :y2="yAt(tick)"
-          class="stroke-slate-100 dark:stroke-slate-800 stroke-1"
+          class="stroke-slate-100 dark:stroke-slate-700 stroke-1"
         />
-        <text v-for="tick in yTicks" :key="`ylabel-${tick}`" x="8" :y="yAt(tick) + 3" class="fill-slate-400 dark:fill-slate-500 text-[10px]">{{ tick }}</text>
+        <text v-for="tick in yTicks" :key="`ylabel-${tick}`" x="8" :y="yAt(tick) + 3" class="fill-slate-400 dark:fill-slate-400 text-[10px]">{{ tick }}</text>
 
         <path v-if="days.length" :d="areaPath" class="fill-blue-100 dark:fill-blue-500/20 opacity-60" />
         <polyline v-if="days.length" :points="points" class="fill-none stroke-blue-600 dark:stroke-blue-400 stroke-2" />
@@ -86,7 +86,7 @@ const areaPath = computed(() => {
           :x="xAt(item.index)"
           y="212"
           text-anchor="middle"
-          class="fill-slate-400 dark:fill-slate-500 text-[10px]"
+          class="fill-slate-400 dark:fill-slate-400 text-[10px]"
         >{{ item.day.day }}</text>
       </svg>
     </div>

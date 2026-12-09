@@ -43,7 +43,7 @@ const steps = [
 <template>
   <BaseDialog :open="open" title="使用指南" width="max-w-3xl" @close="emit('close')">
     <div class="space-y-6">
-      <p class="text-sm leading-6 text-slate-500 dark:text-slate-400">
+      <p class="text-sm leading-6 text-slate-500 dark:text-slate-300">
         这是一个完全运行在浏览器里的待办看板，数据保存在本机 IndexedDB，无需登录、无需服务器。五步上手：
       </p>
 
@@ -51,55 +51,55 @@ const steps = [
         <div
           v-for="step in steps"
           :key="step.key"
-          class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 p-4"
+          class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/40 p-4"
         >
           <div class="mb-3 flex h-24 items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800/60">
             <svg viewBox="0 0 160 88" class="h-20 w-full" aria-hidden="true">
               <template v-if="step.key === 'project'">
-                <rect x="14" y="14" width="132" height="60" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
+                <rect x="14" y="14" width="132" height="60" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-600" stroke-width="2" />
                 <circle cx="36" cy="34" r="6" class="fill-blue-500" />
-                <rect x="50" y="29" width="54" height="9" rx="4.5" class="fill-slate-300 dark:fill-slate-600" />
-                <rect x="28" y="51" width="104" height="7" rx="3.5" class="fill-slate-200 dark:fill-slate-700" />
-                <rect x="28" y="63" width="72" height="6" rx="3" class="fill-slate-100 dark:fill-slate-800" />
+                <rect x="50" y="29" width="54" height="9" rx="4.5" class="fill-slate-300 dark:fill-slate-500" />
+                <rect x="28" y="51" width="104" height="7" rx="3.5" class="fill-slate-200 dark:fill-slate-600" />
+                <rect x="28" y="63" width="72" height="6" rx="3" class="fill-slate-100 dark:fill-slate-700" />
               </template>
               <template v-else-if="step.key === 'todo'">
-                <rect x="14" y="12" width="132" height="64" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
+                <rect x="14" y="12" width="132" height="64" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-600" stroke-width="2" />
                 <rect x="28" y="25" width="13" height="13" rx="4" class="fill-blue-600" />
                 <path d="M31 31.5l3 3 5.5-6" class="stroke-white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                <rect x="50" y="27" width="78" height="8" rx="4" class="fill-slate-300 dark:fill-slate-600" />
-                <rect x="28" y="50" width="13" height="13" rx="4" class="fill-slate-200 dark:fill-slate-700" />
-                <rect x="50" y="52" width="62" height="8" rx="4" class="fill-slate-200 dark:fill-slate-700" />
+                <rect x="50" y="27" width="78" height="8" rx="4" class="fill-slate-300 dark:fill-slate-500" />
+                <rect x="28" y="50" width="13" height="13" rx="4" class="fill-slate-200 dark:fill-slate-600" />
+                <rect x="50" y="52" width="62" height="8" rx="4" class="fill-slate-200 dark:fill-slate-600" />
                 <circle cx="128" cy="56" r="7" class="fill-emerald-500" />
               </template>
               <template v-else-if="step.key === 'stats'">
-                <rect x="14" y="12" width="132" height="64" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
+                <rect x="14" y="12" width="132" height="64" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-600" stroke-width="2" />
                 <rect x="28" y="25" width="18" height="16" rx="4" class="fill-blue-500" />
                 <rect x="52" y="25" width="18" height="16" rx="4" class="fill-violet-500" />
-                <rect x="76" y="25" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-800" />
+                <rect x="76" y="25" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-700" />
                 <rect x="100" y="25" width="18" height="16" rx="4" class="fill-amber-500" />
-                <rect x="124" y="25" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-800" />
+                <rect x="124" y="25" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-700" />
                 <rect x="28" y="47" width="18" height="16" rx="4" class="fill-emerald-500" />
-                <rect x="52" y="47" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-800" />
+                <rect x="52" y="47" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-700" />
                 <rect x="76" y="47" width="18" height="16" rx="4" class="fill-rose-500" />
                 <rect x="100" y="47" width="18" height="16" rx="4" class="fill-blue-500" />
-                <rect x="124" y="47" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-800" />
+                <rect x="124" y="47" width="18" height="16" rx="4" class="fill-slate-100 dark:fill-slate-700" />
               </template>
               <template v-else-if="step.key === 'gantt'">
-                <rect x="14" y="10" width="132" height="68" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
-                <rect x="28" y="20" width="104" height="4" rx="2" class="fill-slate-100 dark:fill-slate-800" />
-                <line x1="52" y1="26" x2="52" y2="76" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
-                <line x1="80" y1="26" x2="80" y2="76" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
-                <line x1="108" y1="26" x2="108" y2="76" class="stroke-slate-100 dark:stroke-slate-800" stroke-width="1" />
+                <rect x="14" y="10" width="132" height="68" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-600" stroke-width="2" />
+                <rect x="28" y="20" width="104" height="4" rx="2" class="fill-slate-100 dark:fill-slate-700" />
+                <line x1="52" y1="26" x2="52" y2="76" class="stroke-slate-100 dark:stroke-slate-700" stroke-width="1" />
+                <line x1="80" y1="26" x2="80" y2="76" class="stroke-slate-100 dark:stroke-slate-700" stroke-width="1" />
+                <line x1="108" y1="26" x2="108" y2="76" class="stroke-slate-100 dark:stroke-slate-700" stroke-width="1" />
                 <rect x="28" y="38" width="62" height="7" rx="3.5" class="fill-blue-500" />
                 <rect x="72" y="54" width="50" height="7" rx="3.5" class="fill-rose-500" />
                 <rect x="34" y="70" width="44" height="7" rx="3.5" class="fill-emerald-500" />
                 <line x1="94" y1="18" x2="94" y2="76" class="stroke-blue-400" stroke-width="1.5" stroke-dasharray="3 2" />
               </template>
               <template v-else>
-                <rect x="14" y="12" width="132" height="64" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-700" stroke-width="2" />
-                <path d="M52 34h56v30a6 6 0 0 1-6 6H58a6 6 0 0 1-6-6z" class="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="2" />
-                <path d="M46 34h68" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="3" stroke-linecap="round" />
-                <path d="M68 30v-8a8 8 0 0 1 16 0v8" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="2.5" fill="none" />
+                <rect x="14" y="12" width="132" height="64" rx="10" class="fill-white dark:fill-slate-900 stroke-slate-200 dark:stroke-slate-600" stroke-width="2" />
+                <path d="M52 34h56v30a6 6 0 0 1-6 6H58a6 6 0 0 1-6-6z" class="fill-slate-100 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-500" stroke-width="2" />
+                <path d="M46 34h68" class="stroke-slate-400 dark:stroke-slate-400" stroke-width="3" stroke-linecap="round" />
+                <path d="M68 30v-8a8 8 0 0 1 16 0v8" class="stroke-slate-400 dark:stroke-slate-400" stroke-width="2.5" fill="none" />
                 <path d="M80 44v14M74 52l6 6 6-6" class="stroke-blue-500" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
                 <circle cx="120" cy="24" r="9" class="fill-emerald-500/20" />
                 <path d="M116 24l3 3 5-6" class="stroke-emerald-500" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
@@ -110,11 +110,11 @@ const steps = [
             <span class="rounded-lg bg-slate-900 dark:bg-blue-600 px-2 py-0.5 text-xs font-bold text-white dark:text-white">{{ step.no }}</span>
             <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ step.title }}</h3>
           </div>
-          <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">{{ step.desc }}</p>
+          <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-300">{{ step.desc }}</p>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-blue-50 dark:bg-blue-500/10 p-4 text-sm leading-6 text-blue-800 dark:text-blue-200">
+      <div class="rounded-2xl bg-blue-50 dark:bg-blue-500/15 p-4 text-sm leading-6 text-blue-800 dark:text-blue-200">
         <p class="font-semibold">小贴士</p>
         <ul class="mt-1 list-disc space-y-1 pl-5">
           <li>类别标签与优先级（紧急/高/中/低）自动着色，统计与甘特图共用一套配色。</li>

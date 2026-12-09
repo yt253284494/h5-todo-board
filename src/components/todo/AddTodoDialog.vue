@@ -86,7 +86,7 @@ async function submit() {
       <div>
         <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">所属项目</span>
         <ProjectPicker v-model="selectedProjectId" :projects="store.state.projects" placeholder="请选择所属项目" />
-        <p v-if="!store.state.projects.length" class="mt-2 text-xs text-amber-600 dark:text-amber-400">请先创建一个项目</p>
+        <p v-if="!store.state.projects.length" class="mt-2 text-xs text-amber-600 dark:text-amber-300">请先创建一个项目</p>
       </div>
 
       <div>
@@ -97,7 +97,7 @@ async function submit() {
           type="text"
           maxlength="200"
           placeholder="例如：完成首页原型"
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
@@ -112,7 +112,7 @@ async function submit() {
               'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors',
               !customCategory.trim() && selectedCategory === category.name
                 ? [categoryColor(category.name).badge, 'ring-1']
-                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
             ]"
             @click="pickCategory(category.name)"
           >
@@ -126,9 +126,9 @@ async function submit() {
           type="text"
           maxlength="30"
           placeholder="或输入自定义标签（最多 30 字）"
-          class="mt-3 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          class="mt-3 w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
-        <p class="mt-2 text-xs text-slate-400 dark:text-slate-500">
+        <p class="mt-2 text-xs text-slate-400 dark:text-slate-400">
           当前类别：<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
         </p>
       </div>
@@ -144,7 +144,7 @@ async function submit() {
               'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors',
               selectedPriority === item.key
                 ? [priorityColor(item.key).badge, 'ring-1']
-                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
             ]"
             @click="selectedPriority = item.key"
           >
@@ -158,11 +158,11 @@ async function submit() {
         <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">计划时间</span>
         <div class="space-y-3">
           <div>
-            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-500">预计开始</p>
+            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-400">预计开始</p>
             <DateTimePicker v-model="plannedStart" />
           </div>
           <div>
-            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-500">预计结束</p>
+            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-400">预计结束</p>
             <DateTimePicker v-model="plannedEnd" />
           </div>
         </div>
@@ -176,14 +176,14 @@ async function submit() {
           rows="3"
           maxlength="500"
           placeholder="补充说明（可选）"
-          class="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          class="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         ></textarea>
       </div>
 
-      <p v-if="error" class="rounded-lg bg-rose-50 dark:bg-rose-500/15 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
+      <p v-if="error" class="rounded-lg bg-rose-50 dark:bg-rose-500/20 px-3 py-2 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
 
       <div class="flex justify-end gap-3 pt-1">
-        <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="emit('close')">取消</button>
+        <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="emit('close')">取消</button>
         <button type="submit" :disabled="saving || !store.state.projects.length" class="rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2.5 text-sm font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">
           {{ saving ? '保存中…' : todo ? '保存修改' : '添加待办' }}
         </button>

@@ -86,24 +86,24 @@ async function onDrop(target) {
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">项目总览</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">按项目查看待办进度，点击卡片管理待办</p>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按项目查看待办进度，点击卡片管理待办</p>
       </div>
-      <div class="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">项目 {{ store.state.projects.length }}</span>
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">完成待办 {{ completedTodos }}</span>
+      <div class="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-300">
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">项目 {{ store.state.projects.length }}</span>
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">完成待办 {{ completedTodos }}</span>
         <span class="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white">剩余待办 {{ store.remainingTotal.value }}</span>
       </div>
     </div>
 
-    <p v-if="error" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/15 px-4 py-3 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
+    <p v-if="error" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/20 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
 
-    <div v-if="store.state.loading && !store.state.projects.length" class="rounded-2xl bg-white dark:bg-slate-900 py-20 text-center text-sm text-slate-400 dark:text-slate-500 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+    <div v-if="store.state.loading && !store.state.projects.length" class="rounded-2xl bg-white dark:bg-slate-900 py-20 text-center text-sm text-slate-400 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
       加载中…
     </div>
 
     <div v-else-if="!store.state.projects.length" class="flex flex-col items-center gap-3 py-20 text-center">
       <p class="text-base font-medium text-slate-700 dark:text-slate-300">还没有项目，先创建一个吧</p>
-      <p class="text-sm text-slate-400 dark:text-slate-500">创建项目后可以按项目录入待办，并在统计页查看完成情况</p>
+      <p class="text-sm text-slate-400 dark:text-slate-400">创建项目后可以按项目录入待办，并在统计页查看完成情况</p>
       <button type="button" class="mt-2 rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2.5 text-sm font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="ui.openAddProject()">新建项目</button>
     </div>
 
@@ -123,7 +123,7 @@ async function onDrop(target) {
         @open="openProject"
       />
     </div>
-    <p class="mt-4 text-xs text-slate-400 dark:text-slate-500">提示：拖拽项目卡片可调整显示顺序，甘特图分组顺序同步更新。</p>
+    <p class="mt-4 text-xs text-slate-400 dark:text-slate-400">提示：拖拽项目卡片可调整显示顺序，甘特图分组顺序同步更新。</p>
 
     <ProjectTodosDialog
       :open="projectDialogOpen"
