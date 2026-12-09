@@ -79,6 +79,12 @@ pnpm build:single   # single self-contained file into dist-single/
 
 The single-file build inlines all JavaScript and CSS, so the resulting `todo-board.html` has no external dependencies and can be opened offline.
 
+## Compatibility
+
+**To run the app** — any modern browser. The build targets Chrome 100 (and Chromium-based browsers such as Edge), with CSS downleveled for that baseline. It also works in current Firefox and Safari. Because data lives in IndexedDB, private/incognito windows may not keep your tasks between sessions.
+
+**To build from source** — Node.js `^20.19.0 || >=22.12.0` (required by Vite 8) and pnpm `>=12`. The single file itself has no runtime dependencies once built.
+
 ## Tech stack
 
 Vue 3 (Composition API) · Vite · Tailwind CSS 4 · IndexedDB · pnpm

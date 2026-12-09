@@ -18,6 +18,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.1.1
         version: 6.1.1(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))(vue@3.5.46)
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
