@@ -19,5 +19,7 @@
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4"
   },
-  "packageManager": "pnpm@11.9.0"
+  "engines": {
+    "pnpm": ">=12"
+  }
 }
