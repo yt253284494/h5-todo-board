@@ -137,6 +137,13 @@ export function useTodoStore() {
     state.revision += 1
   }
 
+  async function importAll(snapshot) {
+    const result = await data.importSnapshot(snapshot)
+    await loadProjects(true)
+    state.revision += 1
+    return result
+  }
+
   return {
     state,
     remainingTotal,
@@ -148,6 +155,7 @@ export function useTodoStore() {
     addTodo,
     editTodo,
     toggleTodo,
-    removeTodo
+    removeTodo,
+    importAll
   }
 }

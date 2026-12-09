@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 defineProps({
   exporting: { type: Boolean, default: false }
 })
-const emit = defineEmits(['add-project', 'add-todo', 'export'])
+const emit = defineEmits(['add-project', 'add-todo', 'export', 'import'])
 
 const open = ref(false)
 const root = ref(null)
@@ -46,6 +46,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
         class="w-full px-4 py-2.5 text-left text-sm text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
         @click="emit('export'); open = false"
       >{{ exporting ? '导出中…' : '导出数据' }}</button>
+      <button
+        type="button"
+        class="w-full px-4 py-2.5 text-left text-sm text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800"
+        @click="emit('import'); open = false"
+      >导入数据</button>
     </div>
   </div>
 </template>

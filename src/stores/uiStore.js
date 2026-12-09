@@ -6,7 +6,8 @@ const state = reactive({
   addTodoOpen: false,
   addTodoProjectId: null,
   editingTodo: null,
-  guideOpen: false
+  guideOpen: false,
+  importOpen: false
 })
 
 export function useUiStore() {
@@ -27,6 +28,8 @@ export function useUiStore() {
     },
     closeAddTodo: () => { state.addTodoOpen = false; state.editingTodo = null },
     openGuide: () => { state.guideOpen = true },
-    closeGuide: () => { state.guideOpen = false }
+    closeGuide: () => { state.guideOpen = false },
+    openImport: () => { state.importOpen = true },
+    closeImport: () => { state.importOpen = false }
   }
 }

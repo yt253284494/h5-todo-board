@@ -8,6 +8,7 @@ import AddProjectDialog from './components/project/AddProjectDialog.vue'
 import AddTodoDialog from './components/todo/AddTodoDialog.vue'
 import ActionMenu from './components/layout/ActionMenu.vue'
 import GuideDialog from './components/layout/GuideDialog.vue'
+import ImportDialog from './components/layout/ImportDialog.vue'
 import { useTodoStore } from './stores/todoStore.js'
 import { useUiStore } from './stores/uiStore.js'
 import { useThemeStore } from './stores/themeStore.js'
@@ -87,6 +88,7 @@ async function handleExport() {
             @add-project="ui.openAddProject()"
             @add-todo="ui.openAddTodo()"
             @export="handleExport"
+            @import="ui.openImport()"
           />
         </div>
       </div>
@@ -105,6 +107,8 @@ async function handleExport() {
     </main>
 
     <GuideDialog :open="ui.state.guideOpen" @close="ui.closeGuide()" />
+
+    <ImportDialog :open="ui.state.importOpen" @close="ui.closeImport()" />
 
     <AddProjectDialog :open="ui.state.addProjectOpen" :project="ui.state.editingProject" @close="ui.closeAddProject()" />
     <AddTodoDialog

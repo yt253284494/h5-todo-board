@@ -419,6 +419,68 @@ export async function exportSnapshot() {
   }
 }
 
+// 合并导入备份：重新分配 id 避免与现有数据冲突，同名项目加后缀保证 name 唯一索引成立。
+// 单事务写入两个仓库，失败则整体回滚。
+export async function importSnapshot({ projects, todos }) {
+  const [existingProjects, existingTodos] = await Promise.all([
+    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+  ])
+
+  const usedNames = new Set(existingProjects.map((row) => row.name))
+  let nextProjectId = existingProjects.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1
+  let nextTodoId = existingTodos.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1
+  const minSortOrder = existingProjects.reduce((min, row) => Math.min(min, row.sortOrder), 0)
+
+  const idMap = new Map()
+  const renamed = []
+  const preparedProjects = projects.map((row, index) => {
+    let name = row.name
+    if (usedNames.has(name)) {
+      const base = `${name} (导入)`
+      name = base
+      let suffix = 2
+      while (usedNames.has(name)) name = `${base}${suffix++}`
+      renamed.push({ from: row.name, to: name })
+    }
+    usedNames.add(name)
+    const id = nextProjectId++
+    idMap.set(row.id, id)
+    return {
+      ...row,
+      id,
+      name,
+      description: row.description ?? '',
+      colorKey: row.colorKey ?? 'blue',
+      sortOrder: minSortOrder - 1 - index,
+      deletedAt: row.deletedAt ?? null
+    }
+  })
+
+  const preparedTodos = todos.map((row) => ({
+    ...row,
+    id: nextTodoId++,
+    projectId: idMap.get(row.projectId),
+    notes: row.notes ?? '',
+    category: row.category ?? '',
+    priority: normalizePriority(row.priority),
+    plannedStart: row.plannedStart ?? '',
+    plannedEnd: row.plannedEnd ?? '',
+    isDone: Boolean(row.isDone),
+    completedAt: row.completedAt ?? null,
+    deletedAt: row.deletedAt ?? null
+  }))
+
+  await run([PROJECTS, TODOS], 'readwrite', (tx) => {
+    const projectsStore = tx.objectStore(PROJECTS)
+    const todosStore = tx.objectStore(TODOS)
+    for (const project of preparedProjects) projectsStore.add(project)
+    for (const todo of preparedTodos) todosStore.add(todo)
+  })
+
+  return { projectCount: preparedProjects.length, todoCount: preparedTodos.length, renamed }
+}
+
 // 甘特图：返回与指定月份有交集的待办，按项目分组。
 // 条形区间为「预计开始 → 预计结束」，已完成的改用实际完成时间作为终点。
 export async function getGanttData(year, month) {
