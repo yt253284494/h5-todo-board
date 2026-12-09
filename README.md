@@ -1,5 +1,7 @@
 # Todo Board
 
+[简体中文](./README.zh-CN.md)
+
 **A work todo list you open only while at work — one file, offline, and entirely yours.**
 
 Todo Board is a lightweight personal task manager built for people stuck behind a corporate intranet. There is no server, no account, and no network call. Everything lives in a single HTML file that runs straight from your local disk, and all of your data stays in your own browser.
