@@ -1,0 +1,73 @@
+import { computed, ref } from 'vue'
+import * as data from '../data/local.js'
+import {
+  periodRange,
+  periodLabel,
+  shiftPeriod,
+  todayAnchor,
+  isCurrentPeriod,
+  dateInPeriod,
+  todoPeriodDate
+} from '../utils/period.js'
+
+// 模块级单例：总览与项目详情共享同一周期维度与锚点日期
+const dimension = ref('week')
+const anchor = ref(todayAnchor())
+const todos = ref([])
+const loading = ref(false)
+const error = ref('')
+
+export function usePeriodStats() {
+  const range = computed(() => periodRange(dimension.value, anchor.value))
+  const label = computed(() => periodLabel(dimension.value, anchor.value))
+  const isCurrent = computed(() => isCurrentPeriod(dimension.value, anchor.value))
+
+  // 同一时间轴：已完成按完成时间、未完成按预计完成时间归入周期
+  const periodTodos = computed(() =>
+    todos.value.filter((todo) => dateInPeriod(todoPeriodDate(todo), range.value))
+  )
+  const projectCount = computed(() => new Set(periodTodos.value.map((todo) => todo.projectId)).size)
+  const completedCount = computed(() => periodTodos.value.filter((todo) => todo.isDone).length)
+  const remainingCount = computed(() => periodTodos.value.filter((todo) => !todo.isDone).length)
+
+  function setDimension(next) {
+    dimension.value = next
+  }
+
+  function shift(delta) {
+    anchor.value = shiftPeriod(dimension.value, anchor.value, delta)
+  }
+
+  function backToToday() {
+    anchor.value = todayAnchor()
+  }
+
+  async function load() {
+    if (loading.value) return
+    loading.value = true
+    error.value = ''
+    try {
+      todos.value = await data.listAllTodos()
+    } catch (caught) {
+      error.value = caught.message
+    } finally {
+      loading.value = false
+    }
+  }
+
+  return {
+    dimension,
+    label,
+    isCurrent,
+    periodTodos,
+    projectCount,
+    completedCount,
+    remainingCount,
+    loading,
+    error,
+    setDimension,
+    shift,
+    backToToday,
+    load
+  }
+}

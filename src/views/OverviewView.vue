@@ -1,12 +1,15 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import ProjectCard from '../components/project/ProjectCard.vue'
 import ProjectTodosDialog from '../components/project/ProjectTodosDialog.vue'
+import PeriodSwitcher from '../components/base/PeriodSwitcher.vue'
 import { useTodoStore } from '../stores/todoStore.js'
 import { useUiStore } from '../stores/uiStore.js'
+import { usePeriodStats } from '../stores/usePeriodStats.js'
 
 const store = useTodoStore()
 const ui = useUiStore()
+const period = usePeriodStats()
 
 const activeProject = ref(null)
 const projectDialogOpen = ref(false)
@@ -14,10 +17,13 @@ const error = ref('')
 const dragId = ref(null)
 const overId = ref(null)
 
-const totalTodos = computed(() => store.state.projects.reduce((sum, project) => sum + project.total, 0))
-const completedTodos = computed(() => totalTodos.value - store.remainingTotal.value)
+onMounted(() => {
+  store.loadProjects()
+  period.load()
+})
 
-onMounted(() => store.loadProjects())
+// 待办变更后刷新周期统计缓存
+watch(() => store.state.revision, () => period.load())
 
 function openProject(project) {
   activeProject.value = project
@@ -83,15 +89,28 @@ async function onDrop(target) {
 
 <template>
   <section>
-    <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">项目总览</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按项目查看待办进度，点击卡片管理待办</p>
-      </div>
-      <div class="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-300">
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">项目 {{ store.state.projects.length }}</span>
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">完成待办 {{ completedTodos }}</span>
-        <span class="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white">剩余待办 {{ store.remainingTotal.value }}</span>
+    <div class="mb-7">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">项目总览</h2>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按周期查看待办进度，点击卡片管理待办</p>
+        </div>
+        <div class="flex flex-col items-end gap-3">
+          <PeriodSwitcher
+            :dimension="period.dimension.value"
+            :label="period.label.value"
+            :is-current="period.isCurrent.value"
+            @update:dimension="period.setDimension"
+            @prev="period.shift(-1)"
+            @next="period.shift(1)"
+            @today="period.backToToday()"
+          />
+          <div class="flex flex-wrap items-center justify-end gap-3 text-sm text-slate-500 dark:text-slate-300">
+            <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">项目 {{ period.projectCount.value }}</span>
+            <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">完成待办 {{ period.completedCount.value }}</span>
+            <span class="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white">剩余待办 {{ period.remainingCount.value }}</span>
+          </div>
+        </div>
       </div>
     </div>
 

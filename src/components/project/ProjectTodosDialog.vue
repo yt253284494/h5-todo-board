@@ -4,9 +4,10 @@ import BaseDialog from '../base/BaseDialog.vue'
 import ConfirmDialog from '../base/ConfirmDialog.vue'
 import CompletionTimeDialog from '../todo/CompletionTimeDialog.vue'
 import TodoItemRow from '../todo/TodoItemRow.vue'
+import PeriodSwitcher from '../base/PeriodSwitcher.vue'
 import { listProjectTodos } from '../../data/local.js'
 import { useTodoStore } from '../../stores/todoStore.js'
-import { groupTodosByWeek } from '../../utils/week.js'
+import { groupTodosByPeriod } from '../../utils/period.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -27,7 +28,10 @@ const completeBusy = ref(false)
 
 const pendingTodos = computed(() => todos.value.filter((todo) => !todo.isDone))
 const doneTodos = computed(() => todos.value.filter((todo) => todo.isDone))
-const doneGroups = computed(() => groupTodosByWeek(doneTodos.value))
+// 详情分组使用独立维度，不与总览/项目卡片耦合
+const doneDimension = ref('week')
+// 已完成待办按所选周期维度（周/月）的完成时间分组
+const doneGroups = computed(() => groupTodosByPeriod(doneTodos.value, doneDimension.value))
 
 async function load() {
   if (!props.project?.id) return
@@ -142,6 +146,14 @@ function confirmDeleteProject() {
       <p v-else class="py-6 text-center text-sm text-slate-400 dark:text-slate-400">暂无未完成待办</p>
 
       <div v-if="showDone && doneGroups.length" class="mt-6 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-500 dark:text-slate-300">已完成按完成时间分组</span>
+          <PeriodSwitcher
+            dimension-only
+            :dimension="doneDimension"
+            @update:dimension="doneDimension = $event"
+          />
+        </div>
         <div v-for="group in doneGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 ring-1 ring-slate-100 dark:ring-slate-700">
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 px-4 py-2.5">
             <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ group.label }}</span>

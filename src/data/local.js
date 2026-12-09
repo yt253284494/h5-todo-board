@@ -99,6 +99,20 @@ export async function listProjects() {
     .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id)
 }
 
+// 读取全部未删除待办，供周期统计在内存中按维度切分，避免翻页时反复查库
+export async function listAllTodos() {
+  const rows = await run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+  return rows
+    .filter((row) => !row.deletedAt)
+    .map((row) => ({
+      id: row.id,
+      projectId: row.projectId,
+      isDone: Boolean(row.isDone),
+      completedAt: row.completedAt ?? '',
+      plannedEnd: row.plannedEnd ?? ''
+    }))
+}
+
 export async function listProjectTodos(projectId) {
   const rows = await run([TODOS], 'readonly', (tx) =>
     tx.objectStore(TODOS).index('projectId').getAll(Number(projectId))
