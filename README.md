@@ -1,0 +1,86 @@
+# Todo Board
+
+**A work todo list you open only while at work — one file, offline, and entirely yours.**
+
+Todo Board is a lightweight personal task manager built for people stuck behind a corporate intranet. There is no server, no account, and no network call. Everything lives in a single HTML file that runs straight from your local disk, and all of your data stays in your own browser.
+
+## Why it exists
+
+Three small frustrations led to it:
+
+- **The tools you want are blocked.** SaaS todo apps need a login and a public network. On a locked-down office network, they are simply out of reach.
+- **Work should stay at work.** A single file you open at the start of the day and close when you leave — no cloud sync following you home.
+- **Setup should be trivial.** No installers, no dependencies, no IT ticket. Copy one file and double-click it.
+
+## What it is
+
+One web page with everything baked in. No installation, no internet, nothing to sign up for. You can drop `todo-board.html` onto a USB stick, open it on any machine, and it just works. Your tasks are saved locally in the browser and never leave the device.
+
+## Features
+
+- **Projects and todos** — create, edit, and organize work into projects; drag to reorder them.
+- **Categories and custom tags** — pick from built-in categories or add your own, each with a color you choose. Custom tags are remembered between sessions.
+- **Priorities** — four levels shown as simple signal bars, so urgency reads at a glance.
+- **Time-aware planning** — planned start and end dates, plus a recorded completion time for finished tasks.
+- **Periodic statistics** — switch between weekly and monthly views, flip through any week or month, and jump back to today.
+- **Calendar and Gantt chart** — see tasks laid out on a monthly calendar or as a timeline.
+- **Recycle bin** — deleted items go to a bin first, so a stray click is not permanent.
+- **Backup and restore** — export everything to a JSON file and import it back, with clear, field-level error messages if a file is malformed.
+- **Dark mode** — a high-contrast theme for late sessions.
+- **Built-in guide** — a short in-app walkthrough, so you never need to hunt for documentation.
+- **Fully responsive** — works on a phone as well as a desktop, including touch-and-drag sorting.
+
+## The four views
+
+The top bar has four tabs, each doing one job:
+
+| View | What it is for |
+| --- | --- |
+| **Overview** | Your projects at a glance, plus completed / remaining counts for the selected period. |
+| **Stats** | A monthly calendar and completion trend chart. |
+| **Gantt** | Tasks plotted on a timeline, grouped consistently with the rest of the app. |
+| **Recycle bin** | Recover or permanently delete what you removed. |
+
+## How labels stay readable
+
+Projects, categories, and priorities used to be distinguished by color alone, which made crowded screens hard to parse. Now each dimension has its own shape, and color is only used *within* a dimension:
+
+- **Priority** — a small bar gauge (three filled bars for urgent, down to none for low).
+- **Category** — a colored dot inside a pill.
+- **Project** — a solid square with its first letter.
+
+Different shapes tell you which kind of label you are looking at; colors tell you which item within that kind.
+
+## How the numbers are counted
+
+The completed and remaining figures on the overview follow one consistent timeline: finished tasks are counted by their **completion time**, unfinished ones by their **planned end date**, and both fall into the same selected week or month. That keeps the two numbers from drifting into different periods. Project cards use the same period, and the completed list inside a project can be grouped on its own schedule without disturbing the overview.
+
+By default, the completed list shows the most recent three months, with a button to load older batches.
+
+## Your data, your machine
+
+Everything is stored locally in [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) in your browser — no account, no cloud, no telemetry. Exports are plain JSON you can read, copy, and archive yourself. Imports merge into what you already have rather than wiping it, and the app reports exactly which field is wrong if a file does not validate.
+
+## Getting started
+
+**Just use it:** open `dist-single/todo-board.html` in a modern browser. That is the whole setup.
+
+**To build it yourself:**
+
+```bash
+pnpm install
+pnpm build          # regular build into dist/
+pnpm build:single   # single self-contained file into dist-single/
+```
+
+The single-file build inlines all JavaScript and CSS, so the resulting `todo-board.html` has no external dependencies and can be opened offline.
+
+## Tech stack
+
+Vue 3 (Composition API) · Vite · Tailwind CSS 4 · IndexedDB · pnpm
+
+There is no backend and no runtime service. The state layer is a small hand-written reactive store built on Vue's own `ref` and `computed`.
+
+## Who it is for
+
+Anyone who needs a dependable work list on a network that blocks the usual tools, wants their tasks to disappear when the workday ends, and would rather own a single file than rent an account in the cloud.
