@@ -15,6 +15,7 @@ const dragId = ref(null)
 const overId = ref(null)
 
 const totalTodos = computed(() => store.state.projects.reduce((sum, project) => sum + project.total, 0))
+const completedTodos = computed(() => totalTodos.value - store.remainingTotal.value)
 
 onMounted(() => store.loadProjects())
 
@@ -88,9 +89,9 @@ async function onDrop(target) {
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">按项目查看待办进度，点击卡片管理待办</p>
       </div>
       <div class="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">项目 {{ store.state.projects.length }}</span>
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">待办 {{ totalTodos }}</span>
-        <span class="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white">剩余 {{ store.remainingTotal.value }}</span>
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">项目 {{ store.state.projects.length }} 项</span>
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">完成待办 {{ completedTodos }} 项</span>
+        <span class="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white">剩余待办 {{ store.remainingTotal.value }} 项</span>
       </div>
     </div>
 
