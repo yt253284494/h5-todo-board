@@ -42,7 +42,7 @@ const emit = defineEmits(['update:dimension', 'prev', 'next', 'today'])
         aria-label="上一周期"
         @click="emit('prev')"
       >‹</button>
-      <span class="w-40 whitespace-nowrap text-center font-medium tabular-nums text-slate-700 dark:text-slate-200">{{ label }}</span>
+      <span class="w-52 whitespace-nowrap text-center font-medium tabular-nums text-slate-700 dark:text-slate-200">{{ label }}</span>
       <button
         type="button"
         class="rounded-md px-1.5 py-0.5 text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"

@@ -26,9 +26,19 @@ export function usePeriodStats() {
   const periodTodos = computed(() =>
     todos.value.filter((todo) => dateInPeriod(todoPeriodDate(todo), range.value))
   )
-  const projectCount = computed(() => new Set(periodTodos.value.map((todo) => todo.projectId)).size)
   const completedCount = computed(() => periodTodos.value.filter((todo) => todo.isDone).length)
   const remainingCount = computed(() => periodTodos.value.filter((todo) => !todo.isDone).length)
+  // 按项目聚合周期内统计，供项目卡片展示（与总览口径一致）
+  const projectStats = computed(() => {
+    const map = new Map()
+    for (const todo of periodTodos.value) {
+      const entry = map.get(todo.projectId) ?? { done: 0, remaining: 0 }
+      if (todo.isDone) entry.done += 1
+      else entry.remaining += 1
+      map.set(todo.projectId, entry)
+    }
+    return map
+  })
 
   function setDimension(next) {
     dimension.value = next
@@ -60,9 +70,9 @@ export function usePeriodStats() {
     label,
     isCurrent,
     periodTodos,
-    projectCount,
     completedCount,
     remainingCount,
+    projectStats,
     loading,
     error,
     setDimension,

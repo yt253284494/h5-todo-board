@@ -35,15 +35,24 @@ export function periodRange(dim, anchor) {
   }
 }
 
-// 周期展示文案：周用紧凑的 mm/dd ~ mm/dd（跨年时起始带年份），
-// 与月标签 2026-12 长度接近，避免维度切换时切换器宽度跳动
+// ISO 8601 周数（周一为一周起始，含该周主要天数的年份归属）
+function isoWeekNumber(date) {
+  const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+  target.setUTCDate(target.getUTCDate() + 4 - (target.getUTCDay() || 7))
+  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1))
+  return Math.ceil(((target - yearStart) / 86400000 + 1) / 7)
+}
+
+// 周期展示文案：周用紧凑的 mm/dd ~ mm/dd（跨年时起始带年份）+ 第 N 周；
+// 标签区固定宽度，避免维度切换时切换器宽度跳动
 export function periodLabel(dim, anchor) {
   const range = periodRange(dim, anchor)
   if (dim === 'month') return range.start.slice(0, 7)
   const [sy, sm, sd] = range.start.split('-').map(Number)
   const [ey, em, ed] = range.end.split('-').map(Number)
   const start = sy === ey ? `${pad(sm)}/${pad(sd)}` : `${sy}/${pad(sm)}/${pad(sd)}`
-  return `${start} ~ ${pad(em)}/${pad(ed)}`
+  const weekNo = isoWeekNumber(new Date(sy, sm - 1, sd))
+  return `${start} ~ ${pad(em)}/${pad(ed)} · 第${weekNo}周`
 }
 
 // 翻页：delta = -1 上一周期 / +1 下一周期

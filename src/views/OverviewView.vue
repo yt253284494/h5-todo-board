@@ -89,28 +89,30 @@ async function onDrop(target) {
 
 <template>
   <section>
-    <div class="mb-7">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">项目总览</h2>
-          <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按周期查看待办进度，点击卡片管理待办</p>
-        </div>
-        <div class="flex flex-col items-end gap-3">
-          <PeriodSwitcher
-            :dimension="period.dimension.value"
-            :label="period.label.value"
-            :is-current="period.isCurrent.value"
-            @update:dimension="period.setDimension"
-            @prev="period.shift(-1)"
-            @next="period.shift(1)"
-            @today="period.backToToday()"
-          />
-          <div class="flex flex-wrap items-center justify-end gap-3 text-sm text-slate-500 dark:text-slate-300">
-            <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">项目 {{ period.projectCount.value }}</span>
-            <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">完成待办 {{ period.completedCount.value }}</span>
-            <span class="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white">剩余待办 {{ period.remainingCount.value }}</span>
-          </div>
-        </div>
+    <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">项目总览</h2>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按周期查看待办进度，点击卡片管理待办</p>
+      </div>
+      <PeriodSwitcher
+        :dimension="period.dimension.value"
+        :label="period.label.value"
+        :is-current="period.isCurrent.value"
+        @update:dimension="period.setDimension"
+        @prev="period.shift(-1)"
+        @next="period.shift(1)"
+        @today="period.backToToday()"
+      />
+    </div>
+
+    <div class="mb-6 grid max-w-xs grid-cols-2 gap-2">
+      <div class="flex items-center justify-between rounded-lg bg-white dark:bg-slate-900 px-3 py-2.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
+        <span class="text-sm text-slate-500 dark:text-slate-300">完成待办</span>
+        <span class="text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ period.completedCount.value }}</span>
+      </div>
+      <div class="flex items-center justify-between rounded-lg bg-blue-600 px-3 py-2.5 shadow-sm">
+        <span class="text-sm text-blue-100">剩余待办</span>
+        <span class="text-2xl font-semibold tabular-nums text-white">{{ period.remainingCount.value }}</span>
       </div>
     </div>
 
@@ -131,6 +133,7 @@ async function onDrop(target) {
         v-for="project in store.state.projects"
         :key="project.id"
         :project="project"
+        :period-stats="period.projectStats.value.get(project.id) || { done: 0, remaining: 0 }"
         :class="[
           dragId === project.id ? 'opacity-40' : '',
           overId === project.id ? 'outline-2 outline-blue-500' : ''

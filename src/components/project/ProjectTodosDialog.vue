@@ -7,7 +7,7 @@ import TodoItemRow from '../todo/TodoItemRow.vue'
 import PeriodSwitcher from '../base/PeriodSwitcher.vue'
 import { listProjectTodos } from '../../data/local.js'
 import { useTodoStore } from '../../stores/todoStore.js'
-import { groupTodosByPeriod } from '../../utils/period.js'
+import { groupTodosByPeriod, shiftPeriod, todayAnchor, periodRange } from '../../utils/period.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -30,8 +30,25 @@ const pendingTodos = computed(() => todos.value.filter((todo) => !todo.isDone))
 const doneTodos = computed(() => todos.value.filter((todo) => todo.isDone))
 // 详情分组使用独立维度，不与总览/项目卡片耦合
 const doneDimension = ref('week')
+
+// 已完成列表按自然月分批展示：默认最近 3 个月，每次「加载更多」往前追溯 3 个月
+const doneMonths = ref(3)
+const doneCutoff = computed(() => {
+  const anchor = shiftPeriod('month', todayAnchor(), -(doneMonths.value - 1))
+  return periodRange('month', anchor).start
+})
+const visibleDoneTodos = computed(() =>
+  doneTodos.value.filter((todo) => String(todo.completedAt || '').slice(0, 10) >= doneCutoff.value)
+)
+const hasMoreDone = computed(() => {
+  const cutoff = doneCutoff.value
+  return doneTodos.value.some((todo) => String(todo.completedAt || '').slice(0, 10) < cutoff)
+})
+function loadMoreDone() {
+  doneMonths.value += 3
+}
 // 已完成待办按所选周期维度（周/月）的完成时间分组
-const doneGroups = computed(() => groupTodosByPeriod(doneTodos.value, doneDimension.value))
+const doneGroups = computed(() => groupTodosByPeriod(visibleDoneTodos.value, doneDimension.value))
 
 async function load() {
   if (!props.project?.id) return
@@ -53,7 +70,12 @@ watch(
 )
 watch(
   () => [props.open, props.project?.id],
-  ([open]) => { if (open) showDone.value = false },
+  ([open]) => {
+    if (open) {
+      showDone.value = false
+      doneMonths.value = 3
+    }
+  },
   { immediate: true }
 )
 
@@ -147,7 +169,7 @@ function confirmDeleteProject() {
 
       <div v-if="showDone && doneGroups.length" class="mt-6 space-y-4">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-xs text-slate-500 dark:text-slate-300">已完成按完成时间分组</span>
+          <span class="text-xs text-slate-500 dark:text-slate-300">按完成时间分组</span>
           <PeriodSwitcher
             dimension-only
             :dimension="doneDimension"
@@ -171,6 +193,12 @@ function confirmDeleteProject() {
             />
           </ul>
         </div>
+        <button
+          v-if="hasMoreDone"
+          type="button"
+          class="w-full rounded-lg border border-dashed border-slate-300 dark:border-slate-600 py-2 text-xs font-medium text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-100"
+          @click="loadMoreDone"
+        >加载更早的三个月</button>
       </div>
     </template>
 

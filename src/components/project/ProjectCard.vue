@@ -3,12 +3,16 @@ import { computed } from 'vue'
 import { projectInitial, themeFor } from '../../utils/theme.js'
 
 const props = defineProps({
-  project: { type: Object, required: true }
+  project: { type: Object, required: true },
+  // 周期口径的 { done, remaining }；不传时回退到项目全量统计
+  periodStats: { type: Object, default: null }
 })
 const emit = defineEmits(['open'])
 
 const theme = computed(() => themeFor(props.project.colorKey))
 const initial = computed(() => projectInitial(props.project.name))
+const doneCount = computed(() => props.periodStats?.done ?? props.project.total - props.project.remaining)
+const remainCount = computed(() => props.periodStats?.remaining ?? props.project.remaining)
 </script>
 
 <template>
@@ -39,8 +43,8 @@ const initial = computed(() => projectInitial(props.project.name))
 
     <div class="mt-auto flex items-end justify-between px-6 pb-6">
       <button type="button" class="text-left" @click="emit('open', project)">
-        <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ project.remaining }}</div>
-        <div class="mt-1 text-xs text-slate-400 dark:text-slate-400">完成待办 {{ project.total - project.remaining }}，剩余待办 {{ project.remaining }}</div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ remainCount }}</div>
+        <div class="mt-1 text-xs text-slate-400 dark:text-slate-400">完成待办 {{ doneCount }}，剩余待办 {{ remainCount }}</div>
       </button>
       <button
         type="button"
