@@ -53,7 +53,6 @@
     font-size: 23px; margin: 52px 0 6px; padding-left: 13px;
     border-left: 4px solid var(--brand); letter-spacing: -.01em;
   }
-  h2 .en { display:block; font-size: 11px; letter-spacing: .14em; color: var(--faint); font-weight: 600; text-transform: uppercase; margin-top: 2px; }
   .lead { color: var(--muted); margin: 12px 0 22px; }
   p { margin: 10px 0; }
   h3 { font-size: 16px; margin: 26px 0 8px; color: var(--ink-2); }
@@ -97,50 +96,50 @@
 
 <div class="hero">
   <div class="hero-inner">
-    <span class="badge">LOCAL-FIRST · OFFLINE · SINGLE FILE</span>
-    <h1>Todo Board<small>把工作留在浏览器里，把生活还给自己</small></h1>
-    <p>一个为内网办公场景设计的待办看板。单个 HTML 文件，双击即用；数据只存在你自己的浏览器里，不联网、不登录、不上传。下班关掉它，工作就停在这里。</p>
+    <span class="badge">一个文件 · 不用安装 · 离线可用</span>
+    <h1>Todo Board<small>一个只在办公时打开的工作待办本</small></h1>
+    <p>公司内网访问不了公网待办工具，装客户端又要走审批，所以我做了这个：一个文件，双击就能用，数据只存在这台电脑上。下班关掉页面，工作就停在这里，不会跟到手机里。</p>
     <div class="hero-stats">
-      <div><b>1 个文件</b><span>全部代码内联</span></div>
-      <div><b>0 依赖服务</b><span>无需后端与数据库</span></div>
-      <div><b>100% 本地</b><span>IndexedDB 存储</span></div>
-      <div><b>4 个视图</b><span>总览 / 统计 / 甘特 / 回收站</span></div>
+      <div><b>1 个文件</b><span>双击即用</span></div>
+      <div><b>不用账号</b><span>不注册、不登录</span></div>
+      <div><b>不联网</b><span>数据留在本机</span></div>
+      <div><b>4 个页签</b><span>总览 / 统计 / 甘特 / 回收站</span></div>
     </div>
   </div>
 </div>
 
 <div class="wrap">
 
-  <h2>一、为什么要做它<span class="en">Why it exists</span></h2>
-  <p class="lead">这不是一个"大而全"的工具，而是为了解决三个很具体、也很常见的问题。</p>
+  <h2>一、为什么要做它</h2>
+  <p class="lead">起因很实际，就三个问题。</p>
 
   <div class="grid3">
     <div class="feature">
       <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M4 4h16v12H5.2L4 17.6V4z"/><path d="M9 9l6 6M15 9l-6 6" stroke="#dc2626"/></svg></div>
       <h4>内网里没有趁手的待办</h4>
-      <p>公网 SaaS 访问受限，安装客户端要流程、要权限。能用的，往往不好用；好用的，装不上。</p>
+      <p>公网服务访问受限，装客户端要走流程、申请权限。最后是能用的不好用，好用的装不上。</p>
     </div>
     <div class="feature">
       <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
-      <h4>数据不想离开本机</h4>
-      <p>任务内容属于公司，也属于自己。不想让它躺在某个云端账号里，更不想为了一个待办去注册账号。</p>
+      <h4>数据不想放在云端</h4>
+      <p>待办里有工作内容，不想传到别人的服务器上。也不想为了记几条待办专门注册一个账号。</p>
     </div>
     <div class="feature">
       <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-      <h4>工作与生活需要边界</h4>
-      <p>只在办公时打开它。下班关掉页面，待办就留在这台电脑、这个浏览器里，不追到手机上。</p>
+      <h4>工作和生活分开</h4>
+      <p>我只想在上班时用这个工具。下班关掉页面就行，它不会像手机 App 那样一直推送提醒。</p>
     </div>
   </div>
 
   <figure class="figure">
-    <svg viewBox="0 0 900 230" role="img" aria-label="公网 SaaS 与本地单文件方案对比">
+    <svg viewBox="0 0 900 230" role="img" aria-label="常见待办方式与本地文件方案对比">
       <defs>
         <linearGradient id="gA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fee2e2"/><stop offset="1" stop-color="#fef2f2"/></linearGradient>
         <linearGradient id="gB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#eff6ff"/></linearGradient>
       </defs>
       <!-- left -->
       <rect x="20" y="20" width="410" height="190" rx="14" fill="url(#gA)" stroke="#fecaca"/>
-      <text x="44" y="52" font-size="15" font-weight="700" fill="#991b1b">传统方式 · 公网 SaaS / 客户端</text>
+      <text x="44" y="52" font-size="15" font-weight="700" fill="#991b1b">传统方式 · 网页版 / 客户端</text>
       <g font-size="13" fill="#7f1d1d">
         <text x="44" y="86">① 访问公网服务</text>
         <text x="44" y="116">② 注册 / 登录账号</text>
@@ -158,9 +157,9 @@
       <rect x="470" y="20" width="410" height="190" rx="14" fill="url(#gB)" stroke="#bfdbfe"/>
       <text x="494" y="52" font-size="15" font-weight="700" fill="#1e40af">Todo Board · 本地单文件</text>
       <g font-size="13" fill="#1e3a8a">
-        <text x="494" y="86">① 双击 todo-board.html</text>
+        <text x="494" y="86">① 双击那个文件</text>
         <text x="494" y="116">② 直接开始录入</text>
-        <text x="494" y="146">③ 数据留在 IndexedDB</text>
+        <text x="494" y="146">③ 数据留在这台电脑</text>
         <text x="494" y="176">④ 关掉页面，工作结束</text>
       </g>
       <g stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" fill="none">
@@ -168,27 +167,27 @@
         <path d="M764 110l4 5 8-10"/>
       </g>
     </svg>
-    <figcaption>图 1 · 少三步、零联网：把工具的使用门槛降到"打开一个文件"</figcaption>
+    <figcaption>图 1 · 左边是常见的接入流程，右边是这个文件实际需要的步骤</figcaption>
   </figure>
 
-  <h2>二、30 秒认识它<span class="en">What it is</span></h2>
-  <p class="lead">它本质上是一个<strong>完整的 Web 应用被打包进了一个 HTML 文件</strong>。没有服务端，没有安装包，也没有账号体系。</p>
+  <h2>二、它是什么</h2>
+  <p class="lead">说白了就是<strong>一个网页文件，所有功能都装在里面</strong>。不用安装，不用联网，也没有账号要注册。</p>
 
   <figure class="figure">
-    <svg viewBox="0 0 900 250" role="img" aria-label="单文件内部结构示意">
+    <svg viewBox="0 0 900 250" role="img" aria-label="一个文件里都装了什么">
       <rect x="250" y="20" width="400" height="210" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
       <rect x="250" y="20" width="400" height="38" rx="16" fill="#0f172a"/>
-      <text x="274" y="44" font-size="14" font-weight="700" fill="#fff">todo-board.html · 单文件（约 240 KB）</text>
+      <text x="274" y="44" font-size="14" font-weight="700" fill="#fff">todo-board.html · 一个文件</text>
 
       <g font-size="13">
         <rect x="274" y="76" width="352" height="34" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
-        <text x="290" y="98" fill="#1e40af">Vue 3 界面 + Tailwind 样式（全部内联）</text>
+        <text x="290" y="98" fill="#1e40af">界面和样式都在文件里</text>
 
         <rect x="274" y="118" width="352" height="34" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
-        <text x="290" y="140" fill="#166534">业务逻辑：项目 / 待办 / 统计 / 甘特 / 回收站</text>
+        <text x="290" y="140" fill="#166534">功能：项目 / 待办 / 统计 / 排期 / 回收站</text>
 
         <rect x="274" y="160" width="352" height="34" rx="8" fill="#fefce8" stroke="#fde68a"/>
-        <text x="290" y="182" fill="#854d0e">数据访问层 → 浏览器 IndexedDB</text>
+        <text x="290" y="182" fill="#854d0e">数据存在这台电脑的浏览器里</text>
       </g>
 
       <rect x="700" y="118" width="176" height="76" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
@@ -198,39 +197,39 @@
       <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="#94a3b8"/></marker></defs>
 
       <g fill="#64748b" font-size="12">
-        <text x="250" y="246">构建时由 Vite + vite-plugin-singlefile 将 JS/CSS 内联，运行时不请求任何外部资源。</text>
+        <text x="250" y="246">打开它不访问网络，所有功能都在本地。</text>
       </g>
     </svg>
-    <figcaption>图 2 · 一个文件内部的分层：界面、逻辑、数据访问，全部自包含</figcaption>
+    <figcaption>图 2 · 这个文件里都装了什么</figcaption>
   </figure>
 
   <div class="ok">
-    <strong>可以直接验证：</strong>断网状态下打开这个文件，所有功能依然可用；把文件拷到另一台电脑，用 JSON 备份即可迁移数据。这便是"本地优先（Local-first）"最朴素的样子。
+    可以自己试一下：断开网络再打开这个文件，功能照常。换电脑时把文件拷过去，再用导出的备份文件恢复数据就行。
   </div>
 
-  <h2>三、四个视图，各司其职<span class="en">Four views</span></h2>
-  <p class="lead">顶部导航只有四项，刻意保持克制。每一项都只回答一个问题。</p>
+  <h2>三、四个页签</h2>
+  <p class="lead">顶部就四个页签，每个管一件事。</p>
 
   <div class="grid2">
     <div class="feature">
       <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
       <h4>总览 · 现在要做什么</h4>
-      <p>项目卡片按周/月统计，可拖拽排序；点开卡片管理待办。三个指标一眼看到项目数、完成数与剩余数。</p>
+      <p>项目卡片可拖拽排序，卡片上的完成数和剩余数按所选的周/月周期统计。顶部还能切到统计、甘特图或回收站。</p>
     </div>
     <div class="feature">
       <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
       <h4>统计 · 过去做完了什么</h4>
-      <p>月历按当日最高优先级着色，配完成趋势折线图；点任意一天查看当天完成的待办明细。</p>
+      <p>月历按当天最高优先级着色，下面配一张完成趋势折线图。点某一天能看当天具体完成了哪些待办。</p>
     </div>
     <div class="feature">
       <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><rect x="7" y="4" width="6" height="4" rx="1" fill="#bfdbfe"/><rect x="12" y="10" width="7" height="4" rx="1" fill="#bfdbfe"/></svg></div>
       <h4>甘特图 · 未来怎么排</h4>
-      <p>按月查看排期，条形从预计开始延伸到预计结束；蓝色虚线标出"今天"，已完成项自动标注。</p>
+      <p>按月看排期，条形从预计开始画到预计结束，蓝色虚线是今天。已完成的项会在文字后标出来。</p>
     </div>
     <div class="feature">
       <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
       <h4>回收站 · 删错了能找回</h4>
-      <p>删除是软删除，不是抹除。误删的项目与待办可在回收站恢复，给操作留一次后悔的机会。</p>
+      <p>删除的项目和待办不会立刻抹掉，会进回收站。发现删错了可以从这里恢复。</p>
     </div>
   </div>
 
@@ -265,11 +264,11 @@
         <g fill="#e2e8f0"><rect x="672" y="112" width="150" height="14" rx="5"/><rect x="672" y="136" width="120" height="14" rx="5"/><rect x="672" y="160" width="140" height="14" rx="5"/></g>
       </g>
     </svg>
-    <figcaption>图 3 · 导航与四个视图的界面示意</figcaption>
+    <figcaption>图 3 · 顶部导航和四个页签的大致样子</figcaption>
   </figure>
 
-  <h2>四、让三类标签一眼分清<span class="en">Visual encoding</span></h2>
-  <p class="lead">项目、类别、优先级曾经因为都用颜色而互相"撞色"。现在的做法是：<strong>先用形状区分维度，再用颜色区分同类内的差异。</strong></p>
+  <h2>四、三类标签怎么区分</h2>
+  <p class="lead">一开始项目、类别、优先级都用颜色表示，挤在一起很难分。后来改成：<strong>不同维度用不同形状，同一维度内部才用颜色区分。</strong></p>
 
   <figure class="figure">
     <svg viewBox="0 0 900 180" role="img" aria-label="三类标签的视觉编码">
@@ -301,13 +300,13 @@
         <g><rect x="636" y="114" width="22" height="12" rx="2" fill="#e2e8f0"/><rect x="662" y="114" width="22" height="12" rx="2" fill="#e2e8f0"/><rect x="688" y="114" width="22" height="12" rx="2" fill="#e2e8f0"/></g>
       </g>
     </svg>
-    <figcaption>图 4 · 形状编码解决"维度混淆"，色相分散解决"同类难分"</figcaption>
+    <figcaption>图 4 · 项目是方块字母，类别是圆点，优先级是信号格</figcaption>
   </figure>
 
-  <p>自定义标签不是临时输入的字符串，而是可持久化的实体：可以<strong>选颜色、改颜色、删标签</strong>，并随 JSON 备份一起导出、导入。项目色与标签色都按色相环分散取值，相邻标签不会挤在同一段色区。</p>
+  <p>自定义标签建好后会一直留着：<strong>能选颜色、改颜色、删除</strong>，也会跟着备份文件一起导出和导入。项目和标签的颜色都尽量拉开差别，相邻的几个不会都是相近的蓝紫色。</p>
 
-  <h2>五、按同一条时间轴看进度<span class="en">One timeline</span></h2>
-  <p class="lead">总览的三项指标支持周/月切换与翻页。关键在于口径统一：<strong>已完成待办按"完成时间"、未完成待办按"预计完成时间"归入同一个周期</strong>，因此分子分母始终对齐，不会出现"完成数和剩余数各算各的"的错位。</p>
+  <h2>五、周期统计按一条时间轴算</h2>
+  <p class="lead">总览的完成、剩余两项指标可以切周/月、翻到任意一周或一个月。口径是统一的：<strong>已完成的按完成时间算，未完成的按预计完成时间算</strong>，都归到同一个周期里。这样完成数和剩余数不会出现一个按这周、一个按下周的错位。</p>
 
   <figure class="figure">
     <svg viewBox="0 0 900 190" role="img" aria-label="周期时间轴与完成、剩余待办归属示意">
@@ -316,7 +315,7 @@
         <rect x="40" y="48" width="70" height="30" rx="7" fill="#0f172a"/><text x="75" y="67" fill="#fff" text-anchor="middle">回到当前</text>
         <rect x="120" y="48" width="76" height="30" rx="7" fill="#2563eb"/><text x="158" y="67" fill="#fff" text-anchor="middle" font-weight="700">周</text>
         <rect x="200" y="48" width="76" height="30" rx="7" fill="#e2e8f0"/><text x="238" y="67" fill="#475569" text-anchor="middle">月</text>
-        <rect x="288" y="48" width="230" height="30" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="403" y="67" fill="#334155" text-anchor="middle">‹  12/07 ~ 12/13  ›</text>
+        <rect x="288" y="48" width="230" height="30" rx="7" fill="#fff" stroke="#cbd5e1"/><text x="403" y="67" fill="#334155" text-anchor="middle">‹  12/07 ~ 12/13 · 第50周  ›</text>
       </g>
 
       <text x="40" y="112" font-size="13" font-weight="700" fill="#334155">同一条时间轴（本周）</text>
@@ -330,15 +329,15 @@
         <circle cx="570" cy="140" r="9" fill="#2563eb"/><text x="600" y="170" font-size="11" fill="#1e40af" text-anchor="middle">剩余 · 看预计完成时间</text>
       </g>
     </svg>
-    <figcaption>图 5 · 完成与剩余共用一条时间轴，口径一致、可翻页回溯</figcaption>
+    <figcaption>图 5 · 周期切换器和本周的归属示意</figcaption>
   </figure>
 
   <div class="quote">
-    <strong>一个细节：</strong>项目详情里的"查看已完成"也有周/月分组切换，但它是<strong>独立</strong>的——在详情里切换分组不会改变总览的统计周期。两处各记各的，互不打扰。
+    项目详情里的「查看已完成」也能切周/月分组，但它是<strong>独立</strong>的：在详情里切换不会影响总览。另外，那里默认只列出最近三个月完成的待办，点底部的「加载更早的三个月」会再往前追溯三个月。
   </div>
 
-  <h2>六、数据安全与可迁移<span class="en">Data & portability</span></h2>
-  <p class="lead">数据主权是这套工具的前提，因此它在"保存"和"带走"两件事上做得很直白。</p>
+  <h2>六、数据怎么保存和带走</h2>
+  <p class="lead">数据都存在本机，导出和导入也不复杂。</p>
 
   <figure class="figure">
     <svg viewBox="0 0 900 170" role="img" aria-label="数据流向：录入到存储到备份迁移">
@@ -347,13 +346,13 @@
         <text x="120" y="78" font-weight="700">录入 / 编辑</text><text x="120" y="98" fill="#64748b">项目 · 待办 · 标签</text>
 
         <rect x="280" y="50" width="160" height="64" rx="12" fill="#f0fdf4" stroke="#bbf7d0"/>
-        <text x="360" y="78" font-weight="700">IndexedDB</text><text x="360" y="98" fill="#64748b">本机浏览器存储</text>
+        <text x="360" y="78" font-weight="700">存在本机</text><text x="360" y="98" fill="#64748b">这台电脑的浏览器</text>
 
         <rect x="520" y="36" width="160" height="52" rx="12" fill="#fff" stroke="#cbd5e1"/>
-        <text x="600" y="60" font-weight="700">导出 JSON</text><text x="600" y="78" fill="#64748b">完整快照</text>
+        <text x="600" y="60" font-weight="700">导出备份</text><text x="600" y="78" fill="#64748b">完整快照</text>
 
         <rect x="520" y="98" width="160" height="52" rx="12" fill="#fff" stroke="#cbd5e1"/>
-        <text x="600" y="122" font-weight="700">导入 JSON</text><text x="600" y="140" fill="#64748b">合并还原</text>
+        <text x="600" y="122" font-weight="700">导入备份</text><text x="600" y="140" fill="#64748b">合并还原</text>
 
         <rect x="740" y="50" width="120" height="64" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
         <text x="800" y="82" font-weight="700">另一台电脑</text>
@@ -368,59 +367,30 @@
         <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0l6 3-6 3z" fill="#94a3b8"/></marker></defs>
       </g>
     </svg>
-    <figcaption>图 6 · 数据在本机闭环；备份文件是唯一需要你自己保管的东西</figcaption>
+    <figcaption>图 6 · 数据流向：录入 → 本机存储 → 导出备份 / 导入还原</figcaption>
   </figure>
 
   <ul>
-    <li><strong>软删除：</strong>删除进回收站，可恢复，避免一次误点造成损失。</li>
-    <li><strong>结构化备份：</strong>导出包含项目、待办、类别的完整快照；导入时逐字段校验，结构不对会精确指出是哪一项，旧版本备份也能兼容。</li>
-    <li><strong>合并导入：</strong>导入是追加合并而非覆盖，便于把多台电脑的备份汇总。</li>
+    <li><strong>删除可恢复：</strong>删掉的项目和待办进回收站，能从里面还原。</li>
+    <li><strong>导出是完整快照：</strong>项目、待办、自定义标签都在里面。导入时会逐字段检查，格式不对会指出具体是哪一项有问题；老版本导出的文件也能导入。</li>
+    <li><strong>导入是追加：</strong>新数据加到现有数据后面，不会覆盖。多台电脑的备份可以合到一起。</li>
   </ul>
 
-  <h2>七、工程实现<span class="en">Under the hood</span></h2>
-  <p class="lead">保持简单，但在关键处不含糊。以下是一份克制的技术清单。</p>
-
-  <div class="card">
-    <table>
-      <thead><tr><th>层次</th><th>选型</th><th>理由</th></tr></thead>
-      <tbody>
-        <tr><td>界面</td><td>Vue 3 + Composition API</td><td>响应式状态清晰，组件职责单一</td></tr>
-        <tr><td>样式</td><td>Tailwind CSS 4</td><td>原子类，产物可控；字面量类名保证构建稳定</td></tr>
-        <tr><td>存储</td><td>IndexedDB</td><td>容量足、结构化查询，适合离线数据</td></tr>
-        <tr><td>构建</td><td>Vite + vite-plugin-singlefile</td><td>一条命令产出单 HTML 文件</td></tr>
-        <tr><td>兼容性</td><td>Chrome 100+</td><td>样式经降级处理，覆盖内网常见浏览器版本</td></tr>
-        <tr><td>体积</td><td>约 240 KB（单文件）</td><td>可直接通过 IM、邮件或共享盘分发</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>为低配机器做的性能取舍</h3>
-  <p>项目统计与甘特图曾受"全表读取 + 重复遍历"拖累。改造后采用<strong>增量计数、索引范围查询、一次性读取缓存与计算属性预聚合</strong>；实测统计页首次打开提速约 25%~28%，月份往返查询耗时下降约 58%（详见同目录的性能测试报告）。</p>
-
-  <div class="ok">
-    <strong>可验证性优先：</strong>数据正确性有专门的测试报告，覆盖软删除、完成时间修改、周期归属、导入校验等边界场景——"改了完成时间导致项目卡片数字变成 -1"这类问题，就是在那里被发现并修掉的。
-  </div>
-
-  <h2>八、快速上手<span class="en">Getting started</span></h2>
+  <h2>七、怎么用起来</h2>
   <ol class="steps">
-    <li>拿到 <code>todo-board.html</code>，双击用 Chrome 打开——没有安装步骤。</li>
-    <li>点右上角"操作 → 新建项目"，填名称、挑一个标识色，项目就建好了。</li>
-    <li>点开项目卡片"为该项目添加待办"，填标题、选标签与优先级、设预计起止时间。</li>
-    <li>在总览按周/月查看进度；需要排期就去甘特图，想知道过去做完了什么就去统计。</li>
-    <li>定期用"操作 → 导出数据"存一份 JSON；换电脑时用"导入数据"还原。</li>
+    <li>拿到 <code>todo-board.html</code>，双击用 Chrome 打开，不用安装。</li>
+    <li>点右上角「操作 → 新建项目」，填名称和标识色。</li>
+    <li>点开项目卡片里的「为该项目添加待办」，填标题、选标签和优先级、设预计起止时间。</li>
+    <li>在总览按周或月看进度；排期去甘特图，回顾完成过去的事去统计页。</li>
+    <li>隔一段时间用「操作 → 导出数据」存一份备份文件；换电脑时用「导入数据」还原。</li>
   </ol>
 
-  <h2>九、它适合谁<span class="en">Who it's for</span></h2>
-  <p>如果你在受限内网里办公、不信任把工作数据放到云端、希望工具开箱即用且下班后不打扰你——它就是为你做的。它不追求协同、不追求多端同步，这些"缺席"都是刻意的设计选择：<strong>把边界守住，把一个工具该做的那件事做扎实。</strong></p>
-
-  <div class="card" style="text-align:center; padding:34px;">
-    <div style="font-size:17px; font-weight:700; margin-bottom:8px;">Todo Board</div>
-    <div style="color:var(--muted); font-size:14px;">一个 HTML 文件 · 离线可用 · 数据在你手里</div>
-  </div>
+  <h2>八、适合什么情况</h2>
+  <p>如果你在受限内网办公、不想把工作数据放云端、希望工具拿来就能用、下班后不想再被提醒，这个工具比较合适。它没有协同和多端同步，这是有意的取舍：<strong>专注把单机上的待办管好。</strong></p>
 
   <footer>
     <span>Todo Board · 本地待办看板 · 产品介绍</span>
-    <span>技术栈：Vue 3 / Vite / Tailwind CSS 4 / IndexedDB · 单文件构建</span>
+    <span>一个文件 · 不用安装 · 数据留在本机</span>
   </footer>
 
 </div>
