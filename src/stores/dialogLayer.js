@@ -19,11 +19,44 @@ const LAYERS = [
 
 const occupied = new Set()
 
+// 滚动穿透防护：弹窗打开期间锁定页面滚动，多层弹窗用引用计数，全部关闭后恢复。
+let scrollLocks = 0
+let savedOverflow = ''
+let touchBlockerAttached = false
+
+function onTouchMove(event) {
+  // 触摸点在弹窗内容区内时允许滚动，否则阻止，避免遮罩/页面被带动
+  const target = event.target
+  const inDialog = target instanceof Element && target.closest('[role="dialog"]')
+  if (!inDialog) event.preventDefault()
+}
+
+function lockScroll() {
+  if (scrollLocks === 0) {
+    savedOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('touchmove', onTouchMove, { passive: false })
+    touchBlockerAttached = true
+  }
+  scrollLocks += 1
+}
+
+function unlockScroll() {
+  if (scrollLocks === 0) return
+  scrollLocks -= 1
+  if (scrollLocks === 0 && touchBlockerAttached) {
+    document.body.style.overflow = savedOverflow
+    document.removeEventListener('touchmove', onTouchMove)
+    touchBlockerAttached = false
+  }
+}
+
 export function acquireDialogLayer() {
   let index = 0
   while (occupied.has(index)) index += 1
   const slot = Math.min(index, LAYERS.length - 1)
   occupied.add(slot)
+  lockScroll()
 
   let released = false
   return {
@@ -32,6 +65,7 @@ export function acquireDialogLayer() {
       if (released) return
       released = true
       occupied.delete(slot)
+      unlockScroll()
     }
   }
 }

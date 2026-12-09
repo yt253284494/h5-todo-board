@@ -55,7 +55,7 @@ onBeforeUnmount(releaseLayer)
             &times;
           </button>
         </header>
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
           <slot />
         </div>
         <footer v-if="$slots.footer" class="flex shrink-0 flex-wrap justify-end gap-3 border-t border-slate-100 dark:border-slate-700 px-4 py-3 sm:px-6 sm:py-4">
