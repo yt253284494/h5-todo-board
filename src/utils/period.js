@@ -49,8 +49,17 @@ export function periodLabel(dim, anchor) {
 // 翻页：delta = -1 上一周期 / +1 下一周期
 export function shiftPeriod(dim, anchor, delta) {
   const date = toDate(anchor)
-  if (dim === 'week') date.setDate(date.getDate() + delta * 7)
-  else date.setMonth(date.getMonth() + delta)
+  if (dim === 'week') {
+    date.setDate(date.getDate() + delta * 7)
+  } else {
+    // 先归到月初再翻月，避免 31 号在短月被 setMonth 溢出到再下一月；
+    // 再把日号 clamp 到目标月最后一天，保留「锚点日号」语义
+    const day = date.getDate()
+    date.setDate(1)
+    date.setMonth(date.getMonth() + delta)
+    const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+    date.setDate(Math.min(day, lastDay))
+  }
   return date
 }
 
