@@ -301,7 +301,7 @@ export async function updateTodoCompletion(id, isDone, completedAt) {
     completedAt: cleanCompletedAt
   }
   await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
-  return updated
+  return { updated, previousIsDone: Boolean(existing.isDone) }
 }
 
 // 软删除：单条待办标记 deletedAt

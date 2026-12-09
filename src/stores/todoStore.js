@@ -125,8 +125,11 @@ export function useTodoStore() {
   }
 
   async function toggleTodo(id, isDone, completedAt) {
-    const updated = await data.updateTodoCompletion(id, isDone, completedAt)
-    adjustCounts(updated.projectId, 0, updated.isDone ? -1 : 1)
+    const { updated, previousIsDone } = await data.updateTodoCompletion(id, isDone, completedAt)
+    // 仅在完成态真正翻转时调整剩余数；仅修改完成时间（true -> true）不应重复扣减
+    if (previousIsDone !== Boolean(updated.isDone)) {
+      adjustCounts(updated.projectId, 0, updated.isDone ? -1 : 1)
+    }
     state.revision += 1
     return updated
   }
