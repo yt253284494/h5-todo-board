@@ -1,6 +1,7 @@
 // 颜色只存 key，前端映射为字面量 Tailwind 类，避免任何内联样式
-// 项目用暖色系，与类别的冷色区分；项目还用「方块字母」形状进一步区分
-export const COLOR_KEYS = ['rose', 'orange', 'amber', 'red', 'pink', 'fuchsia', 'lime']
+// 项目色按色相环分散（红/橙/琥珀/绿/青/蓝/紫），相邻色相差距大、彼此易区分
+// 维度区分靠形状：项目方块字母、类别圆点、优先级信号格，不依赖色系分区
+export const COLOR_KEYS = ['rose', 'orange', 'amber', 'emerald', 'cyan', 'blue', 'violet']
 
 const PALETTE = {
   blue: { label: '蓝', dot: 'bg-blue-500', soft: 'bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-200' },
@@ -14,7 +15,9 @@ const PALETTE = {
   orange: { label: '橙', dot: 'bg-orange-500', soft: 'bg-orange-50 dark:bg-orange-500/20 text-orange-700 dark:text-orange-200' },
   pink: { label: '粉', dot: 'bg-pink-500', soft: 'bg-pink-50 dark:bg-pink-500/20 text-pink-700 dark:text-pink-200' },
   fuchsia: { label: '品红', dot: 'bg-fuchsia-500', soft: 'bg-fuchsia-50 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-200' },
-  lime: { label: '青柠', dot: 'bg-lime-500', soft: 'bg-lime-50 dark:bg-lime-500/20 text-lime-700 dark:text-lime-200' }
+  lime: { label: '青柠', dot: 'bg-lime-500', soft: 'bg-lime-50 dark:bg-lime-500/20 text-lime-700 dark:text-lime-200' },
+  teal: { label: '蓝绿', dot: 'bg-teal-500', soft: 'bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-200' },
+  sky: { label: '天蓝', dot: 'bg-sky-500', soft: 'bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-200' }
 }
 
 // 导入校验用：含全部历史颜色，避免旧备份被拒绝

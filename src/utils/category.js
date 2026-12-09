@@ -1,5 +1,5 @@
 // 类别颜色只存 key，映射为字面量 Tailwind 类，避免任何内联样式
-// 类别统一用冷色系，和优先级的暖色（红/橙）、项目的暖色区分开
+// 预设类别用冷色系；靠「圆点」形状与优先级信号格、项目方块字母区分维度，不依赖色系分区
 export const PRESET_CATEGORIES = [
   { name: '运维', color: 'indigo' },
   { name: '开发', color: 'blue' },
@@ -10,8 +10,8 @@ export const PRESET_CATEGORIES = [
 
 export const UNCATEGORIZED = '未分类'
 
-// 自定义标签可选色板：保持冷色系，与优先级（红橙蓝灰）、项目（暖色）分区
-export const CUSTOM_COLOR_KEYS = ['cyan', 'indigo', 'teal', 'sky', 'violet', 'emerald', 'blue', 'fuchsia']
+// 自定义标签可选色板：色相分散（红/橙/黄/绿/青/蓝/紫/品红），相邻颜色一眼可分
+export const CUSTOM_COLOR_KEYS = ['rose', 'orange', 'amber', 'emerald', 'cyan', 'blue', 'violet', 'fuchsia']
 
 // 用户为自定义标签选的颜色，由 store 加载标签时注册；未注册时按名称 hash 取稳定色
 const CUSTOM_COLOR_SET = new Set(CUSTOM_COLOR_KEYS)
