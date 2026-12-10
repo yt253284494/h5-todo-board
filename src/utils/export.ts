@@ -1,3 +1,4 @@
+import type { BackupPayload } from '../types/index.ts'
 import * as local from '../data/local.js'
 
 export async function exportAllData() {
@@ -10,7 +11,7 @@ export async function exportAllData() {
   }
 }
 
-export function downloadJson(payload) {
+export function downloadJson(payload: BackupPayload): void {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

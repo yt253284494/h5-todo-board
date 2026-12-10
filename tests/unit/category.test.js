@@ -10,7 +10,7 @@ import {
   defaultCategoryColor,
   setCustomCategoryColors,
   categoryColor
-} from '../../src/utils/category.js'
+} from '../../src/utils/category.ts'
 
 test('预设标签与色板', () => {
   assert.deepEqual(PRESET_CATEGORIES.map((item) => item.name), ['运维', '开发', '文档', '调研', '优化'])

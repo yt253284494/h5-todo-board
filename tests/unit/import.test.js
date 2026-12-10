@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateImport } from '../../src/utils/import.js'
+import { validateImport } from '../../src/utils/import.ts'
 
 const base = {
   app: 'Todo Board',

@@ -1,3 +1,5 @@
+import type { Priority } from '../types/index.ts'
+
 // 待办优先级：只存 key，映射为字面量 Tailwind 类，避免内联样式
 export const PRIORITIES = [
   { key: 'urgent', label: '紧急', rank: 0 },
@@ -6,7 +8,7 @@ export const PRIORITIES = [
   { key: 'low', label: '低', rank: 3 }
 ]
 
-export const DEFAULT_PRIORITY = 'medium'
+export const DEFAULT_PRIORITY: Priority = 'medium'
 
 // 优先级是「等级」语义，用固定的红/橙/蓝/灰，并配 signal 信号格（barCount 填充格数）。
 // 形状（信号格）负责区分「这是优先级」，颜色负责区分等级，避免与类别/项目撞色。
@@ -53,18 +55,18 @@ const PALETTE = {
   }
 }
 
-export function normalizePriority(value) {
-  return PRIORITIES.some((item) => item.key === value) ? value : DEFAULT_PRIORITY
+export function normalizePriority(value: unknown): Priority {
+  return PRIORITIES.some((item) => item.key === value) ? (value as Priority) : DEFAULT_PRIORITY
 }
 
-export function priorityColor(value) {
+export function priorityColor(value: unknown) {
   return PALETTE[normalizePriority(value)]
 }
 
-export function priorityLabel(value) {
+export function priorityLabel(value: unknown): string {
   return PRIORITIES.find((item) => item.key === normalizePriority(value))?.label ?? '中'
 }
 
-export function priorityRank(value) {
+export function priorityRank(value: unknown): number {
   return PRIORITIES.find((item) => item.key === normalizePriority(value))?.rank ?? 2
 }

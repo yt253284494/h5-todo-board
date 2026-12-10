@@ -1,18 +1,20 @@
-import { pad } from './datetime.js'
+import type { Todo, TodoGroup } from '../types/index.ts'
 
-const format = (date) =>
+import { pad } from './datetime.ts'
+
+const format = (date: Date): string =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
-function isoWeekNumber(date) {
+function isoWeekNumber(date: Date): number {
   const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
   target.setUTCDate(target.getUTCDate() + 4 - (target.getUTCDay() || 7))
   const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1))
-  return Math.ceil(((target - yearStart) / 86400000 + 1) / 7)
+  return Math.ceil(((Number(target) - Number(yearStart)) / 86400000 + 1) / 7)
 }
 
 // 按自然周（周一至周日）聚合已完成的待办，最近的周排在最前
-export function groupTodosByWeek(todos) {
-  const groups = new Map()
+export function groupTodosByWeek(todos: Todo[]): TodoGroup[] {
+  const groups = new Map<string, TodoGroup>()
 
   for (const todo of todos) {
     const text = (todo.completedAt || todo.createdAt || '').slice(0, 10)

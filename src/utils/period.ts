@@ -1,4 +1,6 @@
-import { pad } from './datetime.js'
+import type { PeriodDim, PeriodRange, Todo, TodoGroup } from '../types/index.ts'
+
+import { pad } from './datetime.ts'
 
 // 周期维度：周（自然周，周一至周日）/ 月
 export const PERIOD_DIMS = [
@@ -6,17 +8,17 @@ export const PERIOD_DIMS = [
   { key: 'month', label: '月' }
 ]
 
-const formatDate = (date) =>
+const formatDate = (date: Date): string =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
-function toDate(anchor) {
+function toDate(anchor: unknown): Date {
   return anchor instanceof Date
     ? new Date(anchor)
     : new Date(`${String(anchor ?? '').slice(0, 10)}T00:00:00`)
 }
 
 // 锚点所在周期的范围（闭区间，YYYY-MM-DD）
-export function periodRange(dim, anchor) {
+export function periodRange(dim: PeriodDim, anchor: unknown): PeriodRange {
   const date = toDate(anchor)
   const y = date.getFullYear()
   const m = date.getMonth()
@@ -36,16 +38,16 @@ export function periodRange(dim, anchor) {
 }
 
 // ISO 8601 周数（周一为一周起始，含该周主要天数的年份归属）
-function isoWeekNumber(date) {
+function isoWeekNumber(date: Date): number {
   const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
   target.setUTCDate(target.getUTCDate() + 4 - (target.getUTCDay() || 7))
   const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1))
-  return Math.ceil(((target - yearStart) / 86400000 + 1) / 7)
+  return Math.ceil(((Number(target) - Number(yearStart)) / 86400000 + 1) / 7)
 }
 
 // 周期展示文案：周用紧凑的 mm/dd ~ mm/dd（跨年时起始带年份）+ 第 N 周；
 // 标签区固定宽度，避免维度切换时切换器宽度跳动
-export function periodLabel(dim, anchor) {
+export function periodLabel(dim: PeriodDim, anchor: unknown): string {
   const range = periodRange(dim, anchor)
   if (dim === 'month') return range.start.slice(0, 7)
   const [sy, sm, sd] = range.start.split('-').map(Number)
@@ -56,7 +58,7 @@ export function periodLabel(dim, anchor) {
 }
 
 // 翻页：delta = -1 上一周期 / +1 下一周期
-export function shiftPeriod(dim, anchor, delta) {
+export function shiftPeriod(dim: PeriodDim, anchor: unknown, delta: number): Date {
   const date = toDate(anchor)
   if (dim === 'week') {
     date.setDate(date.getDate() + delta * 7)
@@ -72,30 +74,30 @@ export function shiftPeriod(dim, anchor, delta) {
   return date
 }
 
-export function todayAnchor() {
+export function todayAnchor(): Date {
   const now = new Date()
   return new Date(now.getFullYear(), now.getMonth(), now.getDate())
 }
 
 // 锚点是否处于当前周期
-export function isCurrentPeriod(dim, anchor) {
+export function isCurrentPeriod(dim: PeriodDim, anchor: unknown): boolean {
   return periodRange(dim, anchor).start === periodRange(dim, todayAnchor()).start
 }
 
 // 日期文本（yyyy-MM-dd...）是否落在周期内
-export function dateInPeriod(dateText, range) {
+export function dateInPeriod(dateText: unknown, range: PeriodRange): boolean {
   const day = String(dateText ?? '').slice(0, 10)
   return Boolean(day) && day >= range.start && day <= range.end
 }
 
 // 待办归属日期：已完成用完成时间，未完成用预计完成时间
-export function todoPeriodDate(todo) {
+export function todoPeriodDate(todo: Todo): string {
   return todo.isDone ? (todo.completedAt || '') : (todo.plannedEnd || '')
 }
 
 // 按周期维度分组待办（供已完成列表用，默认按完成时间分组）
-export function groupTodosByPeriod(todos, dim, dateField = 'completedAt') {
-  const groups = new Map()
+export function groupTodosByPeriod(todos: Todo[], dim: PeriodDim, dateField: keyof Todo = 'completedAt'): TodoGroup[] {
+  const groups = new Map<string, TodoGroup>()
   for (const todo of todos) {
     const text = String(todo[dateField] ?? '').slice(0, 10)
     const [y, m, d] = text.split('-').map(Number)

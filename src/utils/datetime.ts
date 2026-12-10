@@ -1,13 +1,13 @@
 // 时间文本统一格式：yyyy-MM-dd HH:mm:ss（本地时区）
-export const pad = (value) => String(value).padStart(2, '0')
+export const pad = (value: number | string): string => String(value).padStart(2, '0')
 
-export function nowText(date = new Date()) {
+export function nowText(date: Date = new Date()): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
     `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 
 // 严格校验 yyyy-MM-dd HH:mm:ss，非法值返回 ''
-export function normalizeDateTime(value) {
+export function normalizeDateTime(value: unknown): string {
   const text = String(value ?? '').trim()
   const match = text.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/)
   if (!match) return ''
@@ -27,7 +27,7 @@ export function normalizeDateTime(value) {
 }
 
 // 拆分为日期与时间，供表单控件使用
-export function splitDateTime(value) {
+export function splitDateTime(value: unknown): { date: string; time: string } {
   const text = normalizeDateTime(value) || nowText()
   return { date: text.slice(0, 10), time: text.slice(11) }
 }

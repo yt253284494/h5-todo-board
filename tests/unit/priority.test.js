@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { PRIORITIES, DEFAULT_PRIORITY, normalizePriority, priorityColor, priorityLabel, priorityRank } from '../../src/utils/priority.js'
+import { PRIORITIES, DEFAULT_PRIORITY, normalizePriority, priorityColor, priorityLabel, priorityRank } from '../../src/utils/priority.ts'
 
 test('PRIORITIES: 固定四级顺序与 rank', () => {
   assert.deepEqual(PRIORITIES.map((item) => item.key), ['urgent', 'high', 'medium', 'low'])

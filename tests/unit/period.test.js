@@ -9,7 +9,7 @@ import {
   todoPeriodDate,
   groupTodosByPeriod,
   todayAnchor
-} from '../../src/utils/period.js'
+} from '../../src/utils/period.ts'
 
 const fmt = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 

@@ -1,9 +1,10 @@
+import type { ImportValidation } from '../types/index.ts'
 // 导入备份：结构校验与精确错误提示
 // 校验只做结构判断，不修改数据；错误一次性全部收集，路径精确到字段。
-import { PRIORITIES } from './priority.js'
-import { ALL_COLOR_KEYS } from './theme.js'
-import { PRESET_CATEGORIES, UNCATEGORIZED, CATEGORY_COLOR_KEYS } from './category.js'
-import { normalizeDateTime } from './datetime.js'
+import { PRIORITIES } from './priority.ts'
+import { ALL_COLOR_KEYS } from './theme.ts'
+import { PRESET_CATEGORIES, UNCATEGORIZED, CATEGORY_COLOR_KEYS } from './category.ts'
+import { normalizeDateTime } from './datetime.ts'
 
 const PRIORITY_KEYS = new Set(PRIORITIES.map((item) => item.key))
 const COLOR_KEY_SET = new Set(ALL_COLOR_KEYS)
@@ -11,19 +12,19 @@ const CATEGORY_COLOR_SET = new Set(CATEGORY_COLOR_KEYS)
 const APP_NAME = 'Todo Board'
 const SUPPORTED_VERSION = 1
 
-function typeName(value) {
+function typeName(value: unknown): string {
   if (value === null) return 'null'
   if (Array.isArray(value)) return 'array'
   return typeof value
 }
 
-function brief(value) {
+function brief(value: unknown): string {
   const text = JSON.stringify(value)
   if (text === undefined) return String(value)
   return text.length > 60 ? `${text.slice(0, 60)}…` : text
 }
 
-export function validateImport(text) {
+export function validateImport(text: string): ImportValidation {
   const errors = []
   const fail = (path, expected, value) => {
     const detail = value === undefined ? 'undefined（字段缺失）' : `${typeName(value)} ${brief(value)}`

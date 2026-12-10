@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { pad, nowText, normalizeDateTime, splitDateTime } from '../../src/utils/datetime.js'
-import { groupTodosByWeek } from '../../src/utils/week.js'
+import { pad, nowText, normalizeDateTime, splitDateTime } from '../../src/utils/datetime.ts'
+import { groupTodosByWeek } from '../../src/utils/week.ts'
 
 test('pad: 补零到两位', () => {
   assert.equal(pad(1), '01')

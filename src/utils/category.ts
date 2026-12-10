@@ -1,3 +1,5 @@
+import type { Category, ColorKey } from '../types/index.ts'
+
 // 类别颜色只存 key，映射为字面量 Tailwind 类，避免任何内联样式
 // 预设类别用冷色系；靠「圆点」形状与优先级信号格、项目方块字母区分维度，不依赖色系分区
 export const PRESET_CATEGORIES = [
@@ -15,7 +17,7 @@ export const CUSTOM_COLOR_KEYS = ['rose', 'orange', 'amber', 'emerald', 'cyan', 
 
 // 用户为自定义标签选的颜色，由 store 加载标签时注册；未注册时按名称 hash 取稳定色
 const CUSTOM_COLOR_SET = new Set(CUSTOM_COLOR_KEYS)
-const customColors = new Map()
+const customColors = new Map<string, string>()
 
 const PALETTE = {
   slate: { dot: 'bg-slate-400', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ring-slate-200 dark:ring-slate-600', text: 'text-slate-500 dark:text-slate-300' },
@@ -41,27 +43,27 @@ export const CUSTOM_COLOR_PALETTE = CUSTOM_COLOR_KEYS.map((key) => ({ key, dot: 
 
 const PRESET_COLOR = new Map(PRESET_CATEGORIES.map((item) => [item.name, item.color]))
 
-function hash(text) {
+function hash(text: string): number {
   let result = 0
   for (const char of text) result = (result * 31 + char.codePointAt(0)) >>> 0
   return result
 }
 
-export function normalizeCategory(value) {
+export function normalizeCategory(value: unknown): string {
   return String(value ?? '').trim().slice(0, 30)
 }
 
-export function displayCategory(value) {
+export function displayCategory(value: unknown): string {
   return normalizeCategory(value) || UNCATEGORIZED
 }
 
 // 未指定颜色时，按名称 hash 取稳定冷色
-export function defaultCategoryColor(name) {
+export function defaultCategoryColor(name: unknown): string {
   return CUSTOM_COLOR_KEYS[hash(String(name ?? '')) % CUSTOM_COLOR_KEYS.length]
 }
 
 // store 加载/变更自定义标签时同步注册表，让所有 categoryColor 调用立即生效
-export function setCustomCategoryColors(categories) {
+export function setCustomCategoryColors(categories: Category[] | null | undefined): void {
   customColors.clear()
   for (const item of categories ?? []) {
     if (!item?.name || !Object.hasOwn(PALETTE, item.color)) continue
@@ -69,7 +71,7 @@ export function setCustomCategoryColors(categories) {
   }
 }
 
-export function categoryColor(value) {
+export function categoryColor(value: unknown) {
   const name = normalizeCategory(value)
   if (!name || name === UNCATEGORIZED) return PALETTE.slate
   const color = customColors.get(name) ?? PRESET_COLOR.get(name) ?? defaultCategoryColor(name)
