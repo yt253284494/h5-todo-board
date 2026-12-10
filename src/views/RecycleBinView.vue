@@ -22,7 +22,7 @@ async function load() {
     const data = await listDeleted()
     projects.value = data.projects
     todos.value = data.todos
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
   } finally {
     loading.value = false
@@ -65,7 +65,7 @@ async function confirmAction() {
     pending.value = null
     await store.loadProjects(true)
     await load()
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
   } finally {
     busy.value = false

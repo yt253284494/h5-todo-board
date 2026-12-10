@@ -38,7 +38,7 @@ async function submit() {
     if (props.project) await store.editProject(props.project.id, payload)
     else await store.addProject(payload)
     emit('close')
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
   } finally {
     saving.value = false

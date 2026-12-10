@@ -60,7 +60,7 @@ async function deleteProject(project) {
   try {
     await store.removeProject(project.id)
     projectDialogOpen.value = false
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
   }
 }
@@ -91,7 +91,7 @@ async function reorderProjects(sourceId, targetId) {
   error.value = ''
   try {
     await store.reorderProjects(ids)
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
     await store.loadProjects(true)
   }

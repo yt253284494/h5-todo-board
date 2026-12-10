@@ -30,7 +30,7 @@ export function useGantt() {
     error.value = ''
     try {
       data.value = await getGanttData(year.value, month.value)
-    } catch (caught) {
+    } catch (caught: any) {
       error.value = caught.message
     } finally {
       loading.value = false

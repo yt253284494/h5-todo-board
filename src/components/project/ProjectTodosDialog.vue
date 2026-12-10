@@ -110,7 +110,7 @@ async function load() {
   error.value = ''
   try {
     todos.value = await listProjectTodos(props.project.id)
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
   } finally {
     loading.value = false
@@ -151,7 +151,7 @@ async function confirmComplete(completedAt) {
   try {
     await store.toggleTodo(pendingComplete.value.id, true, completedAt)
     pendingComplete.value = null
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
   } finally {
     completeBusy.value = false
@@ -165,7 +165,7 @@ async function confirmRemoveTodo() {
   try {
     await store.removeTodo(pendingTodo.value.id)
     pendingTodo.value = null
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
   } finally {
     confirmBusy.value = false

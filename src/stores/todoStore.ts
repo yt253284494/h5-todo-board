@@ -63,7 +63,7 @@ export function useTodoStore() {
       state.categories = categories
       setCustomCategoryColors(categories)
       loaded = true
-    } catch (error) {
+    } catch (error: any) {
       state.error = error.message
     } finally {
       state.loading = false

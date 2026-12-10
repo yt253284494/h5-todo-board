@@ -35,7 +35,7 @@ export function validateImport(text: string): ImportValidation {
   let payload
   try {
     payload = JSON.parse(text)
-  } catch (caught) {
+  } catch (caught: any) {
     return {
       ok: false,
       errors: [{ path: '文件', message: `JSON 语法错误：${caught.message}` }],

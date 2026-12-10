@@ -55,7 +55,7 @@ async function onFile(event) {
     summary.value = validation.summary
     snapshot.value = validation.snapshot
     stage.value = 'preview'
-  } catch (caught) {
+  } catch (caught: any) {
     actionError.value = caught?.message || '读取文件失败'
   } finally {
     busy.value = false
@@ -68,7 +68,7 @@ async function confirmImport() {
   try {
     result.value = await store.importAll(snapshot.value)
     stage.value = 'done'
-  } catch (caught) {
+  } catch (caught: any) {
     actionError.value = caught?.message || '导入失败'
   } finally {
     busy.value = false

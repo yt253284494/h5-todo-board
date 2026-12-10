@@ -59,7 +59,7 @@ export function usePeriodStats() {
     error.value = ''
     try {
       todos.value = await data.listAllTodos()
-    } catch (caught) {
+    } catch (caught: any) {
       error.value = caught.message
     } finally {
       loading.value = false

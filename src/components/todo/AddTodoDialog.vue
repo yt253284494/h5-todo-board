@@ -97,7 +97,7 @@ async function addNewTag() {
     newTagInput.value = ''
     newTagOpen.value = false
     categoryError.value = ''
-  } catch (caught) {
+  } catch (caught: any) {
     categoryError.value = caught.message
   }
 }
@@ -107,7 +107,7 @@ async function removeTag(name) {
     await store.removeCategory(name)
     if (selectedCategory.value === name) selectedCategory.value = ''
     categoryError.value = ''
-  } catch (caught) {
+  } catch (caught: any) {
     categoryError.value = caught.message
   }
 }
@@ -129,7 +129,7 @@ async function submit() {
     if (props.todo) await store.editTodo(props.todo.id, payload)
     else await store.addTodo(payload)
     emit('close')
-  } catch (caught) {
+  } catch (caught: any) {
     error.value = caught.message
   } finally {
     saving.value = false

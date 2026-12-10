@@ -56,7 +56,7 @@ export function useMonthStats() {
       const data = await getMonthStats(year.value, month.value)
       days.value = data.days
       completions.value = data.completions
-    } catch (caught) {
+    } catch (caught: any) {
       error.value = caught.message
     } finally {
       loading.value = false

@@ -1,11 +1,14 @@
 {
+  "_comment": "渐进严格策略：strict 主体已开启，noImplicitAny 与 strictNullChecks 暂关。后续按 ref(null) 显式泛型、catch 变量收窄逐文件打开，最终移除这两个开关。",
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "preserve",
-    "strict": false,
+    "strict": true,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
     "allowJs": true,
     "checkJs": false,
     "noEmit": true,

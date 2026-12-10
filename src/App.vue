@@ -35,7 +35,7 @@ async function handleExport() {
   exportError.value = ''
   try {
     downloadJson(await exportAllData() as import('./types/index.ts').BackupPayload)
-  } catch (caught) {
+  } catch (caught: any) {
     exportError.value = caught.message
   } finally {
     exporting.value = false
