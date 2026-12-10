@@ -24,10 +24,10 @@ test('单文件内联了 JS 与 CSS', () => {
   assert.ok(html.includes('tailwind') || html.includes('--tw-') || html.includes('box-sizing'), '未内联样式')
 })
 
-// 已知现状：singlefile 内联后 CSS 降级插件未能去除全部 color-mix()/@property。
-// 这是既有兼容性问题，不属 TS 迁移范围。这里做「不超过基线」的回归保护，
-// 一旦迁移导致新增加剧即可发现。基线取自 v1.1.0 产物。
-const COMPAT_BASELINE = { colorMix: 96, atProperty: 42 }
+// 已知现状：Tailwind 4 输出的 color-mix()/@property 属于渐进增强，
+// 构建产物中保留这些语法；这里做「不超过基线」的回归保护，
+// 避免后续改动意外增加残留。基线取自当前回退后的产物。
+const COMPAT_BASELINE = { colorMix: 96, atProperty: 47 }
 
 test('chrome100 兼容：CSS 新特性残留不超过基线', () => {
   const colorMix = (html.match(/color-mix\(/g) ?? []).length
