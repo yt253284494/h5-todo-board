@@ -111,7 +111,7 @@ pnpm build:single   # 单文件构建，输出到 dist-single/
 
 **运行应用** —— 任意现代浏览器。构建产物以 Chrome 100 为目标（以及 Edge 等基于 Chromium 的浏览器），CSS 已按该基线降级；当前版本的 Firefox 和 Safari 同样可用。由于数据保存在 IndexedDB 中，隐私/无痕窗口可能无法在会话之间保留待办。
 
-**自行构建** —— Node.js `^20.19.0 || >=22.12.0`（Vite 8 要求）与 pnpm `>=12`。单文件构建完成后，运行时不依赖任何外部环境。
+**自行构建** —— Node.js `^20.19.0 || >=22.12.0`（Vite 8 要求，已在 `package.json` 的 `engines.node` 中声明）与 pnpm `>=12`。单文件构建完成后，运行时不依赖任何外部环境。
 
 ## 技术栈
 
