@@ -97,9 +97,22 @@ export function validateImport(text) {
   if (!projectsOk) fail('projects', '数组', payload.projects)
   if (!todosOk) fail('todos', '数组', payload.todos)
   if (!categoriesOk) fail('categories', '数组（可选，旧备份可缺失）', payload.categories)
-  const projects = projectsOk ? payload.projects : []
-  const todos = todosOk ? payload.todos : []
+  const allProjects = projectsOk ? payload.projects : []
+  const allTodos = todosOk ? payload.todos : []
   const categories = categoriesOk ? (payload.categories ?? []) : []
+  // 已删除记录不参与导入，也不参与校验；待办所属项目被删除时同样跳过
+  const projects = allProjects.filter(
+    (row) => row && typeof row === 'object' && !Array.isArray(row) && !row.deletedAt
+  )
+  const activeProjectIds = new Set(projects.map((row) => row.id))
+  const todos = allTodos.filter(
+    (row) =>
+      row &&
+      typeof row === 'object' &&
+      !Array.isArray(row) &&
+      !row.deletedAt &&
+      activeProjectIds.has(row.projectId)
+  )
 
   // 项目
   const projectIdIndex = new Map()
@@ -188,8 +201,6 @@ export function validateImport(text) {
       projectCount: projects.length,
       todoCount: todos.length,
       categoryCount: categories.length,
-      deletedProjectCount: projects.filter((row) => row && row.deletedAt).length,
-      deletedTodoCount: todos.filter((row) => row && row.deletedAt).length,
       exportedAt: typeof payload.exportedAt === 'string' ? payload.exportedAt : ''
     }
   }

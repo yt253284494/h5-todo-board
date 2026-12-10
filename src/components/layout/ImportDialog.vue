@@ -90,7 +90,7 @@ function closeDialog() {
 
     <div v-if="stage === 'select'" class="space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
       <p>选择由「操作 → 导出数据」生成的 JSON 备份文件。</p>
-      <p>导入采用合并方式：现有数据全部保留，备份中的项目和待办重新分配编号后追加，不会覆盖原内容。</p>
+      <p>导入采用合并方式：现有数据全部保留，备份中的项目和待办重新分配编号后追加，不会覆盖原内容。备份中的已删除记录会被跳过。</p>
       <p class="rounded-xl bg-slate-50 dark:bg-slate-800 px-4 py-3 text-xs">
         导入前会完整校验文件结构，任何字段问题都会逐条列出，确认无误后才会写入。
       </p>
@@ -115,9 +115,6 @@ function closeDialog() {
     <div v-else-if="stage === 'preview'" class="space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
       <p class="font-medium text-slate-800 dark:text-slate-100">文件校验通过：{{ fileName }}</p>
       <p>将合并导入 {{ summary.projectCount }} 个项目、{{ summary.todoCount }} 条待办<span v-if="summary.categoryCount">、{{ summary.categoryCount }} 个自定义标签</span>。</p>
-      <p v-if="summary.deletedProjectCount || summary.deletedTodoCount" class="text-xs">
-        其中回收站记录：{{ summary.deletedProjectCount }} 个项目、{{ summary.deletedTodoCount }} 条待办。
-      </p>
       <p v-if="summary.exportedAt" class="text-xs">备份时间：{{ summary.exportedAt }}</p>
       <p class="rounded-xl bg-slate-50 dark:bg-slate-800 px-4 py-3 text-xs">
         同名项目会自动添加「(导入)」后缀以避免冲突；同名标签自动跳过；所有记录使用新编号，与现有数据互不覆盖。

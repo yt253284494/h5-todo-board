@@ -495,6 +495,12 @@ export async function exportSnapshot() {
 // 合并导入备份：重新分配 id 避免与现有数据冲突，同名项目加后缀保证 name 唯一索引成立。
 // 自定义标签按名称去重追加；单事务写入全部仓库，失败则整体回滚。
 export async function importSnapshot({ projects, todos, categories = [] }) {
+  // 双重保险：即使调用方传入已删除记录，也不写入数据库
+  const activeProjects = projects.filter((row) => row && !row.deletedAt)
+  const activeProjectIds = new Set(activeProjects.map((row) => row.id))
+  const activeTodos = todos.filter(
+    (row) => row && !row.deletedAt && activeProjectIds.has(row.projectId)
+  )
   const [existingProjects, existingTodos, existingCategories] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
     run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll()),
@@ -508,7 +514,7 @@ export async function importSnapshot({ projects, todos, categories = [] }) {
 
   const idMap = new Map()
   const renamed = []
-  const preparedProjects = projects.map((row, index) => {
+  const preparedProjects = activeProjects.map((row, index) => {
     let name = row.name
     if (usedNames.has(name)) {
       const base = `${name} (导入)`
@@ -531,7 +537,7 @@ export async function importSnapshot({ projects, todos, categories = [] }) {
     }
   })
 
-  const preparedTodos = todos.map((row) => ({
+  const preparedTodos = activeTodos.map((row) => ({
     ...row,
     id: nextTodoId++,
     projectId: idMap.get(row.projectId),
