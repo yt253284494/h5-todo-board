@@ -25,7 +25,7 @@ function openDate(date) {
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">完成统计</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按月查看每日完成情况与类别分布，点击日期查看详情</p>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">点击日期查看详情</p>
       </div>
       <div class="flex items-center gap-3 text-sm">
         <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-300 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">本月完成 <strong class="text-slate-900 dark:text-slate-100">{{ stats.totalCompleted.value }}</strong> 项</span>
@@ -39,8 +39,8 @@ function openDate(date) {
     <div class="space-y-6">
       <div v-if="stats.categoryTotals.value.length" class="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">类别分布</h3>
-          <span class="text-xs text-slate-400 dark:text-slate-400">按当月完成数排序</span>
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">标签分布</h3>
+          <span class="text-xs text-slate-400 dark:text-slate-400">按完成数排序</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <span
@@ -58,7 +58,7 @@ function openDate(date) {
       <div v-if="stats.priorityTotals.value.length" class="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
         <div class="mb-3 flex items-center justify-between">
           <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">优先级分布</h3>
-          <span class="text-xs text-slate-400 dark:text-slate-400">按当月完成数排序</span>
+          <span class="text-xs text-slate-400 dark:text-slate-400">按完成数排序</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <span

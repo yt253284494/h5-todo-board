@@ -48,7 +48,6 @@ const areaPath = computed(() => {
     <div class="mb-4 flex items-center justify-between gap-4">
       <div>
         <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">每日完成数量</h2>
-        <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">当月每天完成的待办数趋势</p>
       </div>
       <span class="rounded-lg bg-blue-50 dark:bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-200">峰值 {{ maxCount }} 项/天</span>
     </div>

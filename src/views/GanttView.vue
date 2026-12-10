@@ -121,7 +121,6 @@ onMounted(() => gantt.load())
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">甘特图</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按月查看项目待办的预计区间与实际完成时间</p>
       </div>
       <div class="flex flex-wrap items-center gap-3 text-sm">
         <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-300 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">

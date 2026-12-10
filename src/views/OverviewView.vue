@@ -159,7 +159,6 @@ async function onTouchDragEnd() {
     <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">项目总览</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">按周期查看待办进度，点击卡片管理待办</p>
       </div>
       <PeriodSwitcher
         :dimension="period.dimension.value"
@@ -225,7 +224,7 @@ async function onTouchDragEnd() {
         @open="openProject"
       />
     </div>
-    <p class="mt-4 text-xs text-slate-400 dark:text-slate-400">提示：拖拽项目卡片可调整显示顺序，甘特图分组顺序同步更新。</p>
+    <p class="mt-4 text-xs text-slate-400 dark:text-slate-400">拖拽卡片可调顺序（甘特图同步）</p>
 
     <ProjectTodosDialog
       :open="projectDialogOpen"

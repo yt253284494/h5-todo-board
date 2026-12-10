@@ -160,7 +160,7 @@ async function submit() {
 
       <div>
         <div class="mb-2 flex items-center justify-between">
-          <span class="text-sm font-medium text-slate-700 dark:text-slate-300">类别 / 标签</span>
+          <span class="text-sm font-medium text-slate-700 dark:text-slate-300">标签</span>
           <button
             type="button"
             class="rounded-lg px-2 py-1 text-xs font-medium text-blue-600 dark:text-blue-300 transition-colors hover:bg-blue-50 dark:hover:bg-blue-500/20"
@@ -239,8 +239,8 @@ async function submit() {
           </p>
         </div>
         <p v-if="categoryError" class="mt-2 text-xs text-rose-600 dark:text-rose-300">{{ categoryError }}</p>
-        <p class="mt-2 text-xs text-slate-400 dark:text-slate-400">
-          当前类别：<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
+        <p v-if="customCategory.trim()" class="mt-2 text-xs text-slate-400 dark:text-slate-400">
+          当前标签：<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
         </p>
       </div>
 

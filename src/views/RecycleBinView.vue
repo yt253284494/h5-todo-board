@@ -78,9 +78,7 @@ async function confirmAction() {
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">回收站</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">删除的项目与待办保留在此，可恢复或彻底删除</p>
       </div>
-      <button type="button" class="rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="load">刷新</button>
     </div>
 
     <p v-if="error" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/20 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
