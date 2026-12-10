@@ -1,9 +1,9 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor, displayCategory } from '../../utils/category.js'
-import { priorityColor, priorityLabel } from '../../utils/priority.js'
+import { categoryColor, displayCategory, UNCATEGORIZED } from '../../utils/category.js'
+import { PRIORITIES, normalizePriority } from '../../utils/priority.js'
 import { themeFor, projectInitial } from '../../utils/theme.js'
 
 const props = defineProps({
@@ -18,6 +18,14 @@ const emit = defineEmits(['close', 'edit-todo'])
 const isDone = computed(() => props.mode === 'done')
 const title = computed(() => (isDone.value ? '已完成待办' : '剩余待办'))
 const list = computed(() => props.todos.filter((todo) => Boolean(todo.isDone) === isDone.value))
+
+// 项目内的聚合方式，默认优先级；每次打开弹窗复位
+const AGG_MODES = [
+  { key: 'priority', label: '优先级' },
+  { key: 'category', label: '标签' }
+]
+const aggMode = ref('priority')
+watch(() => props.open, (open) => { if (open) aggMode.value = 'priority' })
 
 const grouped = computed(() => {
   const buckets = new Map()
@@ -36,14 +44,47 @@ const grouped = computed(() => {
       )
     })
 
+  // 项目内聚合：优先级按固定等级顺序，标签按名称排序且未分类置末
+  const groupByPriority = (items) => {
+    const byPriority = new Map()
+    for (const todo of items) {
+      const key = normalizePriority(todo.priority)
+      if (!byPriority.has(key)) byPriority.set(key, [])
+      byPriority.get(key).push(todo)
+    }
+    return PRIORITIES.filter((item) => byPriority.has(item.key)).map((item) => ({
+      key: item.key,
+      label: item.label,
+      priority: item.key,
+      items: sortItems(byPriority.get(item.key))
+    }))
+  }
+
+  const groupByCategory = (items) => {
+    const byCategory = new Map()
+    for (const todo of items) {
+      const key = String(todo.category || '').trim() || UNCATEGORIZED
+      if (!byCategory.has(key)) byCategory.set(key, [])
+      byCategory.get(key).push(todo)
+    }
+    return [...byCategory.entries()]
+      .sort(([a], [b]) => {
+        if (a === UNCATEGORIZED) return 1
+        if (b === UNCATEGORIZED) return -1
+        return a.localeCompare(b, 'zh-CN')
+      })
+      .map(([key, groupItems]) => ({ key, label: key, category: key, items: sortItems(groupItems) }))
+  }
+
+  const split = aggMode.value === 'category' ? groupByCategory : groupByPriority
   const result = []
   for (const project of props.projects) {
     const items = buckets.get(Number(project.id))
-    if (items?.length) result.push({ key: project.id, project, items: sortItems(items) })
+    if (items?.length) result.push({ key: project.id, project, children: split(items) })
     buckets.delete(Number(project.id))
   }
   for (const [key, items] of buckets) {
-    result.push({ key, project: null, items: sortItems(items) })
+    result.push({ key, project: null, children: split(items) })
   }
   return result
 })
@@ -53,7 +94,21 @@ const grouped = computed(() => {
   <BaseDialog :open="open" :title="title" width="max-w-2xl" @close="emit('close')">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
       <span class="text-sm text-slate-600 dark:text-slate-300">{{ periodLabel }} · 共 {{ list.length }} 项</span>
-      <span class="text-xs text-slate-400 dark:text-slate-400">按项目分类</span>
+      <div class="inline-flex overflow-hidden rounded-lg bg-white dark:bg-slate-900 p-0.5">
+        <button
+          v-for="item in AGG_MODES"
+          :key="item.key"
+          type="button"
+          :aria-pressed="aggMode === item.key"
+          :class="[
+            'rounded-md px-2 py-1 text-xs font-medium transition-colors',
+            aggMode === item.key
+              ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-sm'
+              : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
+          ]"
+          @click="aggMode = item.key"
+        >{{ item.label }}</button>
+      </div>
     </div>
 
     <p v-if="!list.length" class="py-12 text-center text-sm text-slate-400 dark:text-slate-400">
@@ -74,33 +129,37 @@ const grouped = computed(() => {
             ]"
           >{{ group.project ? projectInitial(group.project.name) : '未' }}</span>
           <span class="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{{ group.project?.name || '未分配项目' }}</span>
-          <span class="ml-auto shrink-0 text-xs text-slate-400 dark:text-slate-400">{{ group.items.length }} 项</span>
+          <span class="ml-auto shrink-0 text-xs text-slate-400 dark:text-slate-400">{{ group.children.reduce((sum, child) => sum + child.items.length, 0) }} 项</span>
         </header>
-        <ul class="divide-y divide-slate-100 dark:divide-slate-700 px-4">
-          <li v-for="todo in group.items" :key="todo.id" class="flex items-start gap-3 py-3">
-            <div class="min-w-0 flex-1">
-              <p :class="['text-sm font-medium', isDone ? 'text-slate-400 dark:text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200']">{{ todo.title }}</p>
-              <div class="mt-1 flex flex-wrap items-center gap-2">
-                <span :class="['inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', priorityColor(todo.priority).badge]">
-                  <PriorityBars :priority="todo.priority" />
-                  {{ priorityLabel(todo.priority) }}
-                </span>
-                <span v-if="todo.category" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>
-                <span v-if="todo.notes" class="text-xs leading-5 text-slate-500 dark:text-slate-300">{{ todo.notes }}</span>
+        <div v-for="child in group.children" :key="child.key" class="border-b border-slate-100 last:border-b-0 dark:border-slate-700">
+          <div class="flex items-center gap-2 bg-slate-50/70 dark:bg-slate-800/60 px-4 py-1.5">
+            <PriorityBars v-if="child.priority" :priority="child.priority" />
+            <span v-else-if="child.category" :class="['h-2 w-2 rounded-full', categoryColor(child.category).dot]"></span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-300">{{ child.label }}</span>
+            <span class="text-xs text-slate-400 dark:text-slate-400">{{ child.items.length }}</span>
+          </div>
+          <ul class="divide-y divide-slate-100 dark:divide-slate-700 px-4">
+            <li v-for="todo in child.items" :key="todo.id" class="flex items-start gap-3 py-3">
+              <div class="min-w-0 flex-1">
+                <p :class="['text-sm font-medium', isDone ? 'text-slate-400 dark:text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200']">{{ todo.title }}</p>
+                <div class="mt-1 flex flex-wrap items-center gap-2">
+                  <span v-if="todo.category && aggMode !== 'category'" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>
+                  <span v-if="todo.notes" class="text-xs leading-5 text-slate-500 dark:text-slate-300">{{ todo.notes }}</span>
+                </div>
+                <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-300">
+                  <span v-if="todo.plannedStart">开始 {{ todo.plannedStart }}</span>
+                  <span v-if="todo.plannedEnd">结束 {{ todo.plannedEnd }}</span>
+                  <span v-if="todo.completedAt" class="text-emerald-600 dark:text-emerald-300">完成于 {{ todo.completedAt }}</span>
+                </p>
               </div>
-              <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-300">
-                <span v-if="todo.plannedStart">开始 {{ todo.plannedStart }}</span>
-                <span v-if="todo.plannedEnd">结束 {{ todo.plannedEnd }}</span>
-                <span v-if="todo.completedAt" class="text-emerald-600 dark:text-emerald-300">完成于 {{ todo.completedAt }}</span>
-              </p>
-            </div>
-            <button
-              type="button"
-              class="shrink-0 rounded-lg px-2 py-1 text-xs text-slate-400 dark:text-slate-400 transition-colors hover:bg-blue-50 dark:hover:bg-blue-500/20 hover:text-blue-600 dark:hover:text-blue-200"
-              @click="emit('edit-todo', todo)"
-            >编辑</button>
-          </li>
-        </ul>
+              <button
+                type="button"
+                class="shrink-0 rounded-lg px-2 py-1 text-xs text-slate-400 dark:text-slate-400 transition-colors hover:bg-blue-50 dark:hover:bg-blue-500/20 hover:text-blue-600 dark:hover:text-blue-200"
+                @click="emit('edit-todo', todo)"
+              >编辑</button>
+            </li>
+          </ul>
+        </div>
       </section>
     </div>
 
