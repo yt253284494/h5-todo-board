@@ -1,5 +1,14 @@
 import type {
-  Project, Todo, Category, ProjectView, BackupSnapshot, ColorKey, Priority
+  Project,
+  Todo,
+  Category,
+  ProjectView,
+  BackupSnapshot,
+  ColorKey,
+  GanttData,
+  MonthStatsData,
+  ProjectInput,
+  TodoInput,
 } from '../types/index.ts'
 
 // 纯浏览器模式：IndexedDB 作为本地存储引擎
@@ -24,11 +33,11 @@ const PROJECTS = 'projects'
 const TODOS = 'todos'
 const CATEGORIES = 'categories'
 
-let dbPromise = null
+let dbPromise: Promise<IDBDatabase> | null = null
 
-function openDatabase() {
+function openDatabase(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise
-  dbPromise = new Promise((resolve, reject) => {
+  dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
       reject(new Error('当前浏览器不支持 IndexedDB'))
       return
@@ -60,26 +69,33 @@ function openDatabase() {
   return dbPromise
 }
 
-function run(storeNames, mode, callback) {
-  return openDatabase().then((db) => new Promise((resolve, reject) => {
+// 统一事务封装：callback 返回 IDBRequest 时取其 result，否则事务完成后返回 undefined。
+function run<T>(
+  storeNames: string | string[],
+  mode: IDBTransactionMode,
+  callback: (tx: IDBTransaction) => IDBRequest<T> | void,
+): Promise<T | undefined> {
+  return openDatabase().then((db) => new Promise<T | undefined>((resolve, reject) => {
     const transaction = db.transaction(storeNames, mode)
-    const request = callback(transaction)
-    transaction.oncomplete = () => resolve(request ? request.result : undefined)
+    const request = callback(transaction) as IDBRequest<T> | undefined
+    transaction.oncomplete = () => resolve(request?.result)
     transaction.onerror = () => reject(transaction.error ?? new Error('本地数据库操作失败'))
     transaction.onabort = () => reject(transaction.error ?? new Error('本地数据库操作已中止'))
   }))
 }
 
-const getProject = (id) => run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).get(Number(id)))
-const getTodo = (id) => run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).get(Number(id)))
+const getProject = (id: number | string): Promise<Project | undefined> =>
+  run<Project | undefined>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).get(Number(id)))
+const getTodo = (id: number | string): Promise<Todo | undefined> =>
+  run<Todo | undefined>([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).get(Number(id)))
 
 export async function listProjects(): Promise<ProjectView[]> {
   const [projects, todos] = await Promise.all([
-    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+    run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run<Todo[]>([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
   ])
 
-  const counts = new Map()
+  const counts = new Map<number | undefined, { total: number; remaining: number }>()
   for (const todo of todos) {
     if (todo.deletedAt) continue
     const current = counts.get(todo.projectId) ?? { total: 0, remaining: 0 }
@@ -90,12 +106,13 @@ export async function listProjects(): Promise<ProjectView[]> {
 
   return projects
     .filter((project) => !project.deletedAt)
-    .map((project) => ({
-      id: project.id,
+    .map((project): ProjectView => ({
+      id: project.id ?? 0,
       name: project.name,
       description: project.description,
       colorKey: project.colorKey,
       createdAt: project.createdAt,
+      deletedAt: project.deletedAt ?? null,
       sortOrder: project.sortOrder,
       total: counts.get(project.id)?.total ?? 0,
       remaining: counts.get(project.id)?.remaining ?? 0
@@ -105,7 +122,7 @@ export async function listProjects(): Promise<ProjectView[]> {
 
 // 读取全部未删除待办，供周期统计在内存中按维度切分，避免翻页时反复查库
 export async function listAllTodos(): Promise<Todo[]> {
-  const rows = await run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+  const rows = await run<Todo[]>([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
   return rows
     .filter((row) => !row.deletedAt)
     // 保留原归一化字段，并补全展示字段供周期明细弹窗按项目列出 todo
@@ -118,7 +135,7 @@ export async function listAllTodos(): Promise<Todo[]> {
 }
 
 export async function listProjectTodos(projectId: number | string): Promise<Todo[]> {
-  const rows = await run([TODOS], 'readonly', (tx) =>
+  const rows = await run<Todo[]>([TODOS], 'readonly', (tx) =>
     tx.objectStore(TODOS).index('projectId').getAll(Number(projectId))
   )
   return rows
@@ -132,18 +149,18 @@ export async function listProjectTodos(projectId: number | string): Promise<Todo
     )
 }
 
-export async function createProject({ name, description = '', colorKey = 'rose' }) {
+export async function createProject({ name, description = '', colorKey = 'rose' }: ProjectInput): Promise<Project> {
   const cleanName = String(name ?? '').trim()
   const cleanDescription = String(description ?? '').trim().slice(0, 255)
   if (!cleanName || cleanName.length > 100) throw new Error('项目名称需为 1-100 个字符')
 
-  const rows = await run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll())
+  const rows = await run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll())
   const duplicate = rows.find((row) => row.name === cleanName && !row.deletedAt)
   if (duplicate) throw new Error('项目名称已存在')
 
   const sortOrder = rows.reduce((min, row) => Math.min(min, row.sortOrder), 0) - 1
   const createdAt = nowText()
-  const id = await run([PROJECTS], 'readwrite', (tx) =>
+  const id = await run<IDBValidKey>([PROJECTS], 'readwrite', (tx) =>
     tx.objectStore(PROJECTS).add({
       name: cleanName,
       description: cleanDescription,
@@ -153,7 +170,7 @@ export async function createProject({ name, description = '', colorKey = 'rose' 
       deletedAt: null
     })
   )
-  return { id, name: cleanName, description: cleanDescription, colorKey, createdAt, sortOrder, deletedAt: null }
+  return { id: Number(id), name: cleanName, description: cleanDescription, colorKey, createdAt, sortOrder, deletedAt: null }
 }
 
 // 拖拽排序：按传入顺序重写 sortOrder
@@ -170,7 +187,7 @@ export async function reorderProjects(orderedIds: number[]): Promise<void> {
   })
 }
 
-export async function updateProject(id, { name, description = '', colorKey = 'rose' }) {
+export async function updateProject(id: number | string, { name, description = '', colorKey = 'rose' }: ProjectInput): Promise<Project> {
   const numericId = Number(id)
   const existing = await getProject(numericId)
   if (!existing || existing.deletedAt) throw new Error('项目不存在')
@@ -179,7 +196,7 @@ export async function updateProject(id, { name, description = '', colorKey = 'ro
   const cleanDescription = String(description ?? '').trim().slice(0, 255)
   if (!cleanName || cleanName.length > 100) throw new Error('项目名称需为 1-100 个字符')
 
-  const duplicate = await run([PROJECTS], 'readonly', (tx) =>
+  const duplicate = await run<Project | undefined>([PROJECTS], 'readonly', (tx) =>
     tx.objectStore(PROJECTS).index('name').get(cleanName)
   )
   if (duplicate && duplicate.id !== numericId && !duplicate.deletedAt) throw new Error('项目名称已存在')
@@ -190,7 +207,7 @@ export async function updateProject(id, { name, description = '', colorKey = 'ro
     description: cleanDescription,
     colorKey
   }
-  await run([PROJECTS], 'readwrite', (tx) => tx.objectStore(PROJECTS).put(updated))
+  await run<IDBValidKey>([PROJECTS], 'readwrite', (tx) => tx.objectStore(PROJECTS).put(updated))
   return updated
 }
 
@@ -230,7 +247,7 @@ export async function createTodo({
   priority = 'medium',
   plannedStart = '',
   plannedEnd = ''
-}) {
+}: TodoInput): Promise<Todo> {
   const numericProjectId = Number(projectId)
   const cleanTitle = String(title ?? '').trim()
   const cleanNotes = String(notes ?? '').trim().slice(0, 500)
@@ -245,7 +262,7 @@ export async function createTodo({
   if (!numericProjectId || !project || project.deletedAt) throw new Error('所属项目不存在')
 
   const createdAt = nowText()
-  const id = await run([TODOS], 'readwrite', (tx) =>
+  const id = await run<IDBValidKey>([TODOS], 'readwrite', (tx) =>
     tx.objectStore(TODOS).add({
       projectId: numericProjectId,
       title: cleanTitle,
@@ -261,7 +278,7 @@ export async function createTodo({
     })
   )
   return {
-    id,
+    id: Number(id),
     projectId: numericProjectId,
     title: cleanTitle,
     notes: cleanNotes,
@@ -276,7 +293,7 @@ export async function createTodo({
   }
 }
 
-export async function updateTodo(id, {
+export async function updateTodo(id: number | string, {
   projectId,
   title,
   notes = '',
@@ -284,7 +301,7 @@ export async function updateTodo(id, {
   priority,
   plannedStart,
   plannedEnd
-}) {
+}: TodoInput): Promise<{ updated: Todo; previousProjectId: number | undefined }> {
   const numericId = Number(id)
   const existing = await getTodo(numericId)
   if (!existing || existing.deletedAt) throw new Error('待办不存在')
@@ -311,15 +328,15 @@ export async function updateTodo(id, {
     plannedStart: cleanStart,
     plannedEnd: cleanEnd
   }
-  await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
+  await run<IDBValidKey>([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
   return { updated, previousProjectId: existing.projectId }
 }
 
-export async function updateTodoCompletion(id: number | string, isDone: boolean, completedAt?: string) {
+export async function updateTodoCompletion(id: number | string, isDone: boolean, completedAt?: string): Promise<{ updated: Todo; previousIsDone: boolean }> {
   const existing = await getTodo(id)
   if (!existing || existing.deletedAt) throw new Error('待办不存在')
 
-  let cleanCompletedAt = null
+  let cleanCompletedAt: string | null = null
   if (isDone) {
     cleanCompletedAt = normalizeDateTime(completedAt ?? nowText())
     if (!cleanCompletedAt) throw new Error('完成时间格式应为 yyyy-mm-dd hh:mm:ss')
@@ -330,7 +347,7 @@ export async function updateTodoCompletion(id: number | string, isDone: boolean,
     isDone: Boolean(isDone),
     completedAt: cleanCompletedAt
   }
-  await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
+  await run<IDBValidKey>([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).put(updated))
   return { updated, previousIsDone: Boolean(existing.isDone) }
 }
 
@@ -348,8 +365,8 @@ export async function deleteTodo(id: number | string): Promise<{ projectId: numb
 // 回收站：已删除项目（含其下已删除待办）+ 项目仍存在但被单独删除的待办
 export async function listDeleted(): Promise<{ projects: Project[]; todos: Todo[] }> {
   const [projects, todos] = await Promise.all([
-    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
+    run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run<Todo[]>([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
   ])
 
   const deletedProjects = projects
@@ -359,15 +376,15 @@ export async function listDeleted(): Promise<{ projects: Project[]; todos: Todo[
       todos: todos
         .filter((todo) => todo.projectId === project.id && todo.deletedAt)
         .map((row) => ({ ...row }))
-        .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+        .sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''))
     }))
-    .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+    .sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''))
 
   const activeProjectIds = new Set(projects.filter((project) => !project.deletedAt).map((project) => project.id))
   const orphanTodos = todos
     .filter((todo) => todo.deletedAt && activeProjectIds.has(todo.projectId))
     .map((row) => ({ ...row }))
-    .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+    .sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''))
 
   return { projects: deletedProjects, todos: orphanTodos }
 }
@@ -377,7 +394,7 @@ export async function restoreProject(id: number | string): Promise<void> {
   const project = await getProject(numericId)
   if (!project?.deletedAt) throw new Error('项目不在回收站中')
 
-  const conflict = await run([PROJECTS], 'readonly', (tx) =>
+  const conflict = await run<Project | undefined>([PROJECTS], 'readonly', (tx) =>
     tx.objectStore(PROJECTS).index('name').get(project.name)
   )
   if (conflict && conflict.id !== numericId) throw new Error('同名项目已存在，无法恢复')
@@ -435,14 +452,14 @@ export async function purgeTodo(id: number | string): Promise<void> {
 
 // 自定义标签：名称即主键，独立于待办持久化；颜色由用户选择，旧记录按名称 hash 兜底
 export async function listCategories(): Promise<Category[]> {
-  const rows = await run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
+  const rows = await run<Category[]>([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
   return rows
     .map((row) => ({
       name: row.name,
       color: CATEGORY_COLOR_KEYS.includes(row.color) ? row.color : defaultCategoryColor(row.name),
       createdAt: row.createdAt
     }))
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name))
+    .sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? '') || a.name.localeCompare(b.name))
 }
 
 export async function createCategory(name: string, color?: ColorKey): Promise<Category & { existed: boolean }> {
@@ -451,18 +468,18 @@ export async function createCategory(name: string, color?: ColorKey): Promise<Ca
   if (PRESET_CATEGORIES.some((item) => item.name === cleanName)) throw new Error('内置标签无需重复添加')
 
   const cleanColor: ColorKey = color && CUSTOM_COLOR_KEYS.includes(color) ? color : defaultCategoryColor(cleanName) as ColorKey
-  const existing = await run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).get(cleanName))
+  const existing = await run<Category | undefined>([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).get(cleanName))
   if (existing) {
     // 同名再次添加视为改色，避免用户删掉重建而丢失标签引用
     const updated = { ...existing, color: cleanColor }
     if (existing.color !== cleanColor) {
-      await run([CATEGORIES], 'readwrite', (tx) => tx.objectStore(CATEGORIES).put(updated))
+      await run<IDBValidKey>([CATEGORIES], 'readwrite', (tx) => tx.objectStore(CATEGORIES).put(updated))
     }
     return { ...updated, existed: true }
   }
 
   const createdAt = nowText()
-  await run([CATEGORIES], 'readwrite', (tx) =>
+  await run<IDBValidKey>([CATEGORIES], 'readwrite', (tx) =>
     tx.objectStore(CATEGORIES).add({ name: cleanName, color: cleanColor, createdAt })
   )
   return { name: cleanName, color: cleanColor, createdAt, existed: false }
@@ -475,9 +492,9 @@ export async function deleteCategory(name: string): Promise<void> {
 // 导出全部数据（含回收站记录），供用户备份
 export async function exportSnapshot(): Promise<BackupSnapshot> {
   const [projects, todos, categories] = await Promise.all([
-    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll()),
-    run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
+    run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run<Todo[]>([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll()),
+    run<Category[]>([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
   ])
   return {
     projects: projects
@@ -492,7 +509,7 @@ export async function exportSnapshot(): Promise<BackupSnapshot> {
         color: CATEGORY_COLOR_KEYS.includes(row.color) ? row.color : defaultCategoryColor(row.name),
         createdAt: row.createdAt
       }))
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name))
+      .sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? '') || a.name.localeCompare(b.name))
   }
 }
 
@@ -506,9 +523,9 @@ export async function importSnapshot({ projects, todos, categories = [] }: Backu
     (row) => row && !row.deletedAt && activeProjectIds.has(row.projectId)
   )
   const [existingProjects, existingTodos, existingCategories] = await Promise.all([
-    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll()),
-    run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
+    run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run<Todo[]>([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll()),
+    run<Category[]>([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
   ])
 
   const usedNames = new Set(existingProjects.map((row) => row.name))
@@ -516,8 +533,8 @@ export async function importSnapshot({ projects, todos, categories = [] }: Backu
   let nextTodoId = existingTodos.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1
   const minSortOrder = existingProjects.reduce((min, row) => Math.min(min, row.sortOrder), 0)
 
-  const idMap = new Map()
-  const renamed = []
+  const idMap = new Map<number | undefined, number>()
+  const renamed: Array<{ from: string; to: string }> = []
   const preparedProjects = activeProjects.map((row, index) => {
     let name = row.name
     if (usedNames.has(name)) {
@@ -544,7 +561,7 @@ export async function importSnapshot({ projects, todos, categories = [] }: Backu
   const preparedTodos = activeTodos.map((row) => ({
     ...row,
     id: nextTodoId++,
-    projectId: idMap.get(row.projectId),
+    projectId: idMap.get(row.projectId) ?? row.projectId,
     notes: row.notes ?? '',
     category: row.category ?? '',
     priority: normalizePriority(row.priority),
@@ -559,7 +576,7 @@ export async function importSnapshot({ projects, todos, categories = [] }: Backu
     ...existingCategories.map((row) => row.name),
     ...PRESET_CATEGORIES.map((item) => item.name)
   ])
-  const preparedCategories = []
+  const preparedCategories: Category[] = []
   for (const row of categories) {
     const name = String(row?.name ?? '').trim().slice(0, 30)
     if (!name || name === UNCATEGORIZED || usedCategoryNames.has(name)) continue
@@ -590,7 +607,7 @@ export async function importSnapshot({ projects, todos, categories = [] }: Backu
 
 // 甘特图：返回与指定月份有交集的待办，按项目分组。
 // 条形区间为「预计开始 → 预计结束」，已完成的改用实际完成时间作为终点。
-export async function getGanttData(year: number, month: number) {
+export async function getGanttData(year: number, month: number): Promise<GanttData> {
   const prefix = `${year}-${pad(month)}-`
   const daysInMonth = new Date(year, month, 0).getDate()
   const monthStart = `${prefix}01`
@@ -600,16 +617,16 @@ export async function getGanttData(year: number, month: number) {
   //   plannedStart <= 月末 —— 覆盖有预计开始的待办（含跨月延续）
   //   completedAt 落在当月 —— 覆盖无预计开始、但当月完成的待办（索引不收录 undefined 字段）
   const [projects, byStart, byCompletion] = await Promise.all([
-    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) =>
+    run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run<Todo[]>([TODOS], 'readonly', (tx) =>
       tx.objectStore(TODOS).index('plannedStart').getAll(IDBKeyRange.upperBound(`${prefix}\uffff`))
     ),
-    run([TODOS], 'readonly', (tx) =>
+    run<Todo[]>([TODOS], 'readonly', (tx) =>
       tx.objectStore(TODOS).index('completedAt').getAll(IDBKeyRange.bound(prefix, `${prefix}\uffff`))
     )
   ])
 
-  const seen = new Set()
+  const seen = new Set<number | undefined>()
   const todos = [...byStart, ...byCompletion].filter((todo) => {
     if (seen.has(todo.id)) return false
     seen.add(todo.id)
@@ -658,18 +675,18 @@ export async function getGanttData(year: number, month: number) {
   return { year, month, daysInMonth, prefix, groups }
 }
 
-export async function getMonthStats(year: number, month: number) {
+export async function getMonthStats(year: number, month: number): Promise<MonthStatsData> {
   const prefix = `${year}-${pad(month)}-`
 
   // 只读取当月完成的待办，避免全表扫描。
   const [projects, todos] = await Promise.all([
-    run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
-    run([TODOS], 'readonly', (tx) =>
+    run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
+    run<Todo[]>([TODOS], 'readonly', (tx) =>
       tx.objectStore(TODOS).index('completedAt').getAll(IDBKeyRange.bound(prefix, `${prefix}\uffff`))
     )
   ])
 
-  const projectNames = new Map(projects.map((project) => [project.id, project.name]))
+  const projectNames = new Map<number | undefined, string>(projects.map((project) => [project.id, project.name]))
 
   const completions = todos
     .filter((todo) => !todo.deletedAt && todo.isDone && todo.completedAt?.startsWith(prefix))
@@ -682,14 +699,14 @@ export async function getMonthStats(year: number, month: number) {
       plannedEnd: todo.plannedEnd ?? '',
       projectId: todo.projectId,
       projectName: projectNames.get(todo.projectId) ?? '',
-      date: todo.completedAt.slice(0, 10),
-      completedAt: todo.completedAt
+      date: (todo.completedAt ?? '').slice(0, 10),
+      completedAt: todo.completedAt ?? ''
     }))
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt) || b.id - a.id)
 
-  const counts = new Map()
-  const byCategory = new Map()
-  const byPriority = new Map()
+  const counts = new Map<string, number>()
+  const byCategory = new Map<string, Record<string, number>>()
+  const byPriority = new Map<string, Record<string, number>>()
   for (const item of completions) {
     counts.set(item.date, (counts.get(item.date) ?? 0) + 1)
     const categoryBuckets = byCategory.get(item.date) ?? Object.create(null)
