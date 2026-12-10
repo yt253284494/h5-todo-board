@@ -1,9 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
+import type { DayCount } from '../../types/index.ts'
 
-const props = defineProps({
-  days: { type: Array, default: () => [] }
-})
+const props = withDefaults(defineProps<{ days?: DayCount[] }>(), { days: () => [] })
 
 const WIDTH = 700
 const HEIGHT = 220
@@ -87,7 +86,7 @@ const areaPath = computed(() => {
           y="212"
           text-anchor="middle"
           class="fill-slate-400 dark:fill-slate-400 text-[10px]"
-        >{{ item.day.day }}</text>
+        >{{ item.day.date.slice(5) }}</text>
       </svg>
     </div>
   </div>

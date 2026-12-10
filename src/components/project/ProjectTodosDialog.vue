@@ -1,24 +1,25 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import ConfirmDialog from '../base/ConfirmDialog.vue'
 import CompletionTimeDialog from '../todo/CompletionTimeDialog.vue'
 import TodoItemRow from '../todo/TodoItemRow.vue'
 import PriorityBars from '../base/PriorityBars.vue'
-import { listProjectTodos } from '../../data/local.js'
-import { useTodoStore } from '../../stores/todoStore.js'
-import { groupTodosByPeriod, shiftPeriod, todayAnchor, periodRange, PERIOD_DIMS } from '../../utils/period.js'
-import { PRIORITIES, priorityLabel } from '../../utils/priority.js'
-import { categoryColor, UNCATEGORIZED } from '../../utils/category.js'
+import { listProjectTodos } from '../../data/local.ts'
+import { useTodoStore } from '../../stores/todoStore.ts'
+import { groupTodosByPeriod, shiftPeriod, todayAnchor, periodRange, PERIOD_DIMS } from '../../utils/period.ts'
+import { PRIORITIES, priorityLabel } from '../../utils/priority.ts'
+import { categoryColor, UNCATEGORIZED } from '../../utils/category.ts'
+import type { Todo, ProjectView, PeriodDim } from '../../types/index.ts'
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  project: { type: Object, default: null }
-})
-const emit = defineEmits(['close', 'add-todo', 'edit-project', 'edit-todo', 'delete-project'])
+const props = withDefaults(defineProps<{
+  open?: boolean
+  project?: ProjectView | null
+}>(), { open: false, project: null })
+const emit = defineEmits<{ close: []; 'add-todo': [id?: number]; 'edit-project': [project: ProjectView]; 'edit-todo': [todo: Todo]; 'delete-project': [project: ProjectView] }>()
 const store = useTodoStore()
 
-const todos = ref([])
+const todos = ref<Todo[]>([])
 const loading = ref(false)
 const error = ref('')
 const showDone = ref(false)
@@ -31,7 +32,7 @@ const completeBusy = ref(false)
 const pendingTodos = computed(() => todos.value.filter((todo) => !todo.isDone))
 const doneTodos = computed(() => todos.value.filter((todo) => todo.isDone))
 // 一级维度：时间（周/月），由项目详情独立控制，不与总览耦合
-const doneDimension = ref('week')
+const doneDimension = ref<PeriodDim>('week')
 // 二级维度：在时间分组内再按标签/优先级聚合，默认按标签
 const SUB_GROUPS = [
   { key: 'category', label: '标签' },
@@ -39,7 +40,7 @@ const SUB_GROUPS = [
 ]
 const subGroup = ref('category')
 
-function groupByPriority(items) {
+function groupByPriority(items: Todo[]): Array<{ key: string; label: string; priority?: string; category?: string; items: Todo[] }> {
   const buckets = new Map()
   for (const todo of items) {
     const key = String(todo.priority || 'medium')
@@ -55,7 +56,7 @@ function groupByPriority(items) {
   }))
 }
 
-function groupByCategory(items) {
+function groupByCategory(items: Todo[]): Array<{ key: string; label: string; priority?: string; category?: string; items: Todo[] }> {
   const buckets = new Map()
   for (const todo of items) {
     const key = String(todo.category || '').trim() || UNCATEGORIZED
@@ -91,7 +92,7 @@ function loadMoreDone() {
 
 // 先按时间（周/月）分组，再在每个时间组内按次级维度细分。
 // 未完成待办没有完成时间，按预计完成时间（plannedEnd）归入时间组。
-function buildTimeGroups(items, dateField) {
+function buildTimeGroups(items: Todo[], dateField: keyof Todo) {
   const timeGroups = groupTodosByPeriod(items, doneDimension.value, dateField)
   const split = subGroup.value === 'priority' ? groupByPriority : groupByCategory
   return timeGroups.map((group) => ({
@@ -132,9 +133,10 @@ watch(
   { immediate: true }
 )
 
-async function toggle(todo, event) {
+async function toggle(todo: Todo, event: Event) {
   // 勾选完成时先由时间弹窗确认，未确认前保持原状态
-  event.target.checked = todo.isDone
+  const checkbox = event.target as HTMLInputElement
+  checkbox.checked = todo.isDone
   if (todo.isDone) {
     await store.toggleTodo(todo.id, false).catch((caught) => { error.value = caught.message })
     return
@@ -221,7 +223,7 @@ function confirmDeleteProject() {
                   ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-sm'
                   : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
               ]"
-              @click="doneDimension = item.key"
+              @click="doneDimension = item.key as PeriodDim"
             >{{ item.label }}</button>
           </div>
         </div>

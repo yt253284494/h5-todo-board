@@ -1,11 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import ConfirmDialog from '../components/base/ConfirmDialog.vue'
 import PriorityBars from '../components/base/PriorityBars.vue'
-import { categoryColor, displayCategory } from '../utils/category.js'
-import { priorityColor, priorityLabel } from '../utils/priority.js'
-import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.js'
-import { useTodoStore } from '../stores/todoStore.js'
+import { categoryColor, displayCategory } from '../utils/category.ts'
+import { priorityColor, priorityLabel } from '../utils/priority.ts'
+import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.ts'
+import { useTodoStore } from '../stores/todoStore.ts'
 
 const store = useTodoStore()
 const projects = ref([])

@@ -1,10 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import MonthCalendar from '../components/stats/MonthCalendar.vue'
 import CompletionLineChart from '../components/stats/CompletionLineChart.vue'
 import DayDetailDialog from '../components/stats/DayDetailDialog.vue'
 import PriorityBars from '../components/base/PriorityBars.vue'
-import { useMonthStats } from '../stores/useMonthStats.js'
+import { useMonthStats } from '../stores/useMonthStats.ts'
 
 const stats = useMonthStats()
 const selectedDate = ref('')

@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor, displayCategory } from '../../utils/category.js'
-import { priorityColor, priorityLabel } from '../../utils/priority.js'
+import { categoryColor, displayCategory } from '../../utils/category.ts'
+import { priorityColor, priorityLabel } from '../../utils/priority.ts'
 
 defineProps({
   todo: { type: Object, required: true }

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import OverviewView from './views/OverviewView.vue'
 import StatsView from './views/StatsView.vue'
@@ -9,10 +9,10 @@ import AddTodoDialog from './components/todo/AddTodoDialog.vue'
 import ActionMenu from './components/layout/ActionMenu.vue'
 import GuideDialog from './components/layout/GuideDialog.vue'
 import ImportDialog from './components/layout/ImportDialog.vue'
-import { useTodoStore } from './stores/todoStore.js'
-import { useUiStore } from './stores/uiStore.js'
-import { useThemeStore } from './stores/themeStore.js'
-import { exportAllData, downloadJson } from './utils/export.js'
+import { useTodoStore } from './stores/todoStore.ts'
+import { useUiStore } from './stores/uiStore.ts'
+import { useThemeStore } from './stores/themeStore.ts'
+import { exportAllData, downloadJson } from './utils/export.ts'
 
 const store = useTodoStore()
 const ui = useUiStore()
@@ -34,7 +34,7 @@ async function handleExport() {
   exporting.value = true
   exportError.value = ''
   try {
-    downloadJson(await exportAllData())
+    downloadJson(await exportAllData() as import('./types/index.ts').BackupPayload)
   } catch (caught) {
     exportError.value = caught.message
   } finally {

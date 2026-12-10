@@ -1,19 +1,19 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import PriorityBars from '../base/PriorityBars.vue'
 import ProjectPicker from '../base/ProjectPicker.vue'
 import DateTimePicker from '../base/DateTimePicker.vue'
-import { useTodoStore } from '../../stores/todoStore.js'
+import { useTodoStore } from '../../stores/todoStore.ts'
 import {
   PRESET_CATEGORIES,
   CUSTOM_COLOR_KEYS,
   CUSTOM_COLOR_PALETTE,
   categoryColor,
   displayCategory
-} from '../../utils/category.js'
-import { PRIORITIES, priorityColor, normalizePriority } from '../../utils/priority.js'
-import { nowText } from '../../utils/datetime.js'
+} from '../../utils/category.ts'
+import { PRIORITIES, priorityColor, normalizePriority } from '../../utils/priority.ts'
+import { nowText } from '../../utils/datetime.ts'
 
 const props = defineProps({
   open: { type: Boolean, default: false },

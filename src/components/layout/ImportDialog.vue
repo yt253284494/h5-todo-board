@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
-import { validateImport } from '../../utils/import.js'
-import { useTodoStore } from '../../stores/todoStore.js'
+import { validateImport } from '../../utils/import.ts'
+import { useTodoStore } from '../../stores/todoStore.ts'
 
 defineProps({
   open: { type: Boolean, default: false }

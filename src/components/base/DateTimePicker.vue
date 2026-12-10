@@ -1,6 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { normalizeDateTime, nowText, pad, splitDateTime } from '../../utils/datetime.js'
+import { normalizeDateTime, nowText, pad, splitDateTime } from '../../utils/datetime.ts'
 
 const props = defineProps({
   modelValue: { type: String, default: '' }

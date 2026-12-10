@@ -1,9 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
-import { useGantt } from '../stores/useGantt.js'
-import { useTodoStore } from '../stores/todoStore.js'
-import { PRIORITIES, priorityLabel } from '../utils/priority.js'
-import { pad } from '../utils/datetime.js'
+import { useGantt } from '../stores/useGantt.ts'
+import { useTodoStore } from '../stores/todoStore.ts'
+import { PRIORITIES, priorityLabel } from '../utils/priority.ts'
+import { pad } from '../utils/datetime.ts'
 
 const gantt = useGantt()
 const store = useTodoStore()

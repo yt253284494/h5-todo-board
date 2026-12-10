@@ -94,3 +94,23 @@ export interface PeriodRange {
 
 // 总览周期明细弹窗的项目内聚合维度
 export type AggregateMode = 'priority' | 'category'
+
+// 统计页：某天完成项（含所属项目名）
+export interface CompletionItem extends Todo {
+  projectName: string
+}
+
+// 统计页：日历格子
+export interface CalendarDay {
+  date: string
+  day: number
+  count: number
+  byCategory?: Record<string, number>
+  byPriority?: Record<string, number>
+}
+
+// 统计页：折线图每日完成数
+export interface DayCount {
+  date: string
+  count: number
+}

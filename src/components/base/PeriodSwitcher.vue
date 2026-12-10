@@ -1,5 +1,5 @@
-<script setup>
-import { PERIOD_DIMS } from '../../utils/period.js'
+<script setup lang="ts">
+import { PERIOD_DIMS } from '../../utils/period.ts'
 
 const props = defineProps({
   dimension: { type: String, default: 'week' },

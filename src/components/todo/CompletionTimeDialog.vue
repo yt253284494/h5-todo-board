@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import DateTimePicker from '../base/DateTimePicker.vue'
-import { normalizeDateTime, nowText } from '../../utils/datetime.js'
+import { normalizeDateTime, nowText } from '../../utils/datetime.ts'
 
 const props = defineProps({
   open: { type: Boolean, default: false },

@@ -152,7 +152,7 @@ export function useTodoStore() {
     return updated
   }
 
-  async function toggleTodo(id, isDone, completedAt) {
+  async function toggleTodo(id, isDone, completedAt = '') {
     const { updated, previousIsDone } = await data.updateTodoCompletion(id, isDone, completedAt)
     // 仅在完成态真正翻转时调整剩余数；仅修改完成时间（true -> true）不应重复扣减
     if (previousIsDone !== Boolean(updated.isDone)) {

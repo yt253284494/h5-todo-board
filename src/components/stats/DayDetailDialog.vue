@@ -1,15 +1,16 @@
-<script setup>
+<script setup lang="ts">
 import BaseDialog from '../base/BaseDialog.vue'
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor, displayCategory } from '../../utils/category.js'
-import { priorityColor, priorityLabel } from '../../utils/priority.js'
+import { categoryColor, displayCategory } from '../../utils/category.ts'
+import { priorityColor, priorityLabel } from '../../utils/priority.ts'
+import type { CompletionItem } from '../../types/index.ts'
 
-defineProps({
-  open: { type: Boolean, default: false },
-  date: { type: String, default: '' },
-  items: { type: Array, default: () => [] }
-})
-const emit = defineEmits(['close'])
+withDefaults(defineProps<{
+  open?: boolean
+  date?: string
+  items?: CompletionItem[]
+}>(), { open: false, date: '', items: () => [] })
+const emit = defineEmits<{ close: [] }>()
 </script>
 
 <template>

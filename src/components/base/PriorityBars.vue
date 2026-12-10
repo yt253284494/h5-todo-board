@@ -1,6 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { priorityColor } from '../../utils/priority.js'
+import { priorityColor } from '../../utils/priority.ts'
 
 const props = defineProps({
   priority: { type: String, default: 'medium' },

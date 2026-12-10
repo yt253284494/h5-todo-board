@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import BaseDialog from './BaseDialog.vue'
 
 defineProps({

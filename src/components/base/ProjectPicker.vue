@@ -1,15 +1,20 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { projectInitial, themeFor } from '../../utils/theme.js'
+import { projectInitial, themeFor } from '../../utils/theme.ts'
+import type { ProjectView } from '../../types/index.ts'
 
-const props = defineProps({
-  modelValue: { type: [Number, String], default: '' },
-  projects: { type: Array, default: () => [] },
-  placeholder: { type: String, default: '请选择项目' }
+const props = withDefaults(defineProps<{
+  modelValue?: number | string
+  projects?: ProjectView[]
+  placeholder?: string
+}>(), {
+  modelValue: '',
+  projects: () => [],
+  placeholder: '请选择项目'
 })
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
 
-const root = ref(null)
+const root = ref<HTMLElement | null>(null)
 const open = ref(false)
 const selected = computed(() => props.projects.find((project) => project.id === props.modelValue))
 
@@ -17,13 +22,13 @@ function toggle() {
   open.value = !open.value
 }
 
-function select(project) {
+function select(project: ProjectView) {
   emit('update:modelValue', project.id)
   open.value = false
 }
 
-function onDocumentClick(event) {
-  if (root.value && !root.value.contains(event.target)) open.value = false
+function onDocumentClick(event: Event) {
+  if (root.value && event.target instanceof Node && !root.value.contains(event.target)) open.value = false
 }
 
 onMounted(() => document.addEventListener('click', onDocumentClick))

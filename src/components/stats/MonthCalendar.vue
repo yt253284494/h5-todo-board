@@ -1,16 +1,17 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor } from '../../utils/category.js'
-import { priorityColor } from '../../utils/priority.js'
+import { categoryColor } from '../../utils/category.ts'
+import { priorityColor } from '../../utils/priority.ts'
+import type { CalendarDay, CompletionItem } from '../../types/index.ts'
 
-const props = defineProps({
-  year: { type: Number, required: true },
-  month: { type: Number, required: true },
-  days: { type: Array, default: () => [] },
-  completionsByDate: { type: Map, default: () => new Map() }
-})
-const emit = defineEmits(['select-date', 'prev', 'next'])
+const props = withDefaults(defineProps<{
+  year: number
+  month: number
+  days?: CalendarDay[]
+  completionsByDate?: Map<string, CompletionItem[]>
+}>(), { days: () => [], completionsByDate: () => new Map() })
+const emit = defineEmits<{ 'select-date': [date: string]; prev: []; next: [] }>()
 
 const weekdays = ['一', '二', '三', '四', '五', '六', '日']
 const leadingBlanks = computed(() =>

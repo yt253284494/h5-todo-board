@@ -1,12 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import ProjectCard from '../components/project/ProjectCard.vue'
 import ProjectTodosDialog from '../components/project/ProjectTodosDialog.vue'
 import PeriodTodosDialog from '../components/project/PeriodTodosDialog.vue'
 import PeriodSwitcher from '../components/base/PeriodSwitcher.vue'
-import { useTodoStore } from '../stores/todoStore.js'
-import { useUiStore } from '../stores/uiStore.js'
-import { usePeriodStats } from '../stores/usePeriodStats.js'
+import { useTodoStore } from '../stores/todoStore.ts'
+import { useUiStore } from '../stores/uiStore.ts'
+import { usePeriodStats } from '../stores/usePeriodStats.ts'
 
 const store = useTodoStore()
 const ui = useUiStore()
@@ -14,7 +14,7 @@ const period = usePeriodStats()
 
 const activeProject = ref(null)
 const projectDialogOpen = ref(false)
-const periodTodosMode = ref('')
+const periodTodosMode = ref<'done' | 'remaining'>('done')
 const periodTodosOpen = ref(false)
 const error = ref('')
 const dragId = ref(null)
@@ -112,7 +112,7 @@ function onTouchDragStart(event, sourceId) {
   if (!card) return
   const rect = card.getBoundingClientRect()
   touchOffset = { x: touch.clientX - rect.left, y: touch.clientY - rect.top }
-  const ghost = card.cloneNode(true)
+  const ghost = card.cloneNode(true) as HTMLElement
   ghost.classList.add('pointer-events-none', 'shadow-xl', 'opacity-90')
   Object.assign(ghost.style, {
     position: 'fixed',
@@ -136,7 +136,7 @@ function onTouchDragMove(event) {
     touchGhost.style.top = `${touch.clientY - touchOffset.y}px`
   }
   const under = document.elementFromPoint(touch.clientX, touch.clientY)
-  const card = under?.closest?.('[data-project-id]')
+  const card = under?.closest?.('[data-project-id]') as HTMLElement | null
   const targetId = card?.dataset.projectId
   if (targetId && Number(targetId) !== Number(touchDragId.value)) touchOverId.value = targetId
 }

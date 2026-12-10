@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
-import { useTodoStore } from '../../stores/todoStore.js'
-import { COLOR_KEYS, themeFor } from '../../utils/theme.js'
+import { useTodoStore } from '../../stores/todoStore.ts'
+import { COLOR_KEYS, themeFor } from '../../utils/theme.ts'
 
 const props = defineProps({
   open: { type: Boolean, default: false },

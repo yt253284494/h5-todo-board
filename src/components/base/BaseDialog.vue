@@ -1,6 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
-import { acquireDialogLayer } from '../../stores/dialogLayer.js'
+import { acquireDialogLayer } from '../../stores/dialogLayer.ts'
 
 const props = defineProps({
   open: { type: Boolean, default: false },

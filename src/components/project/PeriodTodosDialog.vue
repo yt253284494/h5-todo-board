@@ -1,19 +1,20 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor, displayCategory, UNCATEGORIZED } from '../../utils/category.js'
-import { PRIORITIES, normalizePriority } from '../../utils/priority.js'
-import { themeFor, projectInitial } from '../../utils/theme.js'
+import { categoryColor, displayCategory, UNCATEGORIZED } from '../../utils/category.ts'
+import { PRIORITIES, normalizePriority } from '../../utils/priority.ts'
+import { themeFor, projectInitial } from '../../utils/theme.ts'
+import type { Todo, ProjectView } from '../../types/index.ts'
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  mode: { type: String, default: 'done' },
-  todos: { type: Array, default: () => [] },
-  projects: { type: Array, default: () => [] },
-  periodLabel: { type: String, default: '' }
-})
-const emit = defineEmits(['close', 'edit-todo'])
+const props = withDefaults(defineProps<{
+  open?: boolean
+  mode?: 'done' | 'remaining'
+  todos?: Todo[]
+  projects?: ProjectView[]
+  periodLabel?: string
+}>(), { open: false, mode: 'done', todos: () => [], projects: () => [], periodLabel: '' })
+const emit = defineEmits<{ close: []; 'edit-todo': [todo: Todo] }>()
 
 const isDone = computed(() => props.mode === 'done')
 const title = computed(() => (isDone.value ? '已完成待办' : '剩余待办'))
