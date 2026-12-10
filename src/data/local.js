@@ -104,9 +104,9 @@ export async function listAllTodos() {
   const rows = await run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
   return rows
     .filter((row) => !row.deletedAt)
+    // 保留原归一化字段，并补全展示字段供周期明细弹窗按项目列出 todo
     .map((row) => ({
-      id: row.id,
-      projectId: row.projectId,
+      ...row,
       isDone: Boolean(row.isDone),
       completedAt: row.completedAt ?? '',
       plannedEnd: row.plannedEnd ?? ''

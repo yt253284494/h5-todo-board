@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import ProjectCard from '../components/project/ProjectCard.vue'
 import ProjectTodosDialog from '../components/project/ProjectTodosDialog.vue'
+import PeriodTodosDialog from '../components/project/PeriodTodosDialog.vue'
 import PeriodSwitcher from '../components/base/PeriodSwitcher.vue'
 import { useTodoStore } from '../stores/todoStore.js'
 import { useUiStore } from '../stores/uiStore.js'
@@ -13,6 +14,8 @@ const period = usePeriodStats()
 
 const activeProject = ref(null)
 const projectDialogOpen = ref(false)
+const periodTodosMode = ref('')
+const periodTodosOpen = ref(false)
 const error = ref('')
 const dragId = ref(null)
 const overId = ref(null)
@@ -32,6 +35,11 @@ watch(() => store.state.revision, () => period.load())
 function openProject(project) {
   activeProject.value = project
   projectDialogOpen.value = true
+}
+
+function openPeriodTodos(mode) {
+  periodTodosMode.value = mode
+  periodTodosOpen.value = true
 }
 
 function editProject(project) {
@@ -165,14 +173,24 @@ async function onTouchDragEnd() {
     </div>
 
     <div class="mb-6 grid max-w-xs grid-cols-2 gap-2">
-      <div class="flex items-center justify-between rounded-lg bg-white dark:bg-slate-900 px-3 py-2.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
+      <button
+        type="button"
+        class="flex items-center justify-between rounded-lg bg-white dark:bg-slate-900 px-3 py-2.5 text-left shadow-sm ring-1 ring-slate-200 dark:ring-slate-600 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 hover:ring-slate-300 dark:hover:ring-slate-500"
+        :aria-label="`查看完成待办明细，共 ${period.completedCount.value} 项`"
+        @click="openPeriodTodos('done')"
+      >
         <span class="text-sm text-slate-500 dark:text-slate-300">完成待办</span>
         <span class="text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ period.completedCount.value }}</span>
-      </div>
-      <div class="flex items-center justify-between rounded-lg bg-blue-600 px-3 py-2.5 shadow-sm">
+      </button>
+      <button
+        type="button"
+        class="flex items-center justify-between rounded-lg bg-blue-600 px-3 py-2.5 text-left shadow-sm transition-colors hover:bg-blue-700"
+        :aria-label="`查看剩余待办明细，共 ${period.remainingCount.value} 项`"
+        @click="openPeriodTodos('remaining')"
+      >
         <span class="text-sm text-blue-100">剩余待办</span>
         <span class="text-2xl font-semibold tabular-nums text-white">{{ period.remainingCount.value }}</span>
-      </div>
+      </button>
     </div>
 
     <p v-if="error" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/20 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
@@ -217,6 +235,15 @@ async function onTouchDragEnd() {
       @edit-project="editProject"
       @edit-todo="editTodo"
       @delete-project="deleteProject"
+    />
+    <PeriodTodosDialog
+      :open="periodTodosOpen"
+      :mode="periodTodosMode"
+      :todos="period.periodTodos.value"
+      :projects="store.state.projects"
+      :period-label="period.label.value"
+      @close="periodTodosOpen = false"
+      @edit-todo="editTodo"
     />
   </section>
 </template>
