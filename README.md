@@ -23,7 +23,7 @@ One web page with everything baked in. No installation, no internet, nothing to 
 ## Features
 
 - **Projects and todos** — create, edit, and organize work into projects; drag to reorder them.
-- **Categories and custom tags** — pick from built-in categories or add your own, each with a color you choose. Custom tags are remembered between sessions.
+- **Tags** — pick from built-in tags or add your own, each with a color you choose. Custom tags are remembered between sessions.
 - **Priorities** — four levels shown as simple signal bars, so urgency reads at a glance.
 - **Time-aware planning** — planned start and end dates, plus a recorded completion time for finished tasks.
 - **Periodic statistics** — switch between weekly and monthly views, flip through any week or month, and jump back to today.
@@ -42,13 +42,13 @@ The screenshots below use sample data so you can see what each screen looks like
 
 ![Overview: project cards and completed / remaining counts](docs/images/overview.png)
 
-**Period details** — Clicking a count opens the actual tasks for that period, grouped by project. Each entry can be edited on the spot.
+**Period details** — Clicking a count opens the actual tasks for that period, grouped by project. Inside each project, switch between priority and tag aggregation (priority by default). Each entry can be edited on the spot.
 
-![Period tasks grouped by project](docs/images/period-detail.png)
+![Period tasks grouped by project and priority](docs/images/period-detail.png)
 
-**Stats** — See completions day by day for the month, along with category and priority breakdowns. Click a day on the calendar to read what was finished then.
+**Stats** — See completions day by day for the month, along with tag and priority breakdowns. Click a day on the calendar to read what was finished then.
 
-![Completion stats: category, priority, and calendar](docs/images/stats.png)
+![Completion stats: tags, priority, and calendar](docs/images/stats.png)
 
 **Gantt** — Tasks sit on a timeline grouped by project. Each bar runs from planned start to planned end, or stops at the completion time for finished work.
 
@@ -75,10 +75,10 @@ The top bar has four tabs, each doing one job:
 
 ## How labels stay readable
 
-Projects, categories, and priorities used to be distinguished by color alone, which made crowded screens hard to parse. Now each dimension has its own shape, and color is only used *within* a dimension:
+Projects, tags, and priorities used to be distinguished by color alone, which made crowded screens hard to parse. Now each dimension has its own shape, and color is only used *within* a dimension:
 
 - **Priority** — a small bar gauge (three filled bars for urgent, down to none for low).
-- **Category** — a colored dot inside a pill.
+- **Tag** — a colored dot inside a pill.
 - **Project** — a solid square with its first letter.
 
 Different shapes tell you which kind of label you are looking at; colors tell you which item within that kind.
