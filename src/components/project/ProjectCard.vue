@@ -23,10 +23,7 @@ const remainCount = computed(() => props.periodStats?.remaining ?? props.project
   >
     <button type="button" class="flex flex-1 flex-col p-6 pb-3 text-left" @click="emit('open', project)">
       <div class="flex items-start justify-between gap-4">
-        <span :class="['inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-medium', theme.soft]">
-          <span :class="['flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold text-white', theme.dot]">{{ initial }}</span>
-          项目
-        </span>
+        <span :class="['flex h-10 w-10 items-center justify-center rounded-lg text-base font-bold text-white', theme.dot]">{{ initial }}</span>
         <span
           class="flex shrink-0 touch-none select-none items-center rounded-lg p-2 text-slate-400 dark:text-slate-400"
           title="拖拽调整顺序"
@@ -51,8 +48,11 @@ const remainCount = computed(() => props.periodStats?.remaining ?? props.project
 
     <div class="mt-auto flex items-end justify-between px-6 pb-6">
       <button type="button" class="text-left" @click="emit('open', project)">
-        <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ remainCount }}</div>
-        <div class="mt-1 text-xs text-slate-400 dark:text-slate-400">完成待办 {{ doneCount }}，剩余待办 {{ remainCount }}</div>
+        <div class="flex items-baseline gap-1.5">
+          <div class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ remainCount }}</div>
+          <span class="text-xs text-slate-400 dark:text-slate-400">剩余</span>
+        </div>
+        <div class="mt-1 text-xs text-slate-400 dark:text-slate-400">已完成 {{ doneCount }} 项</div>
       </button>
       <button
         type="button"
