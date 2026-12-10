@@ -1,5 +1,5 @@
 import type { BackupPayload } from '../types/index.ts'
-import * as local from '../data/local.js'
+import * as local from '../data/local.ts'
 
 export async function exportAllData() {
   const snapshot = await local.exportSnapshot()

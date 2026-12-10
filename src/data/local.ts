@@ -1,18 +1,22 @@
+import type {
+  Project, Todo, Category, ProjectView, BackupSnapshot, ColorKey, Priority
+} from '../types/index.ts'
+
 // 纯浏览器模式：IndexedDB 作为本地存储引擎
 //   projects:   keyPath=id(autoIncrement), index name(unique), index createdAt（sortOrder 用于卡片排序）
 //   todos:      keyPath=id(autoIncrement), index projectId, index completedAt, index category, index priority, index plannedStart
 //   categories: keyPath=name，用户添加的自定义标签，独立于待办持久化，可复用并随备份导出
 // 删除采用软删除（deletedAt），回收站可恢复或彻底删除；常规查询自动过滤已删除记录。
 
-import { nowText, normalizeDateTime, pad } from '../utils/datetime.js'
-import { normalizePriority, priorityRank } from '../utils/priority.js'
+import { nowText, normalizeDateTime, pad } from '../utils/datetime.ts'
+import { normalizePriority, priorityRank } from '../utils/priority.ts'
 import {
   PRESET_CATEGORIES,
   UNCATEGORIZED,
   CUSTOM_COLOR_KEYS,
   CATEGORY_COLOR_KEYS,
   defaultCategoryColor
-} from '../utils/category.js'
+} from '../utils/category.ts'
 
 const DB_NAME = 'todo-board'
 const DB_VERSION = 7
@@ -69,7 +73,7 @@ function run(storeNames, mode, callback) {
 const getProject = (id) => run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).get(Number(id)))
 const getTodo = (id) => run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).get(Number(id)))
 
-export async function listProjects() {
+export async function listProjects(): Promise<ProjectView[]> {
   const [projects, todos] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
     run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
@@ -100,7 +104,7 @@ export async function listProjects() {
 }
 
 // 读取全部未删除待办，供周期统计在内存中按维度切分，避免翻页时反复查库
-export async function listAllTodos() {
+export async function listAllTodos(): Promise<Todo[]> {
   const rows = await run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
   return rows
     .filter((row) => !row.deletedAt)
@@ -113,7 +117,7 @@ export async function listAllTodos() {
     }))
 }
 
-export async function listProjectTodos(projectId) {
+export async function listProjectTodos(projectId: number | string): Promise<Todo[]> {
   const rows = await run([TODOS], 'readonly', (tx) =>
     tx.objectStore(TODOS).index('projectId').getAll(Number(projectId))
   )
@@ -153,7 +157,7 @@ export async function createProject({ name, description = '', colorKey = 'rose' 
 }
 
 // 拖拽排序：按传入顺序重写 sortOrder
-export async function reorderProjects(orderedIds) {
+export async function reorderProjects(orderedIds: number[]): Promise<void> {
   const ids = orderedIds.map(Number)
   await run([PROJECTS], 'readwrite', (tx) => {
     const projects = tx.objectStore(PROJECTS)
@@ -191,7 +195,7 @@ export async function updateProject(id, { name, description = '', colorKey = 'ro
 }
 
 // 软删除：项目及其下所有待办标记 deletedAt，数据保留在回收站
-export async function deleteProject(id) {
+export async function deleteProject(id: number | string): Promise<void> {
   const numericId = Number(id)
   const project = await getProject(numericId)
   if (!project || project.deletedAt) throw new Error('项目不存在')
@@ -213,7 +217,7 @@ export async function deleteProject(id) {
   })
 }
 
-function cleanPlanned(value) {
+function cleanPlanned(value: unknown): string {
   const text = String(value ?? '').trim()
   return text ? (normalizeDateTime(text) || '') : ''
 }
@@ -311,7 +315,7 @@ export async function updateTodo(id, {
   return { updated, previousProjectId: existing.projectId }
 }
 
-export async function updateTodoCompletion(id, isDone, completedAt) {
+export async function updateTodoCompletion(id: number | string, isDone: boolean, completedAt?: string) {
   const existing = await getTodo(id)
   if (!existing || existing.deletedAt) throw new Error('待办不存在')
 
@@ -331,7 +335,7 @@ export async function updateTodoCompletion(id, isDone, completedAt) {
 }
 
 // 软删除：单条待办标记 deletedAt
-export async function deleteTodo(id) {
+export async function deleteTodo(id: number | string): Promise<{ projectId: number; isDone: boolean }> {
   const numericId = Number(id)
   const existing = await getTodo(numericId)
   if (!existing || existing.deletedAt) throw new Error('待办不存在')
@@ -342,7 +346,7 @@ export async function deleteTodo(id) {
 }
 
 // 回收站：已删除项目（含其下已删除待办）+ 项目仍存在但被单独删除的待办
-export async function listDeleted() {
+export async function listDeleted(): Promise<{ projects: Project[]; todos: Todo[] }> {
   const [projects, todos] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
     run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())
@@ -368,7 +372,7 @@ export async function listDeleted() {
   return { projects: deletedProjects, todos: orphanTodos }
 }
 
-export async function restoreProject(id) {
+export async function restoreProject(id: number | string): Promise<void> {
   const numericId = Number(id)
   const project = await getProject(numericId)
   if (!project?.deletedAt) throw new Error('项目不在回收站中')
@@ -392,7 +396,7 @@ export async function restoreProject(id) {
 }
 
 // 恢复待办时若所属项目仍在回收站，一并恢复项目，避免数据不可见
-export async function restoreTodo(id) {
+export async function restoreTodo(id: number | string): Promise<void> {
   const numericId = Number(id)
   const todo = await getTodo(numericId)
   if (!todo?.deletedAt) throw new Error('待办不在回收站中')
@@ -411,7 +415,7 @@ export async function restoreTodo(id) {
   })
 }
 
-export async function purgeProject(id) {
+export async function purgeProject(id: number | string): Promise<void> {
   const numericId = Number(id)
   if (!(await getProject(numericId))) throw new Error('项目不存在')
   await run([PROJECTS, TODOS], 'readwrite', (tx) => {
@@ -423,14 +427,14 @@ export async function purgeProject(id) {
   })
 }
 
-export async function purgeTodo(id) {
+export async function purgeTodo(id: number | string): Promise<void> {
   const numericId = Number(id)
   if (!(await getTodo(numericId))) throw new Error('待办不存在')
   await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).delete(numericId))
 }
 
 // 自定义标签：名称即主键，独立于待办持久化；颜色由用户选择，旧记录按名称 hash 兜底
-export async function listCategories() {
+export async function listCategories(): Promise<Category[]> {
   const rows = await run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).getAll())
   return rows
     .map((row) => ({
@@ -441,12 +445,12 @@ export async function listCategories() {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.name.localeCompare(b.name))
 }
 
-export async function createCategory(name, color) {
+export async function createCategory(name: string, color?: ColorKey): Promise<Category & { existed: boolean }> {
   const cleanName = String(name ?? '').trim().slice(0, 30)
   if (!cleanName || cleanName === UNCATEGORIZED) throw new Error('标签名称需为 1-30 个字符')
   if (PRESET_CATEGORIES.some((item) => item.name === cleanName)) throw new Error('内置标签无需重复添加')
 
-  const cleanColor = CUSTOM_COLOR_KEYS.includes(color) ? color : defaultCategoryColor(cleanName)
+  const cleanColor: ColorKey = color && CUSTOM_COLOR_KEYS.includes(color) ? color : defaultCategoryColor(cleanName) as ColorKey
   const existing = await run([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).get(cleanName))
   if (existing) {
     // 同名再次添加视为改色，避免用户删掉重建而丢失标签引用
@@ -464,12 +468,12 @@ export async function createCategory(name, color) {
   return { name: cleanName, color: cleanColor, createdAt, existed: false }
 }
 
-export async function deleteCategory(name) {
+export async function deleteCategory(name: string): Promise<void> {
   await run([CATEGORIES], 'readwrite', (tx) => tx.objectStore(CATEGORIES).delete(String(name ?? '').trim()))
 }
 
 // 导出全部数据（含回收站记录），供用户备份
-export async function exportSnapshot() {
+export async function exportSnapshot(): Promise<BackupSnapshot> {
   const [projects, todos, categories] = await Promise.all([
     run([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
     run([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll()),
@@ -494,7 +498,7 @@ export async function exportSnapshot() {
 
 // 合并导入备份：重新分配 id 避免与现有数据冲突，同名项目加后缀保证 name 唯一索引成立。
 // 自定义标签按名称去重追加；单事务写入全部仓库，失败则整体回滚。
-export async function importSnapshot({ projects, todos, categories = [] }) {
+export async function importSnapshot({ projects, todos, categories = [] }: BackupSnapshot) {
   // 双重保险：即使调用方传入已删除记录，也不写入数据库
   const activeProjects = projects.filter((row) => row && !row.deletedAt)
   const activeProjectIds = new Set(activeProjects.map((row) => row.id))
@@ -586,7 +590,7 @@ export async function importSnapshot({ projects, todos, categories = [] }) {
 
 // 甘特图：返回与指定月份有交集的待办，按项目分组。
 // 条形区间为「预计开始 → 预计结束」，已完成的改用实际完成时间作为终点。
-export async function getGanttData(year, month) {
+export async function getGanttData(year: number, month: number) {
   const prefix = `${year}-${pad(month)}-`
   const daysInMonth = new Date(year, month, 0).getDate()
   const monthStart = `${prefix}01`
@@ -654,7 +658,7 @@ export async function getGanttData(year, month) {
   return { year, month, daysInMonth, prefix, groups }
 }
 
-export async function getMonthStats(year, month) {
+export async function getMonthStats(year: number, month: number) {
   const prefix = `${year}-${pad(month)}-`
 
   // 只读取当月完成的待办，避免全表扫描。
