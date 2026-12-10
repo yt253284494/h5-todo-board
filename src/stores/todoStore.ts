@@ -1,6 +1,6 @@
 import { computed, reactive } from 'vue'
-import * as data from '../data/local.js'
-import { setCustomCategoryColors } from '../utils/category.js'
+import * as data from '../data/local.ts'
+import { setCustomCategoryColors } from '../utils/category.ts'
 
 const state = reactive({
   projects: [],

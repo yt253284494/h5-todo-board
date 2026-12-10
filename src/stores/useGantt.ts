@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { getGanttData } from '../data/local.js'
+import { getGanttData } from '../data/local.ts'
 
 export function useGantt() {
   const today = new Date()

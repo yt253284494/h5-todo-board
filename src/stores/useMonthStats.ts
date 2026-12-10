@@ -1,14 +1,14 @@
 import { computed, ref } from 'vue'
-import { getMonthStats } from '../data/local.js'
-import { categoryColor, displayCategory } from '../utils/category.js'
-import { PRIORITIES, normalizePriority, priorityColor } from '../utils/priority.js'
+import { getMonthStats } from '../data/local.ts'
+import { categoryColor, displayCategory } from '../utils/category.ts'
+import { PRIORITIES, normalizePriority, priorityColor } from '../utils/priority.ts'
 
 export function useMonthStats() {
   const today = new Date()
   const year = ref(today.getFullYear())
   const month = ref(today.getMonth() + 1)
-  const days = ref([])
-  const completions = ref([])
+  const days = ref<any[]>([])
+  const completions = ref<any[]>([])
   const loading = ref(false)
   const error = ref('')
 

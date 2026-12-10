@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
-import * as data from '../data/local.js'
+import type { PeriodDim, Todo } from '../types/index.ts'
+import * as data from '../data/local.ts'
 import {
   periodRange,
   periodLabel,
@@ -8,12 +9,12 @@ import {
   isCurrentPeriod,
   dateInPeriod,
   todoPeriodDate
-} from '../utils/period.js'
+} from '../utils/period.ts'
 
 // 模块级单例：总览与项目详情共享同一周期维度与锚点日期
-const dimension = ref('week')
+const dimension = ref<PeriodDim>('week')
 const anchor = ref(todayAnchor())
-const todos = ref([])
+const todos = ref<Todo[]>([])
 const loading = ref(false)
 const error = ref('')
 
@@ -40,11 +41,11 @@ export function usePeriodStats() {
     return map
   })
 
-  function setDimension(next) {
+  function setDimension(next: PeriodDim) {
     dimension.value = next
   }
 
-  function shift(delta) {
+  function shift(delta: number) {
     anchor.value = shiftPeriod(dimension.value, anchor.value, delta)
   }
 
