@@ -11,7 +11,8 @@
     "test:unit": "node --test tests/unit/*.test.js",
     "test:build": "node --test tests/build/*.test.js",
     "test:e2e": "node tests/e2e/period-detail.test.mjs && node tests/e2e/project-group.test.mjs && node tests/e2e/import.test.mjs",
-    "test": "pnpm test:unit && pnpm test:build && pnpm test:e2e"
+    "test": "pnpm test:unit && pnpm test:build && pnpm test:e2e",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "vue": "^3.5.46"
@@ -21,8 +22,10 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "lightningcss": "^1.33.0",
     "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
     "vite": "^8.4.1",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "vue-tsc": "^3.4.1"
   },
   "engines": {
     "pnpm": ">=12"
