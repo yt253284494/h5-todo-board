@@ -1,13 +1,13 @@
 import { renameSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { cssCompatPlugin } from './vite.css-compat.ts'
 
 // single 模式：内联完成后把 index.html 在磁盘上改名为 todo-board.html
-function renameBuiltHtml(outDir, from, to) {
+function renameBuiltHtml(outDir: string, from: string, to: string): Plugin {
   return {
     name: 'rename-built-html',
     apply: 'build',

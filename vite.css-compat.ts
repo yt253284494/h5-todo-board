@@ -1,4 +1,4 @@
-import { transform } from 'lightningcss'
+import { transform, type CustomAtRules, type Visitor } from 'lightningcss'
 
 // 将构建产物的 CSS 按 Chrome 100 目标降级：
 // Tailwind 4 默认输出 color-mix() / @property 等新特性，Chrome 100 不支持，需降级。
@@ -9,8 +9,8 @@ const targets = { chrome: 100 }
 //    去掉不影响 var() 读取，产物更干净。
 // 2) @supports (color: color-mix(...)) 内的 oklab 增强声明 —— 块外
 //    已有等价的 rgba()/hex 静态回退，去掉后各浏览器统一走回退值。
-const visitor = {
-  Rule(rule: { type: string; value: { condition?: unknown } }) {
+const visitor: Visitor<CustomAtRules> = {
+  Rule(rule) {
     if (rule.type === 'property') return []
     if (rule.type === 'supports' && /color-mix/.test(JSON.stringify(rule.value.condition))) return []
   }
