@@ -4,6 +4,7 @@ import { useGantt } from '../stores/useGantt.ts'
 import { useTodoStore } from '../stores/todoStore.ts'
 import { PRIORITIES, priorityLabel } from '../utils/priority.ts'
 import { pad } from '../utils/datetime.ts'
+import type { GanttTodo } from '../types/index.ts'
 
 const gantt = useGantt()
 const store = useTodoStore()
@@ -74,15 +75,15 @@ const todayX = computed(() =>
   todayDay.value === null ? 0 : CHART_X + (todayDay.value - 1) * dayWidth.value
 )
 
-function geometry(todo) {
+function geometry(todo: GanttTodo) {
   const days = gantt.data.value.daysInMonth
   const prefix = gantt.data.value.prefix
   const monthEnd = `${prefix}${pad(days)}`
   const start = todo.plannedStart?.slice(0, 10) || ''
   const end = (todo.isDone ? todo.completedAt : todo.plannedEnd)?.slice(0, 10) || ''
 
-  let startDay = null
-  let endDay = null
+  let startDay: number | null = null
+  let endDay: number | null = null
   if (start.startsWith(prefix)) startDay = Number(start.slice(8, 10))
   else if (start && start < prefix) startDay = 1
   if (end.startsWith(prefix)) endDay = Number(end.slice(8, 10))
@@ -103,12 +104,12 @@ function geometry(todo) {
   }
 }
 
-function tooltip(todo) {
+function tooltip(todo: GanttTodo) {
   const end = todo.isDone ? todo.completedAt : todo.plannedEnd
   return `${todo.title}${todo.isDone ? ' (已完成)' : ''} · ${priorityLabel(todo.priority)} · ${todo.plannedStart || '—'} → ${end || '—'}`
 }
 
-function rowLabel(todo) {
+function rowLabel(todo: GanttTodo) {
   const title = todo.title.length > 16 ? todo.title.slice(0, 16) + '…' : todo.title
   return todo.isDone ? `${title} (已完成)` : title
 }

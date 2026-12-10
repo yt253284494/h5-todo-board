@@ -2,12 +2,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { normalizeDateTime, nowText, pad, splitDateTime } from '../../utils/datetime.ts'
 
-const props = defineProps({
-  modelValue: { type: String, default: '' }
-})
-const emit = defineEmits(['update:modelValue'])
+const props = withDefaults(defineProps<{ modelValue?: string }>(), { modelValue: '' })
+const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
-const root = ref(null)
+const root = ref<HTMLElement | null>(null)
 const open = ref(false)
 const date = ref('')
 const hour = ref('00')
@@ -19,8 +17,14 @@ const viewMonth = ref(0)
 const weekdays = ['一', '二', '三', '四', '五', '六', '日']
 const timeFields = { hour, minute, second }
 const limits = { hour: 23, minute: 59, second: 59 }
+type TimeField = keyof typeof timeFields
+interface DateCell {
+  date: string
+  day: number
+  inMonth: boolean
+}
 
-function sync(value) {
+function sync(value: string) {
   const parts = splitDateTime(value || nowText())
   const [year, month] = parts.date.split('-').map(Number)
   date.value = parts.date
@@ -52,13 +56,13 @@ const cells = computed(() => {
   })
 })
 
-function shiftMonth(delta) {
+function shiftMonth(delta: number) {
   const next = new Date(viewYear.value, viewMonth.value - 1 + delta, 1)
   viewYear.value = next.getFullYear()
   viewMonth.value = next.getMonth() + 1
 }
 
-function selectDate(cell) {
+function selectDate(cell: DateCell) {
   date.value = cell.date
   viewYear.value = Number(cell.date.slice(0, 4))
   viewMonth.value = Number(cell.date.slice(5, 7))
@@ -68,21 +72,23 @@ function useNow() {
   sync(nowText())
 }
 
-function onTimeInput(field, event) {
-  const digits = event.target.value.replace(/\D/g, '').slice(0, 2)
+function onTimeInput(field: TimeField, event: Event) {
+  const input = event.target as HTMLInputElement
+  const digits = input.value.replace(/\D/g, '').slice(0, 2)
   timeFields[field].value = digits
-  event.target.value = digits
+  input.value = digits
 }
 
-function onTimeBlur(field, event) {
+function onTimeBlur(field: TimeField, event: Event) {
+  const input = event.target as HTMLInputElement
   const parsed = Number(timeFields[field].value || 0)
   const normalized = pad(Math.min(limits[field], Math.max(0, parsed)))
   timeFields[field].value = normalized
-  event.target.value = normalized
+  input.value = normalized
 }
 
-function onPointerDown(event) {
-  if (open.value && !root.value?.contains(event.target)) open.value = false
+function onPointerDown(event: PointerEvent) {
+  if (open.value && !root.value?.contains(event.target as Node | null)) open.value = false
 }
 
 onMounted(() => document.addEventListener('pointerdown', onPointerDown))

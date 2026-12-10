@@ -6,13 +6,20 @@ import { categoryColor, displayCategory } from '../utils/category.ts'
 import { priorityColor, priorityLabel } from '../utils/priority.ts'
 import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.ts'
 import { useTodoStore } from '../stores/todoStore.ts'
+import type { Project, Todo } from '../types/index.ts'
+
+type PendingAction = {
+  type: 'restore-project' | 'purge-project' | 'restore-todo' | 'purge-todo'
+  id: number | undefined
+  label: string
+}
 
 const store = useTodoStore()
-const projects = ref([])
-const todos = ref([])
+const projects = ref<Array<Project & { todos: Todo[] }>>([])
+const todos = ref<Todo[]>([])
 const loading = ref(false)
 const error = ref('')
-const pending = ref(null)
+const pending = ref<PendingAction | null>(null)
 const busy = ref(false)
 
 async function load() {
@@ -22,8 +29,8 @@ async function load() {
     const data = await listDeleted()
     projects.value = data.projects
     todos.value = data.todos
-  } catch (caught: any) {
-    error.value = caught.message
+  } catch (caught: unknown) {
+    error.value = caught instanceof Error ? caught.message : String(caught)
   } finally {
     loading.value = false
   }
@@ -31,7 +38,7 @@ async function load() {
 
 onMounted(load)
 
-function projectName(id) {
+function projectName(id: number | string) {
   return store.state.projects.find((project) => project.id === id)?.name ?? '未知项目'
 }
 
@@ -65,8 +72,8 @@ async function confirmAction() {
     pending.value = null
     await store.loadProjects(true)
     await load()
-  } catch (caught: any) {
-    error.value = caught.message
+  } catch (caught: unknown) {
+    error.value = caught instanceof Error ? caught.message : String(caught)
   } finally {
     busy.value = false
   }

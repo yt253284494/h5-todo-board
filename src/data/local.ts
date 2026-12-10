@@ -363,7 +363,10 @@ export async function deleteTodo(id: number | string): Promise<{ projectId: numb
 }
 
 // 回收站：已删除项目（含其下已删除待办）+ 项目仍存在但被单独删除的待办
-export async function listDeleted(): Promise<{ projects: Project[]; todos: Todo[] }> {
+export async function listDeleted(): Promise<{
+  projects: Array<Project & { todos: Todo[] }>
+  todos: Todo[]
+}> {
   const [projects, todos] = await Promise.all([
     run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll()),
     run<Todo[]>([TODOS], 'readonly', (tx) => tx.objectStore(TODOS).getAll())

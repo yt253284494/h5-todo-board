@@ -23,11 +23,11 @@ const xLabels = computed(() =>
     .filter((item) => item.index % 5 === 0)
 )
 
-function xAt(index) {
+function xAt(index: number) {
   return PAD_LEFT + index * stepX.value
 }
 
-function yAt(count) {
+function yAt(count: number) {
   return PAD_TOP + (baseY - PAD_TOP) * (1 - count / maxCount.value)
 }
 

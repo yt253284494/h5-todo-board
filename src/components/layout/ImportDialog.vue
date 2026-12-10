@@ -3,20 +3,20 @@ import { computed, ref } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import { validateImport } from '../../utils/import.ts'
 import { useTodoStore } from '../../stores/todoStore.ts'
+import type { BackupSnapshot, ImportError, ImportSummary } from '../../types/index.ts'
 
-defineProps({
-  open: { type: Boolean, default: false }
-})
-const emit = defineEmits(['close'])
+withDefaults(defineProps<{ open?: boolean }>(), { open: false })
+const emit = defineEmits<{ close: [] }>()
 
 const store = useTodoStore()
-const fileInput = ref(null)
-const stage = ref('select')
+type ImportResult = Awaited<ReturnType<typeof store.importAll>>
+const fileInput = ref<HTMLInputElement | null>(null)
+const stage = ref<'select' | 'error' | 'preview' | 'done'>('select')
 const fileName = ref('')
-const errors = ref([])
-const summary = ref(null)
-const snapshot = ref(null)
-const result = ref(null)
+const errors = ref<ImportError[]>([])
+const summary = ref<ImportSummary | null>(null)
+const snapshot = ref<BackupSnapshot | null>(null)
+const result = ref<ImportResult | null>(null)
 const busy = ref(false)
 const actionError = ref('')
 
@@ -39,8 +39,8 @@ function pickFile() {
   fileInput.value?.click()
 }
 
-async function onFile(event) {
-  const file = event.target.files?.[0]
+async function onFile(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
   if (!file) return
   fileName.value = file.name
   busy.value = true
@@ -55,8 +55,8 @@ async function onFile(event) {
     summary.value = validation.summary
     snapshot.value = validation.snapshot
     stage.value = 'preview'
-  } catch (caught: any) {
-    actionError.value = caught?.message || '读取文件失败'
+  } catch (caught: unknown) {
+    actionError.value = caught instanceof Error ? caught.message : '读取文件失败'
   } finally {
     busy.value = false
   }
@@ -66,10 +66,10 @@ async function confirmImport() {
   busy.value = true
   actionError.value = ''
   try {
-    result.value = await store.importAll(snapshot.value)
+    result.value = await store.importAll(snapshot.value!)
     stage.value = 'done'
-  } catch (caught: any) {
-    actionError.value = caught?.message || '导入失败'
+  } catch (caught: unknown) {
+    actionError.value = caught instanceof Error ? caught.message : '导入失败'
   } finally {
     busy.value = false
   }

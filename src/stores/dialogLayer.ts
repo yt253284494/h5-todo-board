@@ -51,7 +51,12 @@ function unlockScroll() {
   }
 }
 
-export function acquireDialogLayer() {
+export interface DialogLayer {
+  layer: string
+  release(): void
+}
+
+export function acquireDialogLayer(): DialogLayer {
   let index = 0
   while (occupied.has(index)) index += 1
   const slot = Math.min(index, LAYERS.length - 1)

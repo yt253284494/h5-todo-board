@@ -13,18 +13,18 @@ import {
   displayCategory
 } from '../../utils/category.ts'
 import { PRIORITIES, priorityColor, normalizePriority } from '../../utils/priority.ts'
-import type { Priority } from '../../types/index.ts'
+import type { Priority, Todo } from '../../types/index.ts'
 import { nowText } from '../../utils/datetime.ts'
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  projectId: { type: [Number, String], default: null },
-  todo: { type: Object, default: null }
-})
-const emit = defineEmits(['close'])
+const props = withDefaults(defineProps<{
+  open?: boolean
+  projectId?: number | string | null
+  todo?: Todo | null
+}>(), { open: false, projectId: null, todo: null })
+const emit = defineEmits<{ close: [] }>()
 const store = useTodoStore()
 
-const selectedProjectId = ref('')
+const selectedProjectId = ref<string | number>('')
 const title = ref('')
 const notes = ref('')
 const selectedCategory = ref('')
@@ -75,7 +75,7 @@ watch(() => props.open, (open) => {
   selectedProjectId.value = props.projectId ?? source?.projectId ?? store.state.projects[0]?.id ?? ''
 })
 
-function pickCategory(name) {
+function pickCategory(name: string) {
   selectedCategory.value = selectedCategory.value === name ? '' : name
   customCategory.value = ''
   categoryError.value = ''
@@ -98,18 +98,18 @@ async function addNewTag() {
     newTagInput.value = ''
     newTagOpen.value = false
     categoryError.value = ''
-  } catch (caught: any) {
-    categoryError.value = caught.message
+  } catch (caught: unknown) {
+    categoryError.value = caught instanceof Error ? caught.message : '操作失败'
   }
 }
 
-async function removeTag(name) {
+async function removeTag(name: string) {
   try {
     await store.removeCategory(name)
     if (selectedCategory.value === name) selectedCategory.value = ''
     categoryError.value = ''
-  } catch (caught: any) {
-    categoryError.value = caught.message
+  } catch (caught: unknown) {
+    categoryError.value = caught instanceof Error ? caught.message : '操作失败'
   }
 }
 
@@ -130,8 +130,8 @@ async function submit() {
     if (props.todo) await store.editTodo(props.todo.id, payload)
     else await store.addTodo(payload)
     emit('close')
-  } catch (caught: any) {
-    error.value = caught.message
+  } catch (caught: unknown) {
+    error.value = caught instanceof Error ? caught.message : '保存失败'
   } finally {
     saving.value = false
   }

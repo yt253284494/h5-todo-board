@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { acquireDialogLayer } from '../../stores/dialogLayer.ts'
+import type { DialogLayer } from '../../stores/dialogLayer.ts'
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  title: { type: String, default: '' },
-  width: { type: String, default: 'max-w-lg' }
-})
-const emit = defineEmits(['close'])
+const props = withDefaults(defineProps<{
+  open?: boolean
+  title?: string
+  width?: string
+}>(), { open: false, title: '', width: 'max-w-lg' })
+const emit = defineEmits<{ close: [] }>()
 
 const layer = ref('z-50')
-let currentLayer = null
+let currentLayer: DialogLayer | null = null
 
 function releaseLayer() {
   currentLayer?.release()

@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-defineProps({
-  exporting: { type: Boolean, default: false }
-})
-const emit = defineEmits(['add-project', 'add-todo', 'export', 'import'])
+withDefaults(defineProps<{ exporting?: boolean }>(), { exporting: false })
+const emit = defineEmits<{ 'add-project': []; 'add-todo': []; export: []; import: [] }>()
 
 const open = ref(false)
-const root = ref(null)
+const root = ref<HTMLElement | null>(null)
 
-function onPointerDown(event) {
-  if (open.value && !root.value?.contains(event.target)) open.value = false
+function onPointerDown(event: PointerEvent) {
+  if (open.value && !root.value?.contains(event.target as Node | null)) open.value = false
 }
 
 onMounted(() => document.addEventListener('pointerdown', onPointerDown))

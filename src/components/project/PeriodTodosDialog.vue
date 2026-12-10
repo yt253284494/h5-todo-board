@@ -5,7 +5,21 @@ import PriorityBars from '../base/PriorityBars.vue'
 import { categoryColor, displayCategory, UNCATEGORIZED } from '../../utils/category.ts'
 import { PRIORITIES, normalizePriority } from '../../utils/priority.ts'
 import { themeFor, projectInitial } from '../../utils/theme.ts'
-import type { Todo, ProjectView } from '../../types/index.ts'
+import type { Todo, ProjectView, Priority } from '../../types/index.ts'
+
+type AggMode = 'priority' | 'category'
+interface AggChild {
+  key: string
+  label: string
+  priority?: Priority
+  category?: string
+  items: Todo[]
+}
+interface ProjectGroup {
+  key: number | string
+  project: ProjectView | null
+  children: AggChild[]
+}
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -21,23 +35,23 @@ const title = computed(() => (isDone.value ? '已完成待办' : '剩余待办')
 const list = computed(() => props.todos.filter((todo) => Boolean(todo.isDone) === isDone.value))
 
 // 项目内的聚合方式，默认优先级；每次打开弹窗复位
-const AGG_MODES = [
+const AGG_MODES: Array<{ key: AggMode; label: string }> = [
   { key: 'priority', label: '优先级' },
   { key: 'category', label: '标签' }
 ]
-const aggMode = ref('priority')
+const aggMode = ref<AggMode>('priority')
 watch(() => props.open, (open) => { if (open) aggMode.value = 'priority' })
 
-const grouped = computed(() => {
-  const buckets = new Map()
+const grouped = computed<ProjectGroup[]>(() => {
+  const buckets = new Map<number | string, Todo[]>()
   for (const todo of list.value) {
     const hasProject = todo.projectId != null && Number.isFinite(Number(todo.projectId))
     const key = hasProject ? Number(todo.projectId) : 'none'
     if (!buckets.has(key)) buckets.set(key, [])
-    buckets.get(key).push(todo)
+    buckets.get(key)!.push(todo)
   }
 
-  const sortItems = (items) =>
+  const sortItems = (items: Todo[]): Todo[] =>
     [...items].sort((a, b) => {
       const field = isDone.value ? 'completedAt' : 'plannedEnd'
       return (
@@ -46,27 +60,27 @@ const grouped = computed(() => {
     })
 
   // 项目内聚合：优先级按固定等级顺序，标签按名称排序且未分类置末
-  const groupByPriority = (items) => {
-    const byPriority = new Map()
+  const groupByPriority = (items: Todo[]): AggChild[] => {
+    const byPriority = new Map<Priority, Todo[]>()
     for (const todo of items) {
       const key = normalizePriority(todo.priority)
       if (!byPriority.has(key)) byPriority.set(key, [])
-      byPriority.get(key).push(todo)
+      byPriority.get(key)!.push(todo)
     }
     return PRIORITIES.filter((item) => byPriority.has(item.key)).map((item) => ({
       key: item.key,
       label: item.label,
       priority: item.key,
-      items: sortItems(byPriority.get(item.key))
+      items: sortItems(byPriority.get(item.key)!)
     }))
   }
 
-  const groupByCategory = (items) => {
-    const byCategory = new Map()
+  const groupByCategory = (items: Todo[]): AggChild[] => {
+    const byCategory = new Map<string, Todo[]>()
     for (const todo of items) {
       const key = String(todo.category || '').trim() || UNCATEGORIZED
       if (!byCategory.has(key)) byCategory.set(key, [])
-      byCategory.get(key).push(todo)
+      byCategory.get(key)!.push(todo)
     }
     return [...byCategory.entries()]
       .sort(([a], [b]) => {
@@ -78,7 +92,7 @@ const grouped = computed(() => {
   }
 
   const split = aggMode.value === 'category' ? groupByCategory : groupByPriority
-  const result = []
+  const result: ProjectGroup[] = []
   for (const project of props.projects) {
     const items = buckets.get(Number(project.id))
     if (items?.length) result.push({ key: project.id, project, children: split(items) })

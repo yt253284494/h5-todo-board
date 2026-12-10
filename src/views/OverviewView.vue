@@ -7,22 +7,23 @@ import PeriodSwitcher from '../components/base/PeriodSwitcher.vue'
 import { useTodoStore } from '../stores/todoStore.ts'
 import { useUiStore } from '../stores/uiStore.ts'
 import { usePeriodStats } from '../stores/usePeriodStats.ts'
+import type { ProjectView, Todo } from '../types/index.ts'
 
 const store = useTodoStore()
 const ui = useUiStore()
 const period = usePeriodStats()
 
-const activeProject = ref(null)
+const activeProject = ref<ProjectView | null>(null)
 const projectDialogOpen = ref(false)
 const periodTodosMode = ref<'done' | 'remaining'>('done')
 const periodTodosOpen = ref(false)
 const error = ref('')
-const dragId = ref(null)
-const overId = ref(null)
-const touchDragId = ref(null)
-const touchOverId = ref(null)
-let touchGhost = null
-let touchOffset = { x: 0, y: 0 }
+const dragId = ref<number | string | null>(null)
+const overId = ref<number | string | null>(null)
+const touchDragId = ref<number | string | null>(null)
+const touchOverId = ref<number | string | null>(null)
+let touchGhost: HTMLElement | null = null
+let touchOffset: { x: number; y: number } = { x: 0, y: 0 }
 
 onMounted(() => {
   store.loadProjects()
@@ -32,46 +33,48 @@ onMounted(() => {
 // 待办变更后刷新周期统计缓存
 watch(() => store.state.revision, () => period.load())
 
-function openProject(project) {
+function openProject(project: ProjectView) {
   activeProject.value = project
   projectDialogOpen.value = true
 }
 
-function openPeriodTodos(mode) {
+function openPeriodTodos(mode: 'done' | 'remaining') {
   periodTodosMode.value = mode
   periodTodosOpen.value = true
 }
 
-function editProject(project) {
+function editProject(project: ProjectView) {
   ui.openEditProject(project)
 }
 
-function editTodo(todo) {
+function editTodo(todo: Todo) {
   ui.openEditTodo(todo)
 }
 
-function openAddTodo(projectId) {
-  ui.openAddTodo(projectId)
+function openAddTodo(projectId: number | string | null) {
+  ui.openAddTodo(Number(projectId) || null)
 }
 
-async function deleteProject(project) {
+async function deleteProject(project: ProjectView) {
   if (!project) return
   error.value = ''
   try {
     await store.removeProject(project.id)
     projectDialogOpen.value = false
-  } catch (caught: any) {
-    error.value = caught.message
+  } catch (caught: unknown) {
+    error.value = caught instanceof Error ? caught.message : '删除失败'
   }
 }
 
-function onDragStart(project, event) {
+function onDragStart(project: ProjectView, event: DragEvent) {
   dragId.value = project.id
-  event.dataTransfer.effectAllowed = 'move'
-  event.dataTransfer.setData('text/plain', String(project.id))
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(project.id))
+  }
 }
 
-function onDragOver(project) {
+function onDragOver(project: ProjectView) {
   overId.value = dragId.value && dragId.value !== project.id ? project.id : null
 }
 
@@ -80,7 +83,7 @@ function onDragEnd() {
   overId.value = null
 }
 
-async function reorderProjects(sourceId, targetId) {
+async function reorderProjects(sourceId: number | string | null, targetId: number | string | null) {
   if (sourceId == null || targetId == null) return
   const ids = store.state.projects.map((project) => project.id)
   // dataset.projectId 是字符串，project.id 是数字，统一按数字比较
@@ -91,19 +94,19 @@ async function reorderProjects(sourceId, targetId) {
   error.value = ''
   try {
     await store.reorderProjects(ids)
-  } catch (caught: any) {
-    error.value = caught.message
+  } catch (caught: unknown) {
+    error.value = caught instanceof Error ? caught.message : '排序失败'
     await store.loadProjects(true)
   }
 }
 
-async function onDrop(target) {
+async function onDrop(target: ProjectView) {
   const sourceId = dragId.value
   onDragEnd()
   await reorderProjects(sourceId, target.id)
 }
 
-function onTouchDragStart(event, sourceId) {
+function onTouchDragStart(event: TouchEvent, sourceId: number | string) {
   const touch = event.touches[0]
   if (!touch) return
   touchDragId.value = sourceId
@@ -127,7 +130,7 @@ function onTouchDragStart(event, sourceId) {
   touchGhost = ghost
 }
 
-function onTouchDragMove(event) {
+function onTouchDragMove(event: TouchEvent) {
   if (!touchDragId.value) return
   const touch = event.touches[0]
   if (!touch) return

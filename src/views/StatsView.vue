@@ -14,7 +14,7 @@ const selectedItems = computed(() => stats.completionsByDate.value.get(selectedD
 
 onMounted(() => stats.load())
 
-function openDate(date) {
+function openDate(date: string) {
   selectedDate.value = date
   detailOpen.value = true
 }

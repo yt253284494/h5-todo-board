@@ -144,7 +144,7 @@ async function toggle(todo: Todo, event: Event) {
   pendingComplete.value = todo
 }
 
-async function confirmComplete(completedAt) {
+async function confirmComplete(completedAt: string) {
   if (!pendingComplete.value || completeBusy.value) return
   completeBusy.value = true
   error.value = ''
