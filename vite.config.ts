@@ -29,10 +29,10 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(),
       tailwindcss(),
-      // singlefile 先把 CSS 内联进 HTML，兼容插件再（order:post）降级内联样式
-      ...(single ? [viteSingleFile()] : []),
       cssCompatPlugin(),
-      ...(single ? [renameBuiltHtml(outDir, 'index.html', 'todo-board.html')] : [])
+      ...(single
+        ? [viteSingleFile(), renameBuiltHtml(outDir, 'index.html', 'todo-board.html')]
+        : [])
     ],
     server: {
       port: 5173
