@@ -13,6 +13,7 @@ import {
   displayCategory
 } from '../../utils/category.ts'
 import { PRIORITIES, priorityColor, normalizePriority } from '../../utils/priority.ts'
+import type { Priority } from '../../types/index.ts'
 import { nowText } from '../../utils/datetime.ts'
 
 const props = defineProps({
@@ -32,7 +33,7 @@ const newTagOpen = ref(false)
 const newTagInput = ref('')
 const newTagColor = ref(CUSTOM_COLOR_KEYS[0])
 const categoryError = ref('')
-const selectedPriority = ref('medium')
+const selectedPriority = ref<Priority>('medium')
 const plannedStart = ref('')
 const plannedEnd = ref('')
 const error = ref('')

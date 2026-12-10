@@ -2,24 +2,26 @@ import { computed, ref } from 'vue'
 import { getMonthStats } from '../data/local.ts'
 import { categoryColor, displayCategory } from '../utils/category.ts'
 import { PRIORITIES, normalizePriority, priorityColor } from '../utils/priority.ts'
+import type { CalendarDay, CompletionItem, Priority } from '../types/index.ts'
 
 export function useMonthStats() {
   const today = new Date()
   const year = ref(today.getFullYear())
   const month = ref(today.getMonth() + 1)
-  const days = ref<any[]>([])
-  const completions = ref<any[]>([])
+  const days = ref<CalendarDay[]>([])
+  const completions = ref<CompletionItem[]>([])
   const loading = ref(false)
   const error = ref('')
 
   // 一次遍历同时汇总按日期分组、类别分布、优先级分布与活跃天数。
   const summary = computed(() => {
-    const byDate = new Map()
-    const categoryCounts = new Map()
-    const priorityCounts = new Map()
+    const byDate = new Map<string, CompletionItem[]>()
+    const categoryCounts = new Map<string, number>()
+    const priorityCounts = new Map<Priority, number>()
     for (const item of completions.value) {
-      if (!byDate.has(item.date)) byDate.set(item.date, [])
-      byDate.get(item.date).push(item)
+      const bucket = byDate.get(item.date)
+      if (bucket) bucket.push(item)
+      else byDate.set(item.date, [item])
       const name = displayCategory(item.category)
       categoryCounts.set(name, (categoryCounts.get(name) ?? 0) + 1)
       const key = normalizePriority(item.priority)
@@ -37,7 +39,7 @@ export function useMonthStats() {
         .map((item) => ({
           key: item.key,
           name: item.label,
-          count: priorityCounts.get(item.key),
+          count: priorityCounts.get(item.key) ?? 0,
           color: priorityColor(item.key)
         }))
     }
@@ -56,14 +58,14 @@ export function useMonthStats() {
       const data = await getMonthStats(year.value, month.value)
       days.value = data.days
       completions.value = data.completions
-    } catch (caught: any) {
-      error.value = caught.message
+    } catch (caught: unknown) {
+      error.value = caught instanceof Error ? caught.message : String(caught)
     } finally {
       loading.value = false
     }
   }
 
-  function shift(delta) {
+  function shift(delta: number) {
     const absolute = year.value * 12 + (month.value - 1) + delta
     year.value = Math.floor(absolute / 12)
     month.value = ((absolute % 12) + 12) % 12 + 1

@@ -3,7 +3,7 @@ import type { ColorKey } from '../types/index.ts'
 // 颜色只存 key，前端映射为字面量 Tailwind 类，避免任何内联样式
 // 项目色按色相环分散（红/橙/琥珀/绿/青/蓝/紫），相邻色相差距大、彼此易区分
 // 维度区分靠形状：项目方块字母、类别圆点、优先级信号格，不依赖色系分区
-export const COLOR_KEYS = ['rose', 'orange', 'amber', 'emerald', 'cyan', 'blue', 'violet']
+export const COLOR_KEYS: ColorKey[] = ['rose', 'orange', 'amber', 'emerald', 'cyan', 'blue', 'violet']
 
 const PALETTE = {
   blue: { label: '蓝', dot: 'bg-blue-500', soft: 'bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-200' },
@@ -23,9 +23,12 @@ const PALETTE = {
 }
 
 // 导入校验用：含全部历史颜色，避免旧备份被拒绝
-export const ALL_COLOR_KEYS = Object.keys(PALETTE)
+export const ALL_COLOR_KEYS: ColorKey[] = Object.keys(PALETTE) as ColorKey[]
 
-export const themeFor = (key: string) => PALETTE[key] ?? PALETTE.rose
+type PaletteKey = keyof typeof PALETTE
+
+export const themeFor = (key: string) =>
+  PALETTE[key as PaletteKey] ?? PALETTE.rose
 
 // 项目方块字母：中文取首字，英文/数字取首字母，空名兜底为「项」
 export function projectInitial(name: unknown): string {

@@ -1,7 +1,7 @@
 import type { Priority } from '../types/index.ts'
 
 // 待办优先级：只存 key，映射为字面量 Tailwind 类，避免内联样式
-export const PRIORITIES = [
+export const PRIORITIES: Array<{ key: Priority; label: string; rank: number }> = [
   { key: 'urgent', label: '紧急', rank: 0 },
   { key: 'high', label: '高', rank: 1 },
   { key: 'medium', label: '中', rank: 2 },

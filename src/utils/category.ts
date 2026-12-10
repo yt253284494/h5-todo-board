@@ -1,8 +1,11 @@
 import type { Category, ColorKey } from '../types/index.ts'
 
+// PALETTE 的键即合法标签色；避免 string 索引丢失类型
+type PaletteKey = keyof typeof PALETTE
+
 // 类别颜色只存 key，映射为字面量 Tailwind 类，避免任何内联样式
 // 预设类别用冷色系；靠「圆点」形状与优先级信号格、项目方块字母区分维度，不依赖色系分区
-export const PRESET_CATEGORIES = [
+export const PRESET_CATEGORIES: Array<{ name: string; color: ColorKey }> = [
   { name: '运维', color: 'indigo' },
   { name: '开发', color: 'blue' },
   { name: '文档', color: 'cyan' },
@@ -13,11 +16,11 @@ export const PRESET_CATEGORIES = [
 export const UNCATEGORIZED = '未分类'
 
 // 自定义标签可选色板：色相分散（红/橙/黄/绿/青/蓝/紫/品红），相邻颜色一眼可分
-export const CUSTOM_COLOR_KEYS = ['rose', 'orange', 'amber', 'emerald', 'cyan', 'blue', 'violet', 'fuchsia']
+export const CUSTOM_COLOR_KEYS: ColorKey[] = ['rose', 'orange', 'amber', 'emerald', 'cyan', 'blue', 'violet', 'fuchsia']
 
 // 用户为自定义标签选的颜色，由 store 加载标签时注册；未注册时按名称 hash 取稳定色
 const CUSTOM_COLOR_SET = new Set(CUSTOM_COLOR_KEYS)
-const customColors = new Map<string, string>()
+const customColors = new Map<string, ColorKey>()
 
 const PALETTE = {
   slate: { dot: 'bg-slate-400', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ring-slate-200 dark:ring-slate-600', text: 'text-slate-500 dark:text-slate-300' },
@@ -37,11 +40,15 @@ const PALETTE = {
 }
 
 // 校验用：全部合法类别色（含预设色与历史色）
-export const CATEGORY_COLOR_KEYS = Object.keys(PALETTE)
+export const CATEGORY_COLOR_KEYS: ColorKey[] = Object.keys(PALETTE) as ColorKey[]
 // 供颜色选择器直接渲染，避免把颜色 key 当标签名传给 categoryColor
-export const CUSTOM_COLOR_PALETTE = CUSTOM_COLOR_KEYS.map((key) => ({ key, dot: PALETTE[key].dot }))
+export const CUSTOM_COLOR_PALETTE = CUSTOM_COLOR_KEYS.map((key) => ({ key, dot: PALETTE[key as PaletteKey].dot }))
 
-const PRESET_COLOR = new Map(PRESET_CATEGORIES.map((item) => [item.name, item.color]))
+function isPaletteKey(key: string): key is PaletteKey {
+  return Object.hasOwn(PALETTE, key)
+}
+
+const PRESET_COLOR = new Map<string, ColorKey>(PRESET_CATEGORIES.map((item) => [item.name, item.color]))
 
 function hash(text: string): number {
   let result = 0
@@ -58,7 +65,7 @@ export function displayCategory(value: unknown): string {
 }
 
 // 未指定颜色时，按名称 hash 取稳定冷色
-export function defaultCategoryColor(name: unknown): string {
+export function defaultCategoryColor(name: unknown): ColorKey {
   return CUSTOM_COLOR_KEYS[hash(String(name ?? '')) % CUSTOM_COLOR_KEYS.length]
 }
 
@@ -66,7 +73,7 @@ export function defaultCategoryColor(name: unknown): string {
 export function setCustomCategoryColors(categories: Category[] | null | undefined): void {
   customColors.clear()
   for (const item of categories ?? []) {
-    if (!item?.name || !Object.hasOwn(PALETTE, item.color)) continue
+    if (!item?.name || !isPaletteKey(item.color)) continue
     customColors.set(item.name, item.color)
   }
 }
@@ -75,5 +82,5 @@ export function categoryColor(value: unknown) {
   const name = normalizeCategory(value)
   if (!name || name === UNCATEGORIZED) return PALETTE.slate
   const color = customColors.get(name) ?? PRESET_COLOR.get(name) ?? defaultCategoryColor(name)
-  return PALETTE[color] ?? PALETTE.slate
+  return isPaletteKey(color) ? PALETTE[color] : PALETTE.slate
 }

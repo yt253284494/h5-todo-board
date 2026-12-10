@@ -1,11 +1,12 @@
 import { computed, ref } from 'vue'
 import { getGanttData } from '../data/local.ts'
+import type { GanttData } from '../types/index.ts'
 
 export function useGantt() {
   const today = new Date()
   const year = ref(today.getFullYear())
   const month = ref(today.getMonth() + 1)
-  const data = ref({
+  const data = ref<GanttData>({
     year: year.value,
     month: month.value,
     daysInMonth: new Date(year.value, month.value, 0).getDate(),
@@ -30,14 +31,14 @@ export function useGantt() {
     error.value = ''
     try {
       data.value = await getGanttData(year.value, month.value)
-    } catch (caught: any) {
-      error.value = caught.message
+    } catch (caught: unknown) {
+      error.value = caught instanceof Error ? caught.message : String(caught)
     } finally {
       loading.value = false
     }
   }
 
-  function shift(delta) {
+  function shift(delta: number) {
     const absolute = year.value * 12 + (month.value - 1) + delta
     year.value = Math.floor(absolute / 12)
     month.value = ((absolute % 12) + 12) % 12 + 1

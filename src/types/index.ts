@@ -95,9 +95,63 @@ export interface PeriodRange {
 // 总览周期明细弹窗的项目内聚合维度
 export type AggregateMode = 'priority' | 'category'
 
-// 统计页：某天完成项（含所属项目名）
-export interface CompletionItem extends Todo {
+// 数据层新增/更新入参：可选字段由 data 层清洗并补默认值
+export interface ProjectInput {
+  name: string
+  description?: string
+  colorKey?: ColorKey
+}
+
+export interface TodoInput {
+  projectId: number | string
+  title: string
+  notes?: string
+  category?: string
+  priority: Priority
+  plannedStart: string
+  plannedEnd: string
+}
+
+// 统计图表的甘特数据（按项目分组，条形区间为计划或完成时间）
+export interface GanttTodo {
+  id?: number
+  title: string
+  projectId: number
+  category: string
+  priority: Priority
+  isDone: boolean
+  plannedStart: string
+  plannedEnd: string
+  completedAt: string
+}
+
+export interface GanttGroup {
+  id: number
+  name: string
+  colorKey: ColorKey
+  todos: GanttTodo[]
+}
+
+export interface GanttData {
+  year: number
+  month: number
+  daysInMonth: number
+  prefix: string
+  groups: GanttGroup[]
+}
+
+// 统计页：某天完成项（含所属项目名），字段与 getMonthStats 输出一致
+export interface CompletionItem {
+  id?: number
+  title: string
+  category: string
+  priority: Priority
+  plannedStart: string
+  plannedEnd: string
+  projectId: number
   projectName: string
+  date: string
+  completedAt: string
 }
 
 // 统计页：日历格子
@@ -113,4 +167,11 @@ export interface CalendarDay {
 export interface DayCount {
   date: string
   count: number
+}
+
+export interface MonthStatsData {
+  year: number
+  month: number
+  days: CalendarDay[]
+  completions: CompletionItem[]
 }

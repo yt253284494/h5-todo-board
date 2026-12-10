@@ -17,14 +17,14 @@ const LAYERS = [
   'z-160'
 ]
 
-const occupied = new Set()
+const occupied = new Set<number>()
 
 // 滚动穿透防护：弹窗打开期间锁定页面滚动，多层弹窗用引用计数，全部关闭后恢复。
 let scrollLocks = 0
 let savedOverflow = ''
 let touchBlockerAttached = false
 
-function onTouchMove(event) {
+function onTouchMove(event: TouchEvent) {
   // 触摸点在弹窗内容区内时允许滚动，否则阻止，避免遮罩/页面被带动
   const target = event.target
   const inDialog = target instanceof Element && target.closest('[role="dialog"]')
