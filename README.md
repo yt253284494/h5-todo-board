@@ -34,6 +34,34 @@ One web page with everything baked in. No installation, no internet, nothing to 
 - **Built-in guide** — a short in-app walkthrough, so you never need to hunt for documentation.
 - **Fully responsive** — works on a phone as well as a desktop, including touch-and-drag sorting.
 
+## A quick visual tour
+
+The screenshots below use sample data so you can see what each screen looks like before opening the file.
+
+**Overview** — This is where you start. Switch between weeks and months at the top, flip to any period, and click the completed / remaining counts to see the tasks behind them. Each card is a project.
+
+![Overview: project cards and completed / remaining counts](docs/images/overview.png)
+
+**Period details** — Clicking a count opens the actual tasks for that period, grouped by project. Each entry can be edited on the spot.
+
+![Period tasks grouped by project](docs/images/period-detail.png)
+
+**Stats** — See completions day by day for the month, along with category and priority breakdowns. Click a day on the calendar to read what was finished then.
+
+![Completion stats: category, priority, and calendar](docs/images/stats.png)
+
+**Gantt** — Tasks sit on a timeline grouped by project. Each bar runs from planned start to planned end, or stops at the completion time for finished work.
+
+![Gantt chart: task timeline grouped by project](docs/images/gantt.png)
+
+**Dark mode** — One click in the top-right corner turns every screen dark.
+
+![Overview in dark mode](docs/images/dark-overview.png)
+
+**On a phone** — The same file works in a mobile browser. The layout tightens up, the period switch stays readable, and cards still support touch-and-drag sorting.
+
+![Overview on a phone](docs/images/mobile-overview.png)
+
 ## The four views
 
 The top bar has four tabs, each doing one job:
