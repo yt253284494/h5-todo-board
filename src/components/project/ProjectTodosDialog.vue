@@ -4,10 +4,12 @@ import BaseDialog from '../base/BaseDialog.vue'
 import ConfirmDialog from '../base/ConfirmDialog.vue'
 import CompletionTimeDialog from '../todo/CompletionTimeDialog.vue'
 import TodoItemRow from '../todo/TodoItemRow.vue'
-import PeriodSwitcher from '../base/PeriodSwitcher.vue'
+import PriorityBars from '../base/PriorityBars.vue'
 import { listProjectTodos } from '../../data/local.js'
 import { useTodoStore } from '../../stores/todoStore.js'
-import { groupTodosByPeriod, shiftPeriod, todayAnchor, periodRange } from '../../utils/period.js'
+import { groupTodosByPeriod, shiftPeriod, todayAnchor, periodRange, PERIOD_DIMS } from '../../utils/period.js'
+import { PRIORITIES, priorityLabel } from '../../utils/priority.js'
+import { categoryColor, UNCATEGORIZED } from '../../utils/category.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -28,8 +30,47 @@ const completeBusy = ref(false)
 
 const pendingTodos = computed(() => todos.value.filter((todo) => !todo.isDone))
 const doneTodos = computed(() => todos.value.filter((todo) => todo.isDone))
-// 详情分组使用独立维度，不与总览/项目卡片耦合
+// 一级维度：时间（周/月），由项目详情独立控制，不与总览耦合
 const doneDimension = ref('week')
+// 二级维度：在时间分组内再按标签/优先级聚合，默认按标签
+const SUB_GROUPS = [
+  { key: 'category', label: '标签' },
+  { key: 'priority', label: '优先级' }
+]
+const subGroup = ref('category')
+
+function groupByPriority(items) {
+  const buckets = new Map()
+  for (const todo of items) {
+    const key = String(todo.priority || 'medium')
+    if (!buckets.has(key)) buckets.set(key, [])
+    buckets.get(key).push(todo)
+  }
+  // 按紧急 → 低固定顺序，只显示有内容的分组
+  return PRIORITIES.filter((item) => buckets.has(item.key)).map((item) => ({
+    key: item.key,
+    label: item.label,
+    priority: item.key,
+    items: buckets.get(item.key)
+  }))
+}
+
+function groupByCategory(items) {
+  const buckets = new Map()
+  for (const todo of items) {
+    const key = String(todo.category || '').trim() || UNCATEGORIZED
+    if (!buckets.has(key)) buckets.set(key, [])
+    buckets.get(key).push(todo)
+  }
+  // 未分类固定排在最后，其余按名称排序
+  return [...buckets.entries()]
+    .sort(([a], [b]) => {
+      if (a === UNCATEGORIZED) return 1
+      if (b === UNCATEGORIZED) return -1
+      return a.localeCompare(b, 'zh-CN')
+    })
+    .map(([key, groupItems]) => ({ key, label: key, category: key, items: groupItems }))
+}
 
 // 已完成列表按自然月分批展示：默认最近 3 个月，每次「加载更多」往前追溯 3 个月
 const doneMonths = ref(3)
@@ -47,8 +88,20 @@ const hasMoreDone = computed(() => {
 function loadMoreDone() {
   doneMonths.value += 3
 }
-// 已完成待办按所选周期维度（周/月）的完成时间分组
-const doneGroups = computed(() => groupTodosByPeriod(visibleDoneTodos.value, doneDimension.value))
+
+// 先按时间（周/月）分组，再在每个时间组内按次级维度细分。
+// 未完成待办没有完成时间，按预计完成时间（plannedEnd）归入时间组。
+function buildTimeGroups(items, dateField) {
+  const timeGroups = groupTodosByPeriod(items, doneDimension.value, dateField)
+  const split = subGroup.value === 'priority' ? groupByPriority : groupByCategory
+  return timeGroups.map((group) => ({
+    ...group,
+    children: split(group.items)
+  }))
+}
+
+const pendingGroups = computed(() => buildTimeGroups(pendingTodos.value, 'plannedEnd'))
+const doneGroups = computed(() => buildTimeGroups(visibleDoneTodos.value, 'completedAt'))
 
 async function load() {
   if (!props.project?.id) return
@@ -141,7 +194,7 @@ function confirmDeleteProject() {
           type="button"
           class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3 py-1.5 text-xs font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500"
           @click="emit('add-todo', project?.id)"
-        >为该项目添加待办</button>
+        >添加待办</button>
       </div>
     </div>
 
@@ -149,49 +202,102 @@ function confirmDeleteProject() {
     <p v-else-if="error" class="rounded-lg bg-rose-50 dark:bg-rose-500/20 px-3 py-2 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
     <div v-else-if="!todos.length" class="flex flex-col items-center gap-3 py-12 text-center">
       <p class="text-sm font-medium text-slate-700 dark:text-slate-300">这个项目还没有待办</p>
-      <p class="text-xs text-slate-400 dark:text-slate-400">添加第一条待办后，就可以在这里勾选完成</p>
       <button type="button" class="mt-1 text-sm font-medium text-blue-600 dark:text-blue-300 hover:text-blue-700 dark:hover:text-blue-200" @click="emit('add-todo', project?.id)">添加第一条待办</button>
     </div>
 
     <template v-else>
-      <ul v-if="pendingTodos.length" class="divide-y divide-slate-100 dark:divide-slate-700">
-        <TodoItemRow
-          v-for="todo in pendingTodos"
-          :key="todo.id"
-          :todo="todo"
-          @toggle="toggle(todo, $event)"
-          @edit="emit('edit-todo', todo)"
-          @remove="pendingTodo = todo"
-          @edit-time="pendingComplete = todo"
-        />
-      </ul>
-      <p v-else class="py-6 text-center text-sm text-slate-400 dark:text-slate-400">暂无未完成待办</p>
-
-      <div v-if="showDone && doneGroups.length" class="mt-6 space-y-4">
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-xs text-slate-500 dark:text-slate-300">按完成时间分组</span>
-          <PeriodSwitcher
-            dimension-only
-            :dimension="doneDimension"
-            @update:dimension="doneDimension = $event"
-          />
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 px-3 py-2">
+        <div class="flex items-center gap-2">
+          <span class="shrink-0 text-xs text-slate-400 dark:text-slate-400">时间</span>
+          <div class="inline-flex overflow-hidden rounded-lg bg-white dark:bg-slate-900 p-0.5">
+            <button
+              v-for="item in PERIOD_DIMS"
+              :key="item.key"
+              type="button"
+              :aria-pressed="doneDimension === item.key"
+              :class="[
+                'rounded-md px-2 py-1 text-xs font-medium transition-colors',
+                doneDimension === item.key
+                  ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
+              ]"
+              @click="doneDimension = item.key"
+            >{{ item.label }}</button>
+          </div>
         </div>
-        <div v-for="group in doneGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 ring-1 ring-slate-100 dark:ring-slate-700">
+        <div class="flex items-center gap-2">
+          <div class="inline-flex overflow-hidden rounded-lg bg-white dark:bg-slate-900 p-0.5">
+            <button
+              v-for="item in SUB_GROUPS"
+              :key="item.key"
+              type="button"
+              :aria-pressed="subGroup === item.key"
+              :class="[
+                'rounded-md px-2 py-1 text-xs font-medium transition-colors',
+                subGroup === item.key
+                  ? 'bg-slate-900 dark:bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
+              ]"
+              @click="subGroup = item.key"
+            >{{ item.label }}</button>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="pendingTodos.length" class="space-y-3">
+        <div v-for="group in pendingGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 ring-1 ring-slate-100 dark:ring-slate-700">
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 px-4 py-2.5">
             <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ group.label }}</span>
             <span class="text-xs text-slate-400 dark:text-slate-400">{{ group.items.length }} 项</span>
           </div>
-          <ul class="divide-y divide-slate-100 dark:divide-slate-700 px-4">
-            <TodoItemRow
-              v-for="todo in group.items"
-              :key="todo.id"
-              :todo="todo"
-              @toggle="toggle(todo, $event)"
-              @edit="emit('edit-todo', todo)"
-              @remove="pendingTodo = todo"
-              @edit-time="pendingComplete = todo"
-            />
-          </ul>
+          <div v-for="child in group.children" :key="child.key" class="border-b border-slate-100 last:border-b-0 dark:border-slate-700">
+            <div class="flex items-center gap-2 bg-slate-100/60 dark:bg-slate-800/80 px-4 py-1.5">
+              <PriorityBars v-if="child.priority" :priority="child.priority" />
+              <span v-else-if="child.category" :class="['h-2 w-2 rounded-full', categoryColor(child.category).dot]"></span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-300">{{ child.label }}</span>
+              <span class="text-xs text-slate-400 dark:text-slate-400">{{ child.items.length }}</span>
+            </div>
+            <ul class="divide-y divide-slate-100 dark:divide-slate-700 px-4">
+              <TodoItemRow
+                v-for="todo in child.items"
+                :key="todo.id"
+                :todo="todo"
+                @toggle="toggle(todo, $event)"
+                @edit="emit('edit-todo', todo)"
+                @remove="pendingTodo = todo"
+                @edit-time="pendingComplete = todo"
+              />
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p v-else class="py-6 text-center text-sm text-slate-400 dark:text-slate-400">暂无未完成待办</p>
+
+      <div v-if="showDone && doneGroups.length" class="mt-6 space-y-4">
+        <div v-for="group in doneGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 ring-1 ring-slate-100 dark:ring-slate-700">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 px-4 py-2.5">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ group.label }} · 已完成</span>
+            <span class="text-xs text-slate-400 dark:text-slate-400">{{ group.items.length }} 项</span>
+          </div>
+          <div v-for="child in group.children" :key="child.key" class="border-b border-slate-100 last:border-b-0 dark:border-slate-700">
+            <div class="flex items-center gap-2 bg-slate-100/60 dark:bg-slate-800/80 px-4 py-1.5">
+              <PriorityBars v-if="child.priority" :priority="child.priority" />
+              <span v-else-if="child.category" :class="['h-2 w-2 rounded-full', categoryColor(child.category).dot]"></span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-300">{{ child.label }}</span>
+              <span class="text-xs text-slate-400 dark:text-slate-400">{{ child.items.length }}</span>
+            </div>
+            <ul class="divide-y divide-slate-100 dark:divide-slate-700 px-4">
+              <TodoItemRow
+                v-for="todo in child.items"
+                :key="todo.id"
+                :todo="todo"
+                @toggle="toggle(todo, $event)"
+                @edit="emit('edit-todo', todo)"
+                @remove="pendingTodo = todo"
+                @edit-time="pendingComplete = todo"
+              />
+            </ul>
+          </div>
         </div>
         <button
           v-if="hasMoreDone"
