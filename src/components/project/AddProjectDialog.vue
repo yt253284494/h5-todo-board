@@ -3,17 +3,18 @@ import { ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import { useTodoStore } from '../../stores/todoStore.ts'
 import { COLOR_KEYS, themeFor } from '../../utils/theme.ts'
+import type { ColorKey, ProjectView } from '../../types/index.ts'
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  project: { type: Object, default: null }
-})
-const emit = defineEmits(['close'])
+const props = withDefaults(defineProps<{
+  open?: boolean
+  project?: ProjectView | null
+}>(), { open: false, project: null })
+const emit = defineEmits<{ close: [] }>()
 const store = useTodoStore()
 
 const name = ref('')
 const description = ref('')
-const colorKey = ref(COLOR_KEYS[0])
+const colorKey = ref<ColorKey>(COLOR_KEYS[0])
 const error = ref('')
 const saving = ref(false)
 

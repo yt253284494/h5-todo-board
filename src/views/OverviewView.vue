@@ -51,8 +51,8 @@ function editTodo(todo: Todo) {
   ui.openEditTodo(todo)
 }
 
-function openAddTodo(projectId: number | string | null) {
-  ui.openAddTodo(Number(projectId) || null)
+function openAddTodo(projectId?: number) {
+  ui.openAddTodo(projectId ?? null)
 }
 
 async function deleteProject(project: ProjectView) {

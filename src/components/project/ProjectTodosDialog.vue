@@ -23,9 +23,9 @@ const todos = ref<Todo[]>([])
 const loading = ref(false)
 const error = ref('')
 const showDone = ref(false)
-const pendingTodo = ref(null)
-const pendingProject = ref(null)
-const pendingComplete = ref(null)
+const pendingTodo = ref<Todo | null>(null)
+const pendingProject = ref<ProjectView | null>(null)
+const pendingComplete = ref<Todo | null>(null)
 const confirmBusy = ref(false)
 const completeBusy = ref(false)
 
@@ -34,34 +34,34 @@ const doneTodos = computed(() => todos.value.filter((todo) => todo.isDone))
 // 一级维度：时间（周/月），由项目详情独立控制，不与总览耦合
 const doneDimension = ref<PeriodDim>('week')
 // 二级维度：在时间分组内再按标签/优先级聚合，默认按标签
-const SUB_GROUPS = [
+const SUB_GROUPS: Array<{ key: 'category' | 'priority'; label: string }> = [
   { key: 'category', label: '标签' },
   { key: 'priority', label: '优先级' }
 ]
-const subGroup = ref('category')
+const subGroup = ref<'category' | 'priority'>('category')
 
 function groupByPriority(items: Todo[]): Array<{ key: string; label: string; priority?: string; category?: string; items: Todo[] }> {
-  const buckets = new Map()
+  const buckets = new Map<string, Todo[]>()
   for (const todo of items) {
     const key = String(todo.priority || 'medium')
     if (!buckets.has(key)) buckets.set(key, [])
-    buckets.get(key).push(todo)
+    buckets.get(key)!.push(todo)
   }
   // 按紧急 → 低固定顺序，只显示有内容的分组
   return PRIORITIES.filter((item) => buckets.has(item.key)).map((item) => ({
     key: item.key,
     label: item.label,
     priority: item.key,
-    items: buckets.get(item.key)
+    items: buckets.get(item.key)!
   }))
 }
 
 function groupByCategory(items: Todo[]): Array<{ key: string; label: string; priority?: string; category?: string; items: Todo[] }> {
-  const buckets = new Map()
+  const buckets = new Map<string, Todo[]>()
   for (const todo of items) {
     const key = String(todo.category || '').trim() || UNCATEGORIZED
     if (!buckets.has(key)) buckets.set(key, [])
-    buckets.get(key).push(todo)
+    buckets.get(key)!.push(todo)
   }
   // 未分类固定排在最后，其余按名称排序
   return [...buckets.entries()]
@@ -138,7 +138,9 @@ async function toggle(todo: Todo, event: Event) {
   const checkbox = event.target as HTMLInputElement
   checkbox.checked = todo.isDone
   if (todo.isDone) {
-    await store.toggleTodo(todo.id, false).catch((caught) => { error.value = caught.message })
+    await store.toggleTodo(todo.id!, false).catch((caught: unknown) => {
+      error.value = caught instanceof Error ? caught.message : '操作失败'
+    })
     return
   }
   pendingComplete.value = todo
@@ -149,10 +151,10 @@ async function confirmComplete(completedAt: string) {
   completeBusy.value = true
   error.value = ''
   try {
-    await store.toggleTodo(pendingComplete.value.id, true, completedAt)
+    await store.toggleTodo(pendingComplete.value.id!, true, completedAt)
     pendingComplete.value = null
-  } catch (caught: any) {
-    error.value = caught.message
+  } catch (caught: unknown) {
+    error.value = caught instanceof Error ? caught.message : '操作失败'
   } finally {
     completeBusy.value = false
   }
@@ -163,10 +165,10 @@ async function confirmRemoveTodo() {
   confirmBusy.value = true
   error.value = ''
   try {
-    await store.removeTodo(pendingTodo.value.id)
+    await store.removeTodo(pendingTodo.value.id!)
     pendingTodo.value = null
-  } catch (caught: any) {
-    error.value = caught.message
+  } catch (caught: unknown) {
+    error.value = caught instanceof Error ? caught.message : '删除失败'
   } finally {
     confirmBusy.value = false
   }
@@ -315,7 +317,7 @@ function confirmDeleteProject() {
         <button
           type="button"
           class="rounded-xl px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-300 transition-colors hover:bg-blue-50 dark:hover:bg-blue-500/20"
-          @click="emit('edit-project', project)"
+          @click="emit('edit-project', project!)"
         >编辑项目</button>
         <button
           type="button"

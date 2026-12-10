@@ -140,7 +140,7 @@ const grouped = computed<ProjectGroup[]>(() => {
           <span
             :class="[
               'flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-semibold',
-              themeFor(group.project?.colorKey).soft
+              themeFor(group.project?.colorKey ?? '').soft
             ]"
           >{{ group.project ? projectInitial(group.project.name) : '未' }}</span>
           <span class="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{{ group.project?.name || '未分配项目' }}</span>
@@ -149,7 +149,7 @@ const grouped = computed<ProjectGroup[]>(() => {
         <div v-for="child in group.children" :key="child.key" class="border-b border-slate-100 last:border-b-0 dark:border-slate-700">
           <div class="flex items-center gap-2 bg-slate-50/70 dark:bg-slate-800/60 px-4 py-1.5">
             <PriorityBars v-if="child.priority" :priority="child.priority" />
-            <span v-else-if="child.category" :class="['h-2 w-2 rounded-full', categoryColor(child.category).dot]"></span>
+            <span v-else-if="child.category" :class="['h-2 w-2 rounded-full', categoryColor(child.category ?? '').dot]"></span>
             <span class="text-xs font-medium text-slate-500 dark:text-slate-300">{{ child.label }}</span>
             <span class="text-xs text-slate-400 dark:text-slate-400">{{ child.items.length }}</span>
           </div>

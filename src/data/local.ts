@@ -70,6 +70,17 @@ function openDatabase(): Promise<IDBDatabase> {
 }
 
 // 统一事务封装：callback 返回 IDBRequest 时取其 result，否则事务完成后返回 undefined。
+// 两个重载让读取调用直接得到 T，避免把事务结果误当作可能缺失的值。
+function run<T>(
+  storeNames: string | string[],
+  mode: IDBTransactionMode,
+  callback: (tx: IDBTransaction) => IDBRequest<T>,
+): Promise<T>
+function run(
+  storeNames: string | string[],
+  mode: IDBTransactionMode,
+  callback: (tx: IDBTransaction) => void,
+): Promise<void>
 function run<T>(
   storeNames: string | string[],
   mode: IDBTransactionMode,
@@ -117,7 +128,7 @@ export async function listProjects(): Promise<ProjectView[]> {
       total: counts.get(project.id)?.total ?? 0,
       remaining: counts.get(project.id)?.remaining ?? 0
     }))
-    .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id)
+    .sort((a, b) => a.sortOrder - b.sortOrder || (b.id ?? 0) - (a.id ?? 0))
 }
 
 // 读取全部未删除待办，供周期统计在内存中按维度切分，避免翻页时反复查库
@@ -145,7 +156,7 @@ export async function listProjectTodos(projectId: number | string): Promise<Todo
       Number(a.isDone) - Number(b.isDone) ||
       priorityRank(a.priority) - priorityRank(b.priority) ||
       b.createdAt.localeCompare(a.createdAt) ||
-      b.id - a.id
+      (b.id ?? 0) - (a.id ?? 0)
     )
 }
 
@@ -427,7 +438,7 @@ export async function restoreTodo(id: number | string): Promise<void> {
     const projects = tx.objectStore(PROJECTS)
     todos.put({ ...todo, deletedAt: null })
     if (project?.deletedAt) {
-      const request = projects.get(project.id)
+      const request = projects.get(project.id!)
       request.onsuccess = () => {
         if (request.result?.deletedAt) projects.put({ ...request.result, deletedAt: null })
       }
@@ -502,10 +513,10 @@ export async function exportSnapshot(): Promise<BackupSnapshot> {
   return {
     projects: projects
       .map((row) => ({ ...row }))
-      .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id),
+      .sort((a, b) => a.sortOrder - b.sortOrder || (b.id ?? 0) - (a.id ?? 0)),
     todos: todos
       .map((row) => ({ ...row }))
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id),
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || (b.id ?? 0) - (a.id ?? 0)),
     categories: categories
       .map((row) => ({
         name: row.name,
@@ -660,9 +671,9 @@ export async function getGanttData(year: number, month: number): Promise<GanttDa
 
   const groups = projects
     .filter((project) => !project.deletedAt)
-    .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id)
+    .sort((a, b) => a.sortOrder - b.sortOrder || (b.id ?? 0) - (a.id ?? 0))
     .map((project) => ({
-      id: project.id,
+      id: project.id ?? 0,
       name: project.name,
       colorKey: project.colorKey,
       todos: relevant
@@ -670,7 +681,7 @@ export async function getGanttData(year: number, month: number): Promise<GanttDa
         .sort((a, b) => {
           const aStart = a.plannedStart || a.completedAt || ''
           const bStart = b.plannedStart || b.completedAt || ''
-          return aStart.localeCompare(bStart) || a.id - b.id
+          return aStart.localeCompare(bStart) || (a.id ?? 0) - (b.id ?? 0)
         })
     }))
     .filter((group) => group.todos.length > 0)
@@ -705,7 +716,7 @@ export async function getMonthStats(year: number, month: number): Promise<MonthS
       date: (todo.completedAt ?? '').slice(0, 10),
       completedAt: todo.completedAt ?? ''
     }))
-    .sort((a, b) => b.completedAt.localeCompare(a.completedAt) || b.id - a.id)
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt) || (b.id ?? 0) - (a.id ?? 0))
 
   const counts = new Map<string, number>()
   const byCategory = new Map<string, Record<string, number>>()

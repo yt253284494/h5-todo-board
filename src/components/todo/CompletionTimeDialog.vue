@@ -3,13 +3,14 @@ import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import DateTimePicker from '../base/DateTimePicker.vue'
 import { normalizeDateTime, nowText } from '../../utils/datetime.ts'
+import type { Todo } from '../../types/index.ts'
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  todo: { type: Object, default: null },
-  busy: { type: Boolean, default: false }
-})
-const emit = defineEmits(['close', 'confirm'])
+const props = withDefaults(defineProps<{
+  open?: boolean
+  todo?: Todo | null
+  busy?: boolean
+}>(), { open: false, todo: null, busy: false })
+const emit = defineEmits<{ close: []; confirm: [value: string] }>()
 
 const value = ref('')
 const error = ref('')

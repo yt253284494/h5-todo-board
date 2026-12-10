@@ -34,7 +34,7 @@ export function groupTodosByWeek(todos: Todo[]): TodoGroup[] {
         items: []
       })
     }
-    groups.get(key).items.push(todo)
+    groups.get(key)!.items.push(todo)
   }
 
   return [...groups.values()]
@@ -42,7 +42,7 @@ export function groupTodosByWeek(todos: Todo[]): TodoGroup[] {
     .map((group) => ({
       ...group,
       items: group.items.sort((a, b) =>
-        (b.completedAt || '').localeCompare(a.completedAt || '') || b.id - a.id
+        (b.completedAt || '').localeCompare(a.completedAt || '') || (b.id ?? 0) - (a.id ?? 0)
       )
     }))
 }

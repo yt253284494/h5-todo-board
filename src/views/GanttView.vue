@@ -6,6 +6,29 @@ import { PRIORITIES, priorityLabel } from '../utils/priority.ts'
 import { pad } from '../utils/datetime.ts'
 import type { GanttTodo } from '../types/index.ts'
 
+interface BarGeometry {
+  x: number
+  width: number
+  startDay: number
+  endDay: number
+}
+interface GroupRow {
+  type: 'group'
+  key: string
+  name: string
+  y: number
+}
+interface TodoRow {
+  type: 'todo'
+  key: string
+  todo: GanttTodo
+  y: number
+  geo: BarGeometry | null
+  tip: string
+  label: string
+}
+type GanttRow = GroupRow | TodoRow
+
 const gantt = useGantt()
 const store = useTodoStore()
 
@@ -35,8 +58,8 @@ const LEGEND = [
 
 const dayWidth = computed(() => CHART_W / gantt.data.value.daysInMonth)
 
-const rows = computed(() => {
-  const items = []
+const rows = computed<{ items: GanttRow[]; height: number }>(() => {
+  const items: GanttRow[] = []
   let y = HEADER_H
   for (const group of gantt.data.value.groups) {
     items.push({ type: 'group', key: `group-${group.id}`, name: group.name, y })
@@ -57,9 +80,9 @@ const rows = computed(() => {
   return { items, height: y + 12 }
 })
 
-const ticks = computed(() => {
+const ticks = computed<number[]>(() => {
   const days = gantt.data.value.daysInMonth
-  const result = []
+  const result: number[] = []
   for (let day = 1; day <= days; day += 5) result.push(day)
   if (result[result.length - 1] !== days) result.push(days)
   return result
@@ -75,7 +98,7 @@ const todayX = computed(() =>
   todayDay.value === null ? 0 : CHART_X + (todayDay.value - 1) * dayWidth.value
 )
 
-function geometry(todo: GanttTodo) {
+function geometry(todo: GanttTodo): BarGeometry | null {
   const days = gantt.data.value.daysInMonth
   const prefix = gantt.data.value.prefix
   const monthEnd = `${prefix}${pad(days)}`
@@ -90,8 +113,8 @@ function geometry(todo: GanttTodo) {
   else if (end && end > monthEnd) endDay = days
 
   if (startDay === null && endDay === null) return null
-  if (startDay === null) startDay = endDay
-  if (endDay === null) endDay = startDay
+  if (startDay === null) startDay = endDay!
+  if (endDay === null) endDay = startDay!
   startDay = Math.max(1, Math.min(days, startDay))
   endDay = Math.max(startDay, Math.min(days, endDay))
 

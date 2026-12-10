@@ -127,7 +127,7 @@ async function submit() {
       plannedStart: plannedStart.value,
       plannedEnd: plannedEnd.value
     }
-    if (props.todo) await store.editTodo(props.todo.id, payload)
+    if (props.todo) await store.editTodo(props.todo.id!, payload)
     else await store.addTodo(payload)
     emit('close')
   } catch (caught: unknown) {

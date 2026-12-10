@@ -52,7 +52,7 @@ const PRESET_COLOR = new Map<string, ColorKey>(PRESET_CATEGORIES.map((item) => [
 
 function hash(text: string): number {
   let result = 0
-  for (const char of text) result = (result * 31 + char.codePointAt(0)) >>> 0
+  for (const char of text) result = (result * 31 + (char.codePointAt(0) ?? 0)) >>> 0
   return result
 }
 

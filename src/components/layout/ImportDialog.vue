@@ -114,8 +114,8 @@ function closeDialog() {
 
     <div v-else-if="stage === 'preview'" class="space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
       <p class="font-medium text-slate-800 dark:text-slate-100">文件校验通过：{{ fileName }}</p>
-      <p>将合并导入 {{ summary.projectCount }} 个项目、{{ summary.todoCount }} 条待办<span v-if="summary.categoryCount">、{{ summary.categoryCount }} 个自定义标签</span>。</p>
-      <p v-if="summary.exportedAt" class="text-xs">备份时间：{{ summary.exportedAt }}</p>
+      <p>将合并导入 {{ summary?.projectCount }} 个项目、{{ summary?.todoCount }} 条待办<span v-if="summary?.categoryCount">、{{ summary?.categoryCount }} 个自定义标签</span>。</p>
+      <p v-if="summary?.exportedAt" class="text-xs">备份时间：{{ summary?.exportedAt }}</p>
       <p class="rounded-xl bg-slate-50 dark:bg-slate-800 px-4 py-3 text-xs">
         同名项目会自动添加「(导入)」后缀以避免冲突；同名标签自动跳过；所有记录使用新编号，与现有数据互不覆盖。
       </p>
@@ -123,12 +123,12 @@ function closeDialog() {
 
     <div v-else-if="stage === 'done'" class="space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
       <p class="font-medium text-emerald-600 dark:text-emerald-300">导入完成</p>
-      <p>已追加 {{ result.projectCount }} 个项目、{{ result.todoCount }} 条待办。</p>
-      <p v-if="result.renamed.length" class="text-xs">
-        其中 {{ result.renamed.length }} 个同名项目已自动改名：
+      <p>已追加 {{ result?.projectCount }} 个项目、{{ result?.todoCount }} 条待办。</p>
+      <p v-if="result?.renamed.length" class="text-xs">
+        其中 {{ result?.renamed.length }} 个同名项目已自动改名：
       </p>
-      <ul v-if="result.renamed.length" class="max-h-40 space-y-1 overflow-y-auto rounded-xl bg-slate-50 dark:bg-slate-800 px-4 py-3 text-xs">
-        <li v-for="(item, index) in result.renamed" :key="index">{{ item.from }} → {{ item.to }}</li>
+      <ul v-if="result?.renamed.length" class="max-h-40 space-y-1 overflow-y-auto rounded-xl bg-slate-50 dark:bg-slate-800 px-4 py-3 text-xs">
+        <li v-for="(item, index) in result?.renamed" :key="index">{{ item.from }} → {{ item.to }}</li>
       </ul>
     </div>
 

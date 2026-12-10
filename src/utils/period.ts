@@ -112,7 +112,7 @@ export function groupTodosByPeriod(todos: Todo[], dim: PeriodDim, dateField: key
         items: []
       })
     }
-    groups.get(range.start).items.push(todo)
+    groups.get(range.start)!.items.push(todo)
   }
 
   return [...groups.values()]
@@ -120,7 +120,7 @@ export function groupTodosByPeriod(todos: Todo[], dim: PeriodDim, dateField: key
     .map((group) => ({
       ...group,
       items: group.items.sort((a, b) =>
-        String(b[dateField] ?? '').localeCompare(String(a[dateField] ?? '')) || b.id - a.id
+        String(b[dateField] ?? '').localeCompare(String(a[dateField] ?? '')) || (b.id ?? 0) - (a.id ?? 0)
       )
     }))
 }

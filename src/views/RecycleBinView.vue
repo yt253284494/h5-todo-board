@@ -65,10 +65,10 @@ async function confirmAction() {
   error.value = ''
   try {
     const action = pending.value
-    if (action.type === 'restore-project') await restoreProject(action.id)
-    else if (action.type === 'purge-project') await purgeProject(action.id)
-    else if (action.type === 'restore-todo') await restoreTodo(action.id)
-    else if (action.type === 'purge-todo') await purgeTodo(action.id)
+    if (action.type === 'restore-project') await restoreProject(action.id!)
+    else if (action.type === 'purge-project') await purgeProject(action.id!)
+    else if (action.type === 'restore-todo') await restoreTodo(action.id!)
+    else if (action.type === 'purge-todo') await purgeTodo(action.id!)
     pending.value = null
     await store.loadProjects(true)
     await load()
