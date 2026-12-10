@@ -12,8 +12,7 @@
     "test:build": "node --test tests/build/*.test.js",
     "test:e2e": "node tests/e2e/period-detail.test.mjs && node tests/e2e/project-group.test.mjs && node tests/e2e/import.test.mjs",
     "test": "pnpm typecheck && pnpm test:unit && pnpm test:build && pnpm test:e2e",
-    "typecheck": "vue-tsc --noEmit",
-    "typecheck:probe": "node scripts/typecheck-probe.mjs"
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "vue": "^3.5.46"
