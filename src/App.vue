@@ -13,6 +13,8 @@ import { useTodoStore } from './stores/todoStore.ts'
 import { useUiStore } from './stores/uiStore.ts'
 import { useThemeStore } from './stores/themeStore.ts'
 import { exportAllData, downloadJson } from './utils/export.ts'
+import { t, locale, toggleLocale } from './i18n/index.ts'
+import type { MessageKey } from './i18n/index.ts'
 
 const store = useTodoStore()
 const ui = useUiStore()
@@ -21,11 +23,11 @@ const tab = ref('overview')
 const exporting = ref(false)
 const exportError = ref('')
 
-const tabs = [
-  { key: 'overview', label: '总览' },
-  { key: 'stats', label: '统计' },
-  { key: 'gantt', label: '甘特图' },
-  { key: 'recycle', label: '回收站' }
+const tabs: Array<{ key: string; label: MessageKey }> = [
+  { key: 'overview', label: 'nav.overview' },
+  { key: 'stats', label: 'nav.stats' },
+  { key: 'gantt', label: 'nav.gantt' },
+  { key: 'recycle', label: 'nav.recycle' }
 ]
 
 onMounted(() => store.loadProjects())
@@ -51,7 +53,7 @@ async function handleExport() {
           <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 dark:bg-blue-600 text-sm font-bold text-white dark:text-white">T</span>
           <div>
             <h1 class="text-base font-semibold leading-5 text-slate-900 dark:text-slate-100">Todo Board</h1>
-            <p class="hidden text-xs text-slate-400 dark:text-slate-400 sm:block">项目待办与完成统计</p>
+            <p class="hidden text-xs text-slate-400 dark:text-slate-400 sm:block">{{ t('app.subtitle') }}</p>
           </div>
         </div>
 
@@ -65,24 +67,31 @@ async function handleExport() {
               tab === item.key ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-200'
             ]"
             @click="tab = item.key"
-          >{{ item.label }}</button>
+          >{{ t(item.label) }}</button>
         </nav>
 
         <div class="order-2 flex items-center gap-2 sm:order-none">
           <button
             type="button"
-            title="使用指南"
-            aria-label="使用指南"
+            :title="t('app.guide')"
+            :aria-label="t('app.guide')"
             class="rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 sm:px-3"
             @click="ui.openGuide()"
-          ><span class="sm:hidden">?</span><span class="hidden sm:inline">? 使用指南</span></button>
+          ><span class="sm:hidden">?</span><span class="hidden sm:inline">? {{ t('app.guide') }}</span></button>
           <button
             type="button"
-            :title="theme.isDark.value ? '切换到浅色模式' : '切换到暗黑模式'"
-            :aria-label="theme.isDark.value ? '切换到浅色模式' : '切换到暗黑模式'"
+            :title="locale === 'en' ? t('app.toChinese') : t('app.toEnglish')"
+            :aria-label="locale === 'en' ? t('app.toChinese') : t('app.toEnglish')"
+            class="rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700"
+            @click="toggleLocale()"
+          >{{ locale === 'en' ? '中' : 'EN' }}</button>
+          <button
+            type="button"
+            :title="theme.isDark.value ? t('app.toLight') : t('app.toDark')"
+            :aria-label="theme.isDark.value ? t('app.toLight') : t('app.toDark')"
             class="rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 sm:px-3"
             @click="theme.toggleTheme()"
-          ><span class="sm:hidden">{{ theme.isDark.value ? '☀' : '☾' }}</span><span class="hidden sm:inline">{{ theme.isDark.value ? '☀ 浅色' : '☾ 暗黑' }}</span></button>
+          ><span class="sm:hidden">{{ theme.isDark.value ? '☀' : '☾' }}</span><span class="hidden sm:inline">{{ theme.isDark.value ? '☀ ' + t('app.light') : '☾ ' + t('app.dark') }}</span></button>
           <ActionMenu
             :exporting="exporting"
             @add-project="ui.openAddProject()"
@@ -98,7 +107,7 @@ async function handleExport() {
       <p v-if="exportError" class="mb-6 rounded-xl bg-rose-50 dark:bg-rose-500/20 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">{{ exportError }}</p>
       <p v-if="store.state.error" class="mb-6 rounded-xl bg-rose-50 dark:bg-rose-500/20 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">
         {{ store.state.error }}
-        <button type="button" class="ml-2 font-medium underline" @click="store.loadProjects(true)">重试</button>
+        <button type="button" class="ml-2 font-medium underline" @click="store.loadProjects(true)">{{ t('common.retry') }}</button>
       </p>
       <OverviewView v-if="tab === 'overview'" />
       <StatsView v-else-if="tab === 'stats'" />
