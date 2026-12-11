@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor } from '../../utils/category.ts'
+import { categoryColor, categoryLabel } from '../../utils/category.ts'
 import { priorityColor } from '../../utils/priority.ts'
 import type { CalendarDay, CompletionItem } from '../../types/index.ts'
 import { t } from '../../i18n/index.ts'
@@ -26,7 +26,7 @@ const decoratedDays = computed(() =>
     const items = props.completionsByDate.get(day.date) ?? []
     const categories = Object.entries(day.byCategory ?? {})
       .sort((a, b) => b[1] - a[1])
-      .map(([name, count]) => ({ name, count, color: categoryColor(name) }))
+      .map(([name, count]) => ({ name: categoryLabel(name), count, color: categoryColor(name) }))
     const buckets = day.byPriority ?? {}
     const topKey = ['urgent', 'high', 'medium', 'low'].find((key) => buckets[key] > 0)
     return {
