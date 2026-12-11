@@ -14,11 +14,15 @@ const emit = defineEmits(['update:dimension', 'prev', 'next', 'today'])
 
 <template>
   <div class="flex flex-wrap items-center gap-2 max-sm:w-full" :class="compact ? 'text-xs' : 'text-sm'">
-    <div v-if="!dimensionOnly" class="inline-flex w-20 shrink-0 max-sm:hidden">
+    <!-- 始终占位：宽度由文案决定（英文更长也不换行），用 invisible 控制显隐，避免按钮出现/消失时后面控件跳动 -->
+    <div v-if="!dimensionOnly" class="inline-flex shrink-0 max-sm:hidden">
       <button
-        v-if="!isCurrent"
         type="button"
-        class="rounded-lg bg-slate-900 dark:bg-blue-600 px-2.5 py-1 font-medium text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500"
+        :disabled="isCurrent"
+        :class="[
+          'whitespace-nowrap rounded-lg bg-slate-900 dark:bg-blue-600 px-2.5 py-1 font-medium text-white transition-colors',
+          isCurrent ? 'invisible' : 'hover:bg-slate-700 dark:hover:bg-blue-500'
+        ]"
         @click="emit('today')"
       >{{ t('period.backCurrent') }}</button>
     </div>
@@ -39,7 +43,7 @@ const emit = defineEmits(['update:dimension', 'prev', 'next', 'today'])
     <button
       v-if="!dimensionOnly && !isCurrent"
       type="button"
-      class="shrink-0 rounded-lg bg-slate-900 dark:bg-blue-600 px-2.5 py-1 font-medium text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500 sm:hidden"
+      class="shrink-0 whitespace-nowrap rounded-lg bg-slate-900 dark:bg-blue-600 px-2.5 py-1 font-medium text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500 sm:hidden"
       @click="emit('today')"
     >{{ t('period.backCurrent') }}</button>
     <div v-if="!dimensionOnly" class="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 px-1 py-0.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600 max-sm:w-full max-sm:justify-between">

@@ -127,6 +127,31 @@ try {
     await h.screenshot(`/tmp/i18n-en-${name}-desktop.png`)
   }
 
+  // 非当前周期：Back to current 按钮在英文态曾因容器写死宽度被挤成两行
+  await switchTab('Overview')
+  await h.sleep(300)
+  const weekX = `(() => { const b = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Week'); return b ? Math.round(b.getBoundingClientRect().left) : -1 })()`
+  const weekXCurrent = await h.evaluate(weekX)
+  h.check('切到非当前周期', await h.evaluate(`(() => { const b = document.querySelector('button[aria-label="Next period"]'); if (b) b.click(); return !!b })()`))
+  await h.sleep(600)
+  const back = await h.evaluate(`(() => {
+    const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Back to current')
+    if (!btn) return { found: false }
+    const r = btn.getBoundingClientRect()
+    const cs = getComputedStyle(btn)
+    return { found: true, visible: cs.visibility !== 'hidden', nowrap: cs.whiteSpace === 'nowrap', height: Math.round(r.height) }
+  })()`)
+  h.check('Back to current 按钮可见', back.found && back.visible, JSON.stringify(back))
+  h.check('Back to current 按钮单行显示', back.nowrap && back.height <= 32, JSON.stringify(back))
+  const weekXOther = await h.evaluate(weekX)
+  h.check('按钮显隐不引起后面控件跳动', Math.abs(weekXCurrent - weekXOther) <= 1, `${weekXCurrent} -> ${weekXOther}`)
+  const n = await h.evaluate(overflowProbe)
+  h.check('非当前周期: 无横向溢出', n.docOverflow <= 0, `overflow=${n.docOverflow}`)
+  h.check('非当前周期: 无越界元素', n.offenders.length === 0, n.offenders.join(' | '))
+  await h.screenshot('/tmp/i18n-en-overview-noncurrent.png')
+  h.check('回到当前周期', await h.evaluate(`(() => { const b = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Back to current'); if (b) b.click(); return !!b })()`))
+  await h.sleep(400)
+
   // 弹窗检查：英文文案更长，逐个检查横向溢出与中文残留
   await switchTab('Overview')
   await h.sleep(400)
