@@ -3,9 +3,11 @@ import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import PriorityBars from '../base/PriorityBars.vue'
 import { categoryColor, displayCategory, UNCATEGORIZED } from '../../utils/category.ts'
-import { PRIORITIES, normalizePriority } from '../../utils/priority.ts'
+import { PRIORITIES, normalizePriority, priorityLabel } from '../../utils/priority.ts'
 import { themeFor, projectInitial } from '../../utils/theme.ts'
 import type { Todo, ProjectView, Priority } from '../../types/index.ts'
+import { t } from '../../i18n/index.ts'
+import type { MessageKey } from '../../i18n/index.ts'
 
 type AggMode = 'priority' | 'category'
 interface AggChild {
@@ -31,13 +33,13 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ close: []; 'edit-todo': [todo: Todo] }>()
 
 const isDone = computed(() => props.mode === 'done')
-const title = computed(() => (isDone.value ? '已完成待办' : '剩余待办'))
+const title = computed(() => (isDone.value ? t('ptd.doneTitle') : t('ptd.remainingTitle')))
 const list = computed(() => props.todos.filter((todo) => Boolean(todo.isDone) === isDone.value))
 
 // 项目内的聚合方式，默认优先级；每次打开弹窗复位
-const AGG_MODES: Array<{ key: AggMode; label: string }> = [
-  { key: 'priority', label: '优先级' },
-  { key: 'category', label: '标签' }
+const AGG_MODES: Array<{ key: AggMode; label: MessageKey }> = [
+  { key: 'priority', label: 'common.priority' },
+  { key: 'category', label: 'common.category' }
 ]
 const aggMode = ref<AggMode>('priority')
 watch(() => props.open, (open) => { if (open) aggMode.value = 'priority' })
@@ -69,7 +71,7 @@ const grouped = computed<ProjectGroup[]>(() => {
     }
     return PRIORITIES.filter((item) => byPriority.has(item.key)).map((item) => ({
       key: item.key,
-      label: item.label,
+      label: priorityLabel(item.key),
       priority: item.key,
       items: sortItems(byPriority.get(item.key)!)
     }))
@@ -108,7 +110,7 @@ const grouped = computed<ProjectGroup[]>(() => {
 <template>
   <BaseDialog :open="open" :title="title" width="max-w-2xl" @close="emit('close')">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
-      <span class="text-sm text-slate-600 dark:text-slate-300">{{ periodLabel }} · 共 {{ list.length }} 项</span>
+      <span class="text-sm text-slate-600 dark:text-slate-300">{{ t('ptd.periodCount', { label: periodLabel, n: list.length }) }}</span>
       <div class="inline-flex overflow-hidden rounded-lg bg-white dark:bg-slate-900 p-0.5">
         <button
           v-for="item in AGG_MODES"
@@ -122,12 +124,12 @@ const grouped = computed<ProjectGroup[]>(() => {
               : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
           ]"
           @click="aggMode = item.key"
-        >{{ item.label }}</button>
+        >{{ t(item.label) }}</button>
       </div>
     </div>
 
     <p v-if="!list.length" class="py-12 text-center text-sm text-slate-400 dark:text-slate-400">
-      当前周期没有{{ title }}
+      {{ t('ptd.empty', { title }) }}
     </p>
 
     <div v-else class="space-y-5">
@@ -142,9 +144,9 @@ const grouped = computed<ProjectGroup[]>(() => {
               'flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-semibold',
               themeFor(group.project?.colorKey ?? '').soft
             ]"
-          >{{ group.project ? projectInitial(group.project.name) : '未' }}</span>
-          <span class="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{{ group.project?.name || '未分配项目' }}</span>
-          <span class="ml-auto shrink-0 text-xs text-slate-400 dark:text-slate-400">{{ group.children.reduce((sum, child) => sum + child.items.length, 0) }} 项</span>
+          >{{ group.project ? projectInitial(group.project.name) : t('ptd.noProjectChar') }}</span>
+          <span class="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{{ group.project?.name || t('ptd.unassigned') }}</span>
+          <span class="ml-auto shrink-0 text-xs text-slate-400 dark:text-slate-400">{{ t('ptd.items', { n: group.children.reduce((sum, child) => sum + child.items.length, 0) }) }}</span>
         </header>
         <div v-for="child in group.children" :key="child.key" class="border-b border-slate-100 last:border-b-0 dark:border-slate-700">
           <div class="flex items-center gap-2 bg-slate-50/70 dark:bg-slate-800/60 px-4 py-1.5">
@@ -162,16 +164,16 @@ const grouped = computed<ProjectGroup[]>(() => {
                   <span v-if="todo.notes" class="text-xs leading-5 text-slate-500 dark:text-slate-300">{{ todo.notes }}</span>
                 </div>
                 <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-300">
-                  <span v-if="todo.plannedStart">开始 {{ todo.plannedStart }}</span>
-                  <span v-if="todo.plannedEnd">结束 {{ todo.plannedEnd }}</span>
-                  <span v-if="todo.completedAt" class="text-emerald-600 dark:text-emerald-300">完成于 {{ todo.completedAt }}</span>
+                  <span v-if="todo.plannedStart">{{ t('ptd.start', { date: todo.plannedStart }) }}</span>
+                  <span v-if="todo.plannedEnd">{{ t('ptd.end', { date: todo.plannedEnd }) }}</span>
+                  <span v-if="todo.completedAt" class="text-emerald-600 dark:text-emerald-300">{{ t('ptd.completedAt', { date: todo.completedAt }) }}</span>
                 </p>
               </div>
               <button
                 type="button"
                 class="shrink-0 rounded-lg px-2 py-1 text-xs text-slate-400 dark:text-slate-400 transition-colors hover:bg-blue-50 dark:hover:bg-blue-500/20 hover:text-blue-600 dark:hover:text-blue-200"
                 @click="emit('edit-todo', todo)"
-              >编辑</button>
+              >{{ t('common.edit') }}</button>
             </li>
           </ul>
         </div>
@@ -179,7 +181,7 @@ const grouped = computed<ProjectGroup[]>(() => {
     </div>
 
     <template #footer>
-      <button type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700" @click="emit('close')">关闭</button>
+      <button type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700" @click="emit('close')">{{ t('common.close') }}</button>
     </template>
   </BaseDialog>
 </template>

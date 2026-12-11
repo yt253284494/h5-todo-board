@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { projectInitial, themeFor } from '../../utils/theme.ts'
 import type { ProjectView } from '../../types/index.ts'
+import { t } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | string
@@ -10,8 +11,10 @@ const props = withDefaults(defineProps<{
 }>(), {
   modelValue: '',
   projects: () => [],
-  placeholder: '请选择项目'
+  placeholder: undefined
 })
+
+const placeholderText = computed(() => props.placeholder ?? t('picker.placeholder'))
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>()
 
 const root = ref<HTMLElement | null>(null)
@@ -48,7 +51,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
           <span :class="['flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white', themeFor(selected.colorKey).dot]">{{ projectInitial(selected.name) }}</span>
           <span class="truncate">{{ selected.name }}</span>
         </template>
-        <span v-else class="text-slate-400 dark:text-slate-400">{{ placeholder }}</span>
+        <span v-else class="text-slate-400 dark:text-slate-400">{{ placeholderText }}</span>
       </span>
       <span :class="['shrink-0 text-xs text-slate-400 dark:text-slate-400 transition-transform', open ? 'rotate-180' : '']">&#9660;</span>
     </button>
@@ -73,7 +76,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
         </span>
         <span v-if="modelValue === project.id" class="shrink-0 text-blue-600 dark:text-blue-300">&#10003;</span>
       </button>
-      <p v-if="!projects.length" class="px-3 py-4 text-center text-xs text-slate-400 dark:text-slate-400">暂无项目</p>
+      <p v-if="!projects.length" class="px-3 py-4 text-center text-xs text-slate-400 dark:text-slate-400">{{ t('picker.none') }}</p>
     </div>
   </div>
 </template>

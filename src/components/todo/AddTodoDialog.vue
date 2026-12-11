@@ -12,9 +12,10 @@ import {
   categoryColor,
   displayCategory
 } from '../../utils/category.ts'
-import { PRIORITIES, priorityColor, normalizePriority } from '../../utils/priority.ts'
+import { PRIORITIES, priorityColor, normalizePriority, priorityLabel } from '../../utils/priority.ts'
 import type { Priority, Todo } from '../../types/index.ts'
 import { nowText } from '../../utils/datetime.ts'
+import { t } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -84,11 +85,11 @@ function pickCategory(name: string) {
 async function addNewTag() {
   const name = newTagInput.value.trim().slice(0, 30)
   if (!name) {
-    categoryError.value = '请输入标签名称'
+    categoryError.value = t('todo.tagNameRequired')
     return
   }
   if (PRESET_CATEGORIES.some((item) => item.name === name)) {
-    categoryError.value = '内置标签无需重复添加'
+    categoryError.value = t('todo.builtinTagNoAdd')
     return
   }
   try {
@@ -99,7 +100,7 @@ async function addNewTag() {
     newTagOpen.value = false
     categoryError.value = ''
   } catch (caught: unknown) {
-    categoryError.value = caught instanceof Error ? caught.message : '操作失败'
+    categoryError.value = caught instanceof Error ? caught.message : t('todo.opFail')
   }
 }
 
@@ -109,7 +110,7 @@ async function removeTag(name: string) {
     if (selectedCategory.value === name) selectedCategory.value = ''
     categoryError.value = ''
   } catch (caught: unknown) {
-    categoryError.value = caught instanceof Error ? caught.message : '操作失败'
+    categoryError.value = caught instanceof Error ? caught.message : t('todo.opFail')
   }
 }
 
@@ -131,7 +132,7 @@ async function submit() {
     else await store.addTodo(payload)
     emit('close')
   } catch (caught: unknown) {
-    error.value = caught instanceof Error ? caught.message : '保存失败'
+    error.value = caught instanceof Error ? caught.message : t('todo.saveFail')
   } finally {
     saving.value = false
   }
@@ -139,35 +140,35 @@ async function submit() {
 </script>
 
 <template>
-  <BaseDialog :open="open" :title="todo ? '编辑待办' : '新建待办'" @close="emit('close')">
+  <BaseDialog :open="open" :title="todo ? t('todo.edit') : t('todo.new')" @close="emit('close')">
     <form class="space-y-5" @submit.prevent="submit">
       <div>
-        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">所属项目</span>
-        <ProjectPicker v-model="selectedProjectId" :projects="store.state.projects" placeholder="请选择所属项目" />
-        <p v-if="!store.state.projects.length" class="mt-2 text-xs text-amber-600 dark:text-amber-300">请先创建一个项目</p>
+        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ t('todo.project') }}</span>
+        <ProjectPicker v-model="selectedProjectId" :projects="store.state.projects" :placeholder="t('todo.projectPlaceholder')" />
+        <p v-if="!store.state.projects.length" class="mt-2 text-xs text-amber-600 dark:text-amber-300">{{ t('todo.needProject') }}</p>
       </div>
 
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="todo-title">待办标题</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="todo-title">{{ t('todo.title') }}</label>
         <input
           id="todo-title"
           v-model="title"
           type="text"
           maxlength="200"
-          placeholder="例如：完成首页原型"
+          :placeholder="t('todo.titlePlaceholder')"
           class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div>
         <div class="mb-2 flex items-center justify-between">
-          <span class="text-sm font-medium text-slate-700 dark:text-slate-300">标签</span>
+          <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ t('todo.category') }}</span>
           <button
             type="button"
             class="rounded-lg px-2 py-1 text-xs font-medium text-blue-600 dark:text-blue-300 transition-colors hover:bg-blue-50 dark:hover:bg-blue-500/20"
             @click="newTagOpen = !newTagOpen"
           >
-            {{ newTagOpen ? '取消' : '+ 新建标签' }}
+            {{ newTagOpen ? t('common.cancel') : t('todo.newTag') }}
           </button>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -192,7 +193,7 @@ async function submit() {
             <button
               v-if="!item.preset"
               type="button"
-              title="删除标签"
+              :title="t('todo.deleteTag')"
               class="pr-1.5 text-sm leading-none text-slate-400 dark:text-slate-400 transition-colors hover:text-rose-500 dark:hover:text-rose-300"
               @click="removeTag(item.name)"
             >
@@ -202,12 +203,12 @@ async function submit() {
         </div>
         <div v-if="newTagOpen" class="mt-2 space-y-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="shrink-0 text-xs text-slate-500 dark:text-slate-300">颜色</span>
+            <span class="shrink-0 text-xs text-slate-500 dark:text-slate-300">{{ t('todo.color') }}</span>
             <button
               v-for="item in CUSTOM_COLOR_PALETTE"
               :key="item.key"
               type="button"
-              :aria-label="'标签颜色 ' + item.key"
+              :aria-label="t('todo.tagColorAria', { name: item.key })"
               :class="[
                 'h-6 w-6 rounded-full ring-2 ring-offset-2 dark:ring-offset-slate-900 transition-colors',
                 item.dot,
@@ -223,7 +224,7 @@ async function submit() {
               v-model="newTagInput"
               type="text"
               maxlength="30"
-              placeholder="输入标签名称（最多 30 字）"
+              :placeholder="t('todo.tagNamePlaceholder')"
               class="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               @keyup.enter.prevent="addNewTag"
             />
@@ -232,21 +233,21 @@ async function submit() {
               class="shrink-0 rounded-xl bg-slate-900 dark:bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500"
               @click="addNewTag"
             >
-              {{ existingTag ? '更新颜色' : '添加' }}
+              {{ existingTag ? t('todo.updateColor') : t('common.add') }}
             </button>
           </div>
           <p v-if="existingTag" class="text-xs text-amber-600 dark:text-amber-300">
-            标签「{{ existingTag.name }}」已存在，点击「更新颜色」将改用所选颜色
+            {{ t('todo.tagExists', { name: existingTag.name }) }}
           </p>
         </div>
         <p v-if="categoryError" class="mt-2 text-xs text-rose-600 dark:text-rose-300">{{ categoryError }}</p>
         <p v-if="customCategory.trim()" class="mt-2 text-xs text-slate-400 dark:text-slate-400">
-          当前标签：<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
+          {{ t('todo.currentTag') }}<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
         </p>
       </div>
 
       <div>
-        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">优先级</span>
+        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ t('todo.priority') }}</span>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="item in PRIORITIES"
@@ -261,33 +262,33 @@ async function submit() {
             @click="selectedPriority = item.key"
           >
             <PriorityBars :priority="item.key" />
-            {{ item.label }}
+            {{ priorityLabel(item.key) }}
           </button>
         </div>
       </div>
 
       <div>
-        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">计划时间</span>
+        <span class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ t('todo.planTime') }}</span>
         <div class="space-y-3">
           <div>
-            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-400">预计开始</p>
+            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-400">{{ t('todo.plannedStart') }}</p>
             <DateTimePicker v-model="plannedStart" />
           </div>
           <div>
-            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-400">预计结束</p>
+            <p class="mb-1.5 text-xs text-slate-400 dark:text-slate-400">{{ t('todo.plannedEnd') }}</p>
             <DateTimePicker v-model="plannedEnd" />
           </div>
         </div>
       </div>
 
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="todo-notes">备注</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="todo-notes">{{ t('todo.notes') }}</label>
         <textarea
           id="todo-notes"
           v-model="notes"
           rows="3"
           maxlength="500"
-          placeholder="补充说明（可选）"
+          :placeholder="t('todo.notesPlaceholder')"
           class="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         ></textarea>
       </div>
@@ -295,9 +296,9 @@ async function submit() {
       <p v-if="error" class="rounded-lg bg-rose-50 dark:bg-rose-500/20 px-3 py-2 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
 
       <div class="flex justify-end gap-3 pt-1">
-        <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="emit('close')">取消</button>
+        <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="emit('close')">{{ t('common.cancel') }}</button>
         <button type="submit" :disabled="saving || !store.state.projects.length" class="rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2.5 text-sm font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">
-          {{ saving ? '保存中…' : todo ? '保存修改' : '添加待办' }}
+          {{ saving ? t('common.saving') : todo ? t('common.saveChanges') : t('todo.addTodo') }}
         </button>
       </div>
     </form>

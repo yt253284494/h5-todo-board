@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { priorityColor } from '../../utils/priority.ts'
+import { t } from '../../i18n/index.ts'
 
 const props = defineProps({
   priority: { type: String, default: 'medium' },
@@ -20,7 +21,7 @@ const empty = 'bg-slate-200 dark:bg-slate-600'
 </script>
 
 <template>
-  <span class="inline-flex items-end" :class="gap" :aria-label="`优先级等级 ${color.barCount} / 3`">
+  <span class="inline-flex items-end" :class="gap" :aria-label="t('overview.priorityAria', { n: color.barCount })">
     <span
       v-for="(bar, index) in bars"
       :key="index"

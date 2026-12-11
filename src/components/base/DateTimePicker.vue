@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { normalizeDateTime, nowText, pad, splitDateTime } from '../../utils/datetime.ts'
+import { t } from '../../i18n/index.ts'
+import type { MessageKey } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{ modelValue?: string }>(), { modelValue: '' })
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
@@ -14,7 +16,7 @@ const second = ref('00')
 const viewYear = ref(0)
 const viewMonth = ref(0)
 
-const weekdays = ['一', '二', '三', '四', '五', '六', '日']
+const weekdayKeys: MessageKey[] = ['weekday.mon', 'weekday.tue', 'weekday.wed', 'weekday.thu', 'weekday.fri', 'weekday.sat', 'weekday.sun']
 const timeFields = { hour, minute, second }
 const limits = { hour: 23, minute: 59, second: 59 }
 type TimeField = keyof typeof timeFields
@@ -105,19 +107,19 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
       ]"
       @click="open = !open"
     >
-      <span class="font-mono text-sm font-medium text-slate-800 dark:text-slate-200">{{ value || '请选择日期时间' }}</span>
-      <span class="text-xs text-slate-400 dark:text-slate-400">{{ open ? '收起 ▲' : '选择 ▼' }}</span>
+      <span class="font-mono text-sm font-medium text-slate-800 dark:text-slate-200">{{ value || t('dt.placeholder') }}</span>
+      <span class="text-xs text-slate-400 dark:text-slate-400">{{ open ? t('dt.collapse') : t('dt.select') }}</span>
     </button>
 
     <div v-if="open" class="mt-2 rounded-2xl border border-slate-200 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/60 p-4">
       <div class="mb-3 flex items-center justify-between">
         <button type="button" class="rounded-lg px-2 py-1 text-sm text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="shiftMonth(-1)">&larr;</button>
-        <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ viewYear }} 年 {{ viewMonth }} 月</span>
+        <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ t('dt.yearMonth', { year: viewYear, month: viewMonth }) }}</span>
         <button type="button" class="rounded-lg px-2 py-1 text-sm text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="shiftMonth(1)">&rarr;</button>
       </div>
 
       <div class="grid grid-cols-7 gap-1">
-        <span v-for="day in weekdays" :key="day" class="pb-1 text-center text-[11px] text-slate-400 dark:text-slate-400">{{ day }}</span>
+        <span v-for="key in weekdayKeys" :key="key" class="pb-1 text-center text-[11px] text-slate-400 dark:text-slate-400">{{ t(key) }}</span>
         <button
           v-for="cell in cells"
           :key="cell.date"
@@ -137,12 +139,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
 
       <div class="mt-4 border-t border-slate-100 dark:border-slate-700 pt-3">
         <div class="mb-2 flex items-center justify-between gap-3">
-          <p class="text-xs font-medium text-slate-500 dark:text-slate-300">完成时间（时:分:秒）</p>
-          <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-300 transition-colors hover:text-blue-700 dark:hover:text-blue-200" @click="useNow">使用当前时间</button>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-300">{{ t('dt.completedTime') }}</p>
+          <button type="button" class="text-xs font-medium text-blue-600 dark:text-blue-300 transition-colors hover:text-blue-700 dark:hover:text-blue-200" @click="useNow">{{ t('dt.useNow') }}</button>
         </div>
         <div class="flex items-center gap-2">
           <label v-for="field in ['hour', 'minute', 'second']" :key="field" class="flex flex-1 flex-col items-center gap-1">
-            <span class="text-[11px] text-slate-400 dark:text-slate-400">{{ field === 'hour' ? '时' : field === 'minute' ? '分' : '秒' }}</span>
+            <span class="text-[11px] text-slate-400 dark:text-slate-400">{{ t(field === 'hour' ? 'dt.hour' : field === 'minute' ? 'dt.minute' : 'dt.second') }}</span>
             <input
               :value="timeFields[field].value"
               type="text"
@@ -157,7 +159,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
       </div>
 
       <div class="mt-4 flex items-center justify-end">
-        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-4 py-1.5 text-xs font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="open = false">完成</button>
+        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-4 py-1.5 text-xs font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="open = false">{{ t('dt.done') }}</button>
       </div>
     </div>
   </div>

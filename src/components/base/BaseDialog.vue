@@ -2,6 +2,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { acquireDialogLayer } from '../../stores/dialogLayer.ts'
 import type { DialogLayer } from '../../stores/dialogLayer.ts'
+import { t } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -50,7 +51,7 @@ onBeforeUnmount(releaseLayer)
           <button
             type="button"
             class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 dark:text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-300"
-            aria-label="关闭"
+            :aria-label="t('common.close')"
             @click="emit('close')"
           >
             &times;

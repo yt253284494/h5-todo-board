@@ -5,6 +5,7 @@ import CompletionLineChart from '../components/stats/CompletionLineChart.vue'
 import DayDetailDialog from '../components/stats/DayDetailDialog.vue'
 import PriorityBars from '../components/base/PriorityBars.vue'
 import { useMonthStats } from '../stores/useMonthStats.ts'
+import { t } from '../i18n/index.ts'
 
 const stats = useMonthStats()
 const selectedDate = ref('')
@@ -24,13 +25,13 @@ function openDate(date: string) {
   <section>
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">完成统计</h2>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">点击日期查看详情</p>
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{{ t('stats.title') }}</h2>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-300">{{ t('stats.clickDate') }}</p>
       </div>
       <div class="flex items-center gap-3 text-sm">
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-300 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">本月完成 <strong class="text-slate-900 dark:text-slate-100">{{ stats.totalCompleted.value }}</strong> 项</span>
-        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-300 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">活跃 <strong class="text-slate-900 dark:text-slate-100">{{ stats.activeDays.value }}</strong> 天</span>
-        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3.5 py-1.5 font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="stats.backToToday()">回到本月</button>
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-300 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">{{ t('stats.monthCompleted', { n: stats.totalCompleted.value }) }}</span>
+        <span class="rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-500 dark:text-slate-300 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">{{ t('stats.activeDays', { n: stats.activeDays.value }) }}</span>
+        <button type="button" class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3.5 py-1.5 font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="stats.backToToday()">{{ t('stats.backToMonth') }}</button>
       </div>
     </div>
 
@@ -39,8 +40,8 @@ function openDate(date: string) {
     <div class="space-y-6">
       <div v-if="stats.categoryTotals.value.length" class="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">标签分布</h3>
-          <span class="text-xs text-slate-400 dark:text-slate-400">按完成数排序</span>
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ t('stats.categoryDist') }}</h3>
+          <span class="text-xs text-slate-400 dark:text-slate-400">{{ t('stats.sortByCount') }}</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <span
@@ -57,8 +58,8 @@ function openDate(date: string) {
 
       <div v-if="stats.priorityTotals.value.length" class="rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">优先级分布</h3>
-          <span class="text-xs text-slate-400 dark:text-slate-400">按完成数排序</span>
+          <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ t('stats.priorityDist') }}</h3>
+          <span class="text-xs text-slate-400 dark:text-slate-400">{{ t('stats.sortByCount') }}</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <span

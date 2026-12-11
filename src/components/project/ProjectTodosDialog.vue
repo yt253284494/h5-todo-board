@@ -11,6 +11,8 @@ import { groupTodosByPeriod, shiftPeriod, todayAnchor, periodRange, PERIOD_DIMS 
 import { PRIORITIES, priorityLabel } from '../../utils/priority.ts'
 import { categoryColor, UNCATEGORIZED } from '../../utils/category.ts'
 import type { Todo, ProjectView, PeriodDim } from '../../types/index.ts'
+import { t } from '../../i18n/index.ts'
+import type { MessageKey } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -34,9 +36,9 @@ const doneTodos = computed(() => todos.value.filter((todo) => todo.isDone))
 // 一级维度：时间（周/月），由项目详情独立控制，不与总览耦合
 const doneDimension = ref<PeriodDim>('week')
 // 二级维度：在时间分组内再按标签/优先级聚合，默认按标签
-const SUB_GROUPS: Array<{ key: 'category' | 'priority'; label: string }> = [
-  { key: 'category', label: '标签' },
-  { key: 'priority', label: '优先级' }
+const SUB_GROUPS: Array<{ key: 'category' | 'priority'; label: MessageKey }> = [
+  { key: 'category', label: 'common.category' },
+  { key: 'priority', label: 'common.priority' }
 ]
 const subGroup = ref<'category' | 'priority'>('category')
 
@@ -50,7 +52,7 @@ function groupByPriority(items: Todo[]): Array<{ key: string; label: string; pri
   // 按紧急 → 低固定顺序，只显示有内容的分组
   return PRIORITIES.filter((item) => buckets.has(item.key)).map((item) => ({
     key: item.key,
-    label: item.label,
+    label: priorityLabel(item.key),
     priority: item.key,
     items: buckets.get(item.key)!
   }))
@@ -139,7 +141,7 @@ async function toggle(todo: Todo, event: Event) {
   checkbox.checked = todo.isDone
   if (todo.isDone) {
     await store.toggleTodo(todo.id!, false).catch((caught: unknown) => {
-      error.value = caught instanceof Error ? caught.message : '操作失败'
+      error.value = caught instanceof Error ? caught.message : t('pjd.opFail')
     })
     return
   }
@@ -154,7 +156,7 @@ async function confirmComplete(completedAt: string) {
     await store.toggleTodo(pendingComplete.value.id!, true, completedAt)
     pendingComplete.value = null
   } catch (caught: unknown) {
-    error.value = caught instanceof Error ? caught.message : '操作失败'
+    error.value = caught instanceof Error ? caught.message : t('pjd.opFail')
   } finally {
     completeBusy.value = false
   }
@@ -168,7 +170,7 @@ async function confirmRemoveTodo() {
     await store.removeTodo(pendingTodo.value.id!)
     pendingTodo.value = null
   } catch (caught: unknown) {
-    error.value = caught instanceof Error ? caught.message : '删除失败'
+    error.value = caught instanceof Error ? caught.message : t('pjd.deleteFail')
   } finally {
     confirmBusy.value = false
   }
@@ -182,10 +184,10 @@ function confirmDeleteProject() {
 </script>
 
 <template>
-  <BaseDialog :open="open" :title="project?.name || '项目待办'" width="max-w-2xl" @close="emit('close')">
+  <BaseDialog :open="open" :title="project?.name || t('pjd.title')" width="max-w-2xl" @close="emit('close')">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
       <div class="text-sm text-slate-500 dark:text-slate-300">
-        共 {{ todos.length }} 项 · 剩余 {{ pendingTodos.length }} 项
+        {{ t('pjd.summary', { total: todos.length, pending: pendingTodos.length }) }}
       </div>
       <div class="flex items-center gap-2">
         <button
@@ -193,26 +195,26 @@ function confirmDeleteProject() {
           type="button"
           class="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
           @click="showDone = !showDone"
-        >{{ showDone ? '收起已完成' : `查看已完成 (${doneTodos.length})` }}</button>
+        >{{ showDone ? t('pjd.hideDone') : t('pjd.showDone', { n: doneTodos.length }) }}</button>
         <button
           type="button"
           class="rounded-lg bg-slate-900 dark:bg-blue-600 px-3 py-1.5 text-xs font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500"
           @click="emit('add-todo', project?.id)"
-        >添加待办</button>
+        >{{ t('pjd.addTodo') }}</button>
       </div>
     </div>
 
-    <p v-if="loading" class="py-10 text-center text-sm text-slate-400 dark:text-slate-400">加载中…</p>
+    <p v-if="loading" class="py-10 text-center text-sm text-slate-400 dark:text-slate-400">{{ t('common.loading') }}</p>
     <p v-else-if="error" class="rounded-lg bg-rose-50 dark:bg-rose-500/20 px-3 py-2 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
     <div v-else-if="!todos.length" class="flex flex-col items-center gap-3 py-12 text-center">
-      <p class="text-sm font-medium text-slate-700 dark:text-slate-300">这个项目还没有待办</p>
-      <button type="button" class="mt-1 text-sm font-medium text-blue-600 dark:text-blue-300 hover:text-blue-700 dark:hover:text-blue-200" @click="emit('add-todo', project?.id)">添加第一条待办</button>
+      <p class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ t('pjd.noTodos') }}</p>
+      <button type="button" class="mt-1 text-sm font-medium text-blue-600 dark:text-blue-300 hover:text-blue-700 dark:hover:text-blue-200" @click="emit('add-todo', project?.id)">{{ t('pjd.addFirst') }}</button>
     </div>
 
     <template v-else>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 px-3 py-2">
         <div class="flex items-center gap-2">
-          <span class="shrink-0 text-xs text-slate-400 dark:text-slate-400">时间</span>
+          <span class="shrink-0 text-xs text-slate-400 dark:text-slate-400">{{ t('pjd.time') }}</span>
           <div class="inline-flex overflow-hidden rounded-lg bg-white dark:bg-slate-900 p-0.5">
             <button
               v-for="item in PERIOD_DIMS"
@@ -252,7 +254,7 @@ function confirmDeleteProject() {
         <div v-for="group in pendingGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 ring-1 ring-slate-100 dark:ring-slate-700">
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 px-4 py-2.5">
             <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ group.label }}</span>
-            <span class="text-xs text-slate-400 dark:text-slate-400">{{ group.items.length }} 项</span>
+            <span class="text-xs text-slate-400 dark:text-slate-400">{{ t('pjd.items', { n: group.items.length }) }}</span>
           </div>
           <div v-for="child in group.children" :key="child.key" class="border-b border-slate-100 last:border-b-0 dark:border-slate-700">
             <div class="flex items-center gap-2 bg-slate-100/60 dark:bg-slate-800/80 px-4 py-1.5">
@@ -275,13 +277,13 @@ function confirmDeleteProject() {
           </div>
         </div>
       </div>
-      <p v-else class="py-6 text-center text-sm text-slate-400 dark:text-slate-400">暂无未完成待办</p>
+      <p v-else class="py-6 text-center text-sm text-slate-400 dark:text-slate-400">{{ t('pjd.noPending') }}</p>
 
       <div v-if="showDone && doneGroups.length" class="mt-6 space-y-4">
         <div v-for="group in doneGroups" :key="group.key" class="overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800/60 ring-1 ring-slate-100 dark:ring-slate-700">
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 px-4 py-2.5">
-            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ group.label }} · 已完成</span>
-            <span class="text-xs text-slate-400 dark:text-slate-400">{{ group.items.length }} 项</span>
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ group.label }} · {{ t('pjd.completed') }}</span>
+            <span class="text-xs text-slate-400 dark:text-slate-400">{{ t('pjd.items', { n: group.items.length }) }}</span>
           </div>
           <div v-for="child in group.children" :key="child.key" class="border-b border-slate-100 last:border-b-0 dark:border-slate-700">
             <div class="flex items-center gap-2 bg-slate-100/60 dark:bg-slate-800/80 px-4 py-1.5">
@@ -308,7 +310,7 @@ function confirmDeleteProject() {
           type="button"
           class="w-full rounded-lg border border-dashed border-slate-300 dark:border-slate-600 py-2 text-xs font-medium text-slate-500 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-100"
           @click="loadMoreDone"
-        >加载更早的三个月</button>
+        >{{ t('pjd.loadEarlier') }}</button>
       </div>
     </template>
 
@@ -318,14 +320,14 @@ function confirmDeleteProject() {
           type="button"
           class="rounded-xl px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-300 transition-colors hover:bg-blue-50 dark:hover:bg-blue-500/20"
           @click="emit('edit-project', project!)"
-        >编辑项目</button>
+        >{{ t('pjd.editProject') }}</button>
         <button
           type="button"
           class="rounded-xl px-4 py-2 text-sm font-medium text-rose-500 dark:text-rose-300 transition-colors hover:bg-rose-50 dark:hover:bg-rose-500/20"
           @click="pendingProject = project"
-        >删除项目</button>
+        >{{ t('pjd.deleteProject') }}</button>
       </div>
-      <button type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700" @click="emit('close')">关闭</button>
+      <button type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-200 dark:hover:bg-slate-700" @click="emit('close')">{{ t('common.close') }}</button>
     </template>
   </BaseDialog>
 
@@ -338,17 +340,17 @@ function confirmDeleteProject() {
   />
   <ConfirmDialog
     :open="!!pendingTodo"
-    title="删除待办"
-    :message="`确定删除待办「${pendingTodo?.title ?? ''}」吗？删除后可在回收站恢复。`"
+    :title="t('pjd.deleteTodoTitle')"
+    :message="t('pjd.deleteTodoMsg', { name: pendingTodo?.title ?? '' })"
     :busy="confirmBusy"
     @cancel="pendingTodo = null"
     @confirm="confirmRemoveTodo"
   />
   <ConfirmDialog
     :open="!!pendingProject"
-    title="删除项目"
-    :message="`确定删除项目「${pendingProject?.name ?? ''}」及其全部待办吗？删除后可在回收站恢复。`"
-    confirm-text="确认删除项目"
+    :title="t('pjd.deleteProjectTitle')"
+    :message="t('pjd.deleteProjectMsg', { name: pendingProject?.name ?? '' })"
+    :confirm-text="t('pjd.deleteProjectConfirm')"
     @cancel="pendingProject = null"
     @confirm="confirmDeleteProject"
   />

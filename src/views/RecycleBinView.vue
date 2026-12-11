@@ -7,6 +7,7 @@ import { priorityColor, priorityLabel } from '../utils/priority.ts'
 import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.ts'
 import { useTodoStore } from '../stores/todoStore.ts'
 import type { Project, Todo } from '../types/index.ts'
+import { t } from '../i18n/index.ts'
 
 type PendingAction = {
   type: 'restore-project' | 'purge-project' | 'restore-todo' | 'purge-todo'
@@ -39,7 +40,7 @@ async function load() {
 onMounted(load)
 
 function projectName(id: number | string) {
-  return store.state.projects.find((project) => project.id === id)?.name ?? '未知项目'
+  return store.state.projects.find((project) => project.id === id)?.name ?? t('recycle.unknownProject')
 }
 
 const dialogConfig = computed(() => {
@@ -47,13 +48,13 @@ const dialogConfig = computed(() => {
   if (!action) return {}
   switch (action.type) {
     case 'restore-project':
-      return { title: '恢复项目', message: `恢复项目「${action.label}」及其下全部待办？`, confirmText: '恢复', danger: false }
+      return { title: t('recycle.restoreProjectTitle'), message: t('recycle.restoreProjectMsg', { name: action.label }), confirmText: t('recycle.restore'), danger: false }
     case 'purge-project':
-      return { title: '彻底删除项目', message: `彻底删除项目「${action.label}」及其全部待办？此操作不可恢复。`, confirmText: '彻底删除', danger: true }
+      return { title: t('recycle.purgeProjectTitle'), message: t('recycle.purgeProjectMsg', { name: action.label }), confirmText: t('recycle.purge'), danger: true }
     case 'restore-todo':
-      return { title: '恢复待办', message: `恢复待办「${action.label}」？`, confirmText: '恢复', danger: false }
+      return { title: t('recycle.restoreTodoTitle'), message: t('recycle.restoreTodoMsg', { name: action.label }), confirmText: t('recycle.restore'), danger: false }
     case 'purge-todo':
-      return { title: '彻底删除待办', message: `彻底删除待办「${action.label}」？此操作不可恢复。`, confirmText: '彻底删除', danger: true }
+      return { title: t('recycle.purgeTodoTitle'), message: t('recycle.purgeTodoMsg', { name: action.label }), confirmText: t('recycle.purge'), danger: true }
     default:
       return {}
   }
@@ -84,31 +85,31 @@ async function confirmAction() {
   <section>
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">回收站</h2>
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{{ t('recycle.title') }}</h2>
       </div>
     </div>
 
     <p v-if="error" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/20 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
-    <p v-if="loading" class="rounded-2xl bg-white dark:bg-slate-900 py-20 text-center text-sm text-slate-400 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">加载中…</p>
+    <p v-if="loading" class="rounded-2xl bg-white dark:bg-slate-900 py-20 text-center text-sm text-slate-400 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">{{ t('common.loading') }}</p>
 
     <div v-else-if="!projects.length && !todos.length" class="flex flex-col items-center gap-4 rounded-2xl bg-white dark:bg-slate-900 py-20 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
       <span class="text-4xl text-slate-300 dark:text-slate-400">&#128465;</span>
-      <p class="text-sm text-slate-500 dark:text-slate-300">回收站是空的</p>
+      <p class="text-sm text-slate-500 dark:text-slate-300">{{ t('recycle.empty') }}</p>
     </div>
 
     <div v-else class="space-y-6">
       <div v-if="projects.length" class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
-        <h3 class="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">已删除项目 · {{ projects.length }}</h3>
+        <h3 class="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{{ t('recycle.deletedProjects', { n: projects.length }) }}</h3>
         <ul class="space-y-4">
           <li v-for="project in projects" :key="project.id" class="rounded-xl border border-slate-200 dark:border-slate-600 p-4">
             <div class="flex flex-wrap items-start justify-between gap-4">
               <div class="min-w-0">
                 <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ project.name }}</p>
-                <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">删除于 {{ project.deletedAt }} · 含 {{ project.todos.length }} 项待办</p>
+                <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">{{ t('recycle.deletedAtWithTodos', { date: project.deletedAt ?? '', n: project.todos.length }) }}</p>
               </div>
               <div class="flex shrink-0 gap-2">
-                <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="pending = { type: 'restore-project', id: project.id, label: project.name }">恢复项目</button>
-                <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 dark:text-rose-300 transition-colors hover:bg-rose-50 dark:hover:bg-rose-500/20" @click="pending = { type: 'purge-project', id: project.id, label: project.name }">彻底删除</button>
+                <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="pending = { type: 'restore-project', id: project.id, label: project.name }">{{ t('recycle.restoreProjectBtn') }}</button>
+                <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 dark:text-rose-300 transition-colors hover:bg-rose-50 dark:hover:bg-rose-500/20" @click="pending = { type: 'purge-project', id: project.id, label: project.name }">{{ t('recycle.purge') }}</button>
               </div>
             </div>
             <ul v-if="project.todos.length" class="mt-3 space-y-1.5 border-t border-slate-100 dark:border-slate-700 pt-3">
@@ -126,16 +127,16 @@ async function confirmAction() {
       </div>
 
       <div v-if="todos.length" class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
-        <h3 class="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">已删除待办 · {{ todos.length }}</h3>
+        <h3 class="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{{ t('recycle.deletedTodos', { n: todos.length }) }}</h3>
         <ul class="divide-y divide-slate-100 dark:divide-slate-700">
           <li v-for="todo in todos" :key="todo.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
             <div class="min-w-0">
               <p class="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ todo.title }}</p>
-              <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">{{ projectName(todo.projectId) }} · <span :class="priorityColor(todo.priority).text">{{ priorityLabel(todo.priority) }}</span> · {{ displayCategory(todo.category) }} · 删除于 {{ todo.deletedAt }}</p>
+              <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">{{ projectName(todo.projectId) }} · <span :class="priorityColor(todo.priority).text">{{ priorityLabel(todo.priority) }}</span> · {{ displayCategory(todo.category) }} · {{ t('recycle.deletedAt', { date: todo.deletedAt ?? '' }) }}</p>
             </div>
             <div class="flex shrink-0 gap-2">
-              <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="pending = { type: 'restore-todo', id: todo.id, label: todo.title }">恢复</button>
-              <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 dark:text-rose-300 transition-colors hover:bg-rose-50 dark:hover:bg-rose-500/20" @click="pending = { type: 'purge-todo', id: todo.id, label: todo.title }">彻底删除</button>
+              <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="pending = { type: 'restore-todo', id: todo.id, label: todo.title }">{{ t('recycle.restore') }}</button>
+              <button type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-500 dark:text-rose-300 transition-colors hover:bg-rose-50 dark:hover:bg-rose-500/20" @click="pending = { type: 'purge-todo', id: todo.id, label: todo.title }">{{ t('recycle.purge') }}</button>
             </div>
           </li>
         </ul>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { DayCount } from '../../types/index.ts'
+import { t } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{ days?: DayCount[] }>(), { days: () => [] })
 
@@ -46,14 +47,14 @@ const areaPath = computed(() => {
   <div class="rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
     <div class="mb-4 flex items-center justify-between gap-4">
       <div>
-        <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">每日完成数量</h2>
+        <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ t('chart.dailyCount') }}</h2>
       </div>
-      <span class="rounded-lg bg-blue-50 dark:bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-200">峰值 {{ maxCount }} 项/天</span>
+      <span class="rounded-lg bg-blue-50 dark:bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-200">{{ t('chart.peak', { n: maxCount }) }}</span>
     </div>
 
-    <p class="mb-2 text-center text-xs text-slate-400 dark:text-slate-400 sm:hidden">← 左右滑动查看整月 →</p>
+    <p class="mb-2 text-center text-xs text-slate-400 dark:text-slate-400 sm:hidden">{{ t('chart.swipe') }}</p>
     <div class="w-full overflow-x-auto">
-      <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-56 w-full min-w-150" role="img" aria-label="每日完成数量折线图">
+      <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-56 w-full min-w-150" role="img" :aria-label="t('chart.aria')">
         <line
           v-for="tick in yTicks"
           :key="`grid-${tick}`"
@@ -76,7 +77,7 @@ const areaPath = computed(() => {
           r="3.5"
           class="fill-white dark:fill-slate-900 stroke-blue-600 dark:stroke-blue-400 stroke-2"
         >
-          <title>{{ day.date }}：{{ day.count }} 项</title>
+          <title>{{ t('chart.point', { date: day.date, n: day.count }) }}</title>
         </circle>
 
         <text

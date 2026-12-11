@@ -4,6 +4,8 @@ import PriorityBars from '../base/PriorityBars.vue'
 import { categoryColor } from '../../utils/category.ts'
 import { priorityColor } from '../../utils/priority.ts'
 import type { CalendarDay, CompletionItem } from '../../types/index.ts'
+import { t } from '../../i18n/index.ts'
+import type { MessageKey } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{
   year: number
@@ -13,7 +15,7 @@ const props = withDefaults(defineProps<{
 }>(), { days: () => [], completionsByDate: () => new Map() })
 const emit = defineEmits<{ 'select-date': [date: string]; prev: []; next: [] }>()
 
-const weekdays = ['一', '二', '三', '四', '五', '六', '日']
+const weekdayKeys: MessageKey[] = ['weekday.mon', 'weekday.tue', 'weekday.wed', 'weekday.thu', 'weekday.fri', 'weekday.sat', 'weekday.sun']
 const leadingBlanks = computed(() =>
   (new Date(Date.UTC(props.year, props.month - 1, 1)).getUTCDay() + 6) % 7
 )
@@ -41,16 +43,16 @@ const decoratedDays = computed(() =>
 <template>
   <div class="rounded-2xl bg-white dark:bg-slate-900 p-3 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600 sm:p-6">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">完成日历</h2>
+      <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ t('calendar.title') }}</h2>
       <div class="flex items-center gap-2">
         <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('prev')">&larr;</button>
-        <span class="min-w-28 text-center text-sm font-semibold text-slate-800 dark:text-slate-200">{{ year }} 年 {{ month }} 月</span>
+        <span class="min-w-28 text-center text-sm font-semibold text-slate-800 dark:text-slate-200">{{ t('calendar.month', { year, month }) }}</span>
         <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="emit('next')">&rarr;</button>
       </div>
     </div>
 
     <div class="grid grid-cols-7 gap-1 sm:gap-2">
-      <div v-for="day in weekdays" :key="day" class="pb-2 text-center text-xs font-medium text-slate-400 dark:text-slate-400">{{ day }}</div>
+      <div v-for="key in weekdayKeys" :key="key" class="pb-2 text-center text-xs font-medium text-slate-400 dark:text-slate-400">{{ t(key) }}</div>
       <div v-for="blank in leadingBlanks" :key="`blank-${blank}`" class="min-h-20 rounded-xl bg-slate-50/60 dark:bg-slate-800/60 sm:min-h-32"></div>
 
       <button
@@ -63,7 +65,7 @@ const decoratedDays = computed(() =>
             ? day.top.cell
             : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800'
         ]"
-        :aria-label="`${day.date}，完成 ${day.count} 项`"
+        :aria-label="t('calendar.aria', { date: day.date, n: day.count })"
         @click="emit('select-date', day.date)"
       >
         <div class="flex items-center justify-between">
@@ -85,7 +87,7 @@ const decoratedDays = computed(() =>
             <PriorityBars :priority="item.priority" />
             <span class="truncate">{{ item.title }}</span>
           </p>
-          <p v-if="day.moreCount" class="text-[10px] text-slate-400 dark:text-slate-400 sm:text-xs">还有 {{ day.moreCount }} 项</p>
+          <p v-if="day.moreCount" class="text-[10px] text-slate-400 dark:text-slate-400 sm:text-xs">{{ t('calendar.more', { n: day.moreCount }) }}</p>
         </div>
       </button>
     </div>

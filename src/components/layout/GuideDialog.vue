@@ -1,50 +1,37 @@
 <script setup lang="ts">
 import BaseDialog from '../base/BaseDialog.vue'
+import { t } from '../../i18n/index.ts'
+import type { MessageKey } from '../../i18n/index.ts'
 
 defineProps({
   open: { type: Boolean, default: false }
 })
 const emit = defineEmits(['close'])
 
-const steps = [
-  {
-    key: 'project',
-    no: '01',
-    title: '创建项目',
-    desc: '「操作 → 新建项目」填写名称、描述与标识色；顶部按周/月切换并翻页（周标签带第几周），「回到当前」一键复位，总览指标与项目卡片数字同步更新，卡片可拖拽排序。'
-  },
-  {
-    key: 'todo',
-    no: '02',
-    title: '录入待办',
-    desc: '在项目弹窗「新建待办」，可用内置标签或「+ 新建标签」添加自定义标签（可选颜色、同名可改色），可设紧急/高/中/低优先级和预计起止时间（默认当天 08:30–18:00）。'
-  },
-  {
-    key: 'stats',
-    no: '03',
-    title: '查看统计',
-    desc: '「统计」页按月展示完成日历与折线图，格子按当日最高优先级着色，点击日期查看当天完成详情。'
-  },
-  {
-    key: 'gantt',
-    no: '04',
-    title: '甘特图排期',
-    desc: '「甘特图」页按月查看排期，条形颜色对应优先级、蓝色虚线为今天，已完成项标注 (已完成)，分组顺序与总览一致。'
-  },
-  {
-    key: 'maintain',
-    no: '05',
-    title: '备份与恢复',
-    desc: '待办可编辑、可精确到秒指定完成时间、软删除进回收站；「操作」导出 JSON 备份，或用「导入数据」合并还原。'
-  }
+interface Step {
+  key: string
+  no: string
+  title: MessageKey
+  desc: MessageKey
+}
+const steps: Step[] = [
+  { key: 'project', no: '01', title: 'guide.step.project.title', desc: 'guide.step.project.desc' },
+  { key: 'todo', no: '02', title: 'guide.step.todo.title', desc: 'guide.step.todo.desc' },
+  { key: 'stats', no: '03', title: 'guide.step.stats.title', desc: 'guide.step.stats.desc' },
+  { key: 'gantt', no: '04', title: 'guide.step.gantt.title', desc: 'guide.step.gantt.desc' },
+  { key: 'maintain', no: '05', title: 'guide.step.maintain.title', desc: 'guide.step.maintain.desc' }
+]
+const tipKeys: MessageKey[] = [
+  'guide.tip1', 'guide.tip2', 'guide.tip3', 'guide.tip4',
+  'guide.tip5', 'guide.tip6', 'guide.tip7', 'guide.tip8'
 ]
 </script>
 
 <template>
-  <BaseDialog :open="open" title="使用指南" width="max-w-3xl" @close="emit('close')">
+  <BaseDialog :open="open" :title="t('guide.title')" width="max-w-3xl" @close="emit('close')">
     <div class="space-y-6">
       <p class="text-sm leading-6 text-slate-500 dark:text-slate-300">
-        这是一个完全运行在浏览器里的待办看板，数据保存在本机 IndexedDB，无需登录、无需服务器。五步上手：
+        {{ t('guide.intro') }}
       </p>
 
       <div class="grid gap-4 sm:grid-cols-2">
@@ -108,23 +95,16 @@ const steps = [
           </div>
           <div class="flex items-center gap-2">
             <span class="rounded-lg bg-slate-900 dark:bg-blue-600 px-2 py-0.5 text-xs font-bold text-white dark:text-white">{{ step.no }}</span>
-            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ step.title }}</h3>
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ t(step.title) }}</h3>
           </div>
-          <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-300">{{ step.desc }}</p>
+          <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-300">{{ t(step.desc) }}</p>
         </div>
       </div>
 
       <div class="rounded-2xl bg-blue-50 dark:bg-blue-500/15 p-4 text-sm leading-6 text-blue-800 dark:text-blue-200">
-        <p class="font-semibold">小贴士</p>
+        <p class="font-semibold">{{ t('guide.tips.title') }}</p>
         <ul class="mt-1 list-disc space-y-1 pl-5">
-          <li>自定义标签可选颜色、添加后长期保留并随 JSON 备份导出；标签与优先级自动着色，统计与甘特图共用一套配色。</li>
-          <li>甘特图每 5 天一条网格线、蓝色虚线标出今天；条形起止为预计开始 → 预计结束 / 实际完成。</li>
-          <li>完成待办可精确到秒指定完成时间；预计起止默认当天 08:30–18:00。</li>
-          <li>顶部按周/月翻页查看任意周期（周标签带第几周），「回到当前」一键复位；完成/剩余待办与项目卡片数字都按所选周期统计。</li>
-          <li>点击「完成待办」或「剩余待办」数字，弹窗按项目分类列出该周期内的具体待办，项目内可按优先级或标签聚合（默认优先级），可直接编辑某一条。</li>
-          <li>项目详情中未完成与已完成待办先按时间（周/月）分组，组内默认按标签聚合，可切换为按优先级；标签用圆点、优先级用信号格标记分组头。</li>
-          <li>项目详情「查看已完成」默认显示最近三个月，点「加载更早的三个月」逐段往前追溯；时间维度（周/月）独立于总览，互不干扰。</li>
-          <li>删除先入回收站可恢复；导入为合并追加，结构有误逐字段提示；页头可切换暗黑模式。</li>
+          <li v-for="key in tipKeys" :key="key">{{ t(key) }}</li>
         </ul>
       </div>
     </div>

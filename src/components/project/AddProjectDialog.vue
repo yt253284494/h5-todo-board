@@ -4,6 +4,7 @@ import BaseDialog from '../base/BaseDialog.vue'
 import { useTodoStore } from '../../stores/todoStore.ts'
 import { COLOR_KEYS, themeFor } from '../../utils/theme.ts'
 import type { ColorKey, ProjectView } from '../../types/index.ts'
+import { t } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -48,34 +49,34 @@ async function submit() {
 </script>
 
 <template>
-  <BaseDialog :open="open" :title="project ? '编辑项目' : '新建项目'" @close="emit('close')">
+  <BaseDialog :open="open" :title="project ? t('project.edit') : t('project.new')" @close="emit('close')">
     <form class="space-y-5" @submit.prevent="submit">
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="project-name">项目名称</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="project-name">{{ t('project.name') }}</label>
         <input
           id="project-name"
           v-model="name"
           type="text"
           maxlength="100"
-          placeholder="例如：产品设计"
+          :placeholder="t('project.namePlaceholder')"
           class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </div>
 
       <div>
-        <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="project-desc">项目描述</label>
+        <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" for="project-desc">{{ t('project.desc') }}</label>
         <textarea
           id="project-desc"
           v-model="description"
           rows="3"
           maxlength="255"
-          placeholder="简单描述这个项目的目标"
+          :placeholder="t('project.descPlaceholder')"
           class="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-200 outline-none transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         ></textarea>
       </div>
 
       <div>
-        <span class="mb-3 block text-sm font-medium text-slate-700 dark:text-slate-300">标识颜色</span>
+        <span class="mb-3 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ t('project.color') }}</span>
         <div class="flex flex-wrap items-center gap-3">
           <button
             v-for="key in COLOR_KEYS"
@@ -95,9 +96,9 @@ async function submit() {
       <p v-if="error" class="rounded-lg bg-rose-50 dark:bg-rose-500/20 px-3 py-2 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
 
       <div class="flex justify-end gap-3 pt-1">
-        <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="emit('close')">取消</button>
+        <button type="button" class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800" @click="emit('close')">{{ t('common.cancel') }}</button>
         <button type="submit" :disabled="saving" class="rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2.5 text-sm font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">
-          {{ saving ? '保存中…' : project ? '保存修改' : '创建项目' }}
+          {{ saving ? t('common.saving') : project ? t('common.saveChanges') : t('common.create') }}
         </button>
       </div>
     </form>

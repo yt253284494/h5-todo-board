@@ -4,6 +4,7 @@ import BaseDialog from '../base/BaseDialog.vue'
 import DateTimePicker from '../base/DateTimePicker.vue'
 import { normalizeDateTime, nowText } from '../../utils/datetime.ts'
 import type { Todo } from '../../types/index.ts'
+import { t } from '../../i18n/index.ts'
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -30,7 +31,7 @@ const isValid = computed(() => Boolean(normalizeDateTime(value.value)))
 function submit() {
   const text = normalizeDateTime(value.value)
   if (!text) {
-    error.value = '请选择有效的完成时间，格式为 yyyy-mm-dd hh:mm:ss'
+    error.value = t('ctl.invalid')
     return
   }
   emit('confirm', text)
@@ -40,13 +41,13 @@ function submit() {
 <template>
   <BaseDialog
     :open="open"
-    :title="todo?.completedAt ? '修改完成时间' : '设置完成时间'"
+    :title="todo?.completedAt ? t('ctl.editTitle') : t('ctl.setTitle')"
     width="max-w-md"
     @close="emit('close')"
   >
     <div class="mb-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
-      <p class="text-xs text-slate-400 dark:text-slate-400">待办</p>
-      <p class="mt-1 truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ todo?.title || '未命名待办' }}</p>
+      <p class="text-xs text-slate-400 dark:text-slate-400">{{ t('ctl.todo') }}</p>
+      <p class="mt-1 truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ todo?.title || t('ctl.unnamed') }}</p>
     </div>
 
     <DateTimePicker v-model="value" />
@@ -59,13 +60,13 @@ function submit() {
         :disabled="busy"
         class="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
         @click="emit('close')"
-      >取消</button>
+      >{{ t('common.cancel') }}</button>
       <button
         type="button"
         :disabled="busy || !isValid"
         class="rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2 text-sm font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
         @click="submit"
-      >{{ busy ? '处理中…' : '确认完成' }}</button>
+      >{{ busy ? t('common.processing') : t('ctl.confirm') }}</button>
     </template>
   </BaseDialog>
 </template>

@@ -8,6 +8,7 @@ import { useTodoStore } from '../stores/todoStore.ts'
 import { useUiStore } from '../stores/uiStore.ts'
 import { usePeriodStats } from '../stores/usePeriodStats.ts'
 import type { ProjectView, Todo } from '../types/index.ts'
+import { t } from '../i18n/index.ts'
 
 const store = useTodoStore()
 const ui = useUiStore()
@@ -62,7 +63,7 @@ async function deleteProject(project: ProjectView) {
     await store.removeProject(project.id)
     projectDialogOpen.value = false
   } catch (caught: unknown) {
-    error.value = caught instanceof Error ? caught.message : '删除失败'
+    error.value = caught instanceof Error ? caught.message : t('overview.deleteFail')
   }
 }
 
@@ -95,7 +96,7 @@ async function reorderProjects(sourceId: number | string | null, targetId: numbe
   try {
     await store.reorderProjects(ids)
   } catch (caught: unknown) {
-    error.value = caught instanceof Error ? caught.message : '排序失败'
+    error.value = caught instanceof Error ? caught.message : t('overview.sortFail')
     await store.loadProjects(true)
   }
 }
@@ -161,7 +162,7 @@ async function onTouchDragEnd() {
   <section>
     <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">项目总览</h2>
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{{ t('overview.title') }}</h2>
       </div>
       <PeriodSwitcher
         :dimension="period.dimension.value"
@@ -178,19 +179,19 @@ async function onTouchDragEnd() {
       <button
         type="button"
         class="flex items-center justify-between rounded-lg bg-white dark:bg-slate-900 px-3 py-2.5 text-left shadow-sm ring-1 ring-slate-200 dark:ring-slate-600 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 hover:ring-slate-300 dark:hover:ring-slate-500"
-        :aria-label="`查看完成待办明细，共 ${period.completedCount.value} 项`"
+        :aria-label="t('overview.completedAria', { n: period.completedCount.value })"
         @click="openPeriodTodos('done')"
       >
-        <span class="text-sm text-slate-500 dark:text-slate-300">完成待办</span>
+        <span class="text-sm text-slate-500 dark:text-slate-300">{{ t('overview.completed') }}</span>
         <span class="text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ period.completedCount.value }}</span>
       </button>
       <button
         type="button"
         class="flex items-center justify-between rounded-lg bg-blue-600 px-3 py-2.5 text-left shadow-sm transition-colors hover:bg-blue-700"
-        :aria-label="`查看剩余待办明细，共 ${period.remainingCount.value} 项`"
+        :aria-label="t('overview.remainingAria', { n: period.remainingCount.value })"
         @click="openPeriodTodos('remaining')"
       >
-        <span class="text-sm text-blue-100">剩余待办</span>
+        <span class="text-sm text-blue-100">{{ t('overview.remaining') }}</span>
         <span class="text-2xl font-semibold tabular-nums text-white">{{ period.remainingCount.value }}</span>
       </button>
     </div>
@@ -198,13 +199,13 @@ async function onTouchDragEnd() {
     <p v-if="error" class="mb-5 rounded-xl bg-rose-50 dark:bg-rose-500/20 px-4 py-3 text-sm text-rose-600 dark:text-rose-300">{{ error }}</p>
 
     <div v-if="store.state.loading && !store.state.projects.length" class="rounded-2xl bg-white dark:bg-slate-900 py-20 text-center text-sm text-slate-400 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-600">
-      加载中…
+      {{ t('common.loading') }}
     </div>
 
     <div v-else-if="!store.state.projects.length" class="flex flex-col items-center gap-3 py-20 text-center">
-      <p class="text-base font-medium text-slate-700 dark:text-slate-300">还没有项目，先创建一个吧</p>
-      <p class="text-sm text-slate-400 dark:text-slate-400">创建项目后可以按项目录入待办，并在统计页查看完成情况</p>
-      <button type="button" class="mt-2 rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2.5 text-sm font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="ui.openAddProject()">新建项目</button>
+      <p class="text-base font-medium text-slate-700 dark:text-slate-300">{{ t('overview.emptyTitle') }}</p>
+      <p class="text-sm text-slate-400 dark:text-slate-400">{{ t('overview.emptyHint') }}</p>
+      <button type="button" class="mt-2 rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-2.5 text-sm font-medium text-white dark:text-white transition-colors hover:bg-slate-700 dark:hover:bg-blue-500" @click="ui.openAddProject()">{{ t('overview.newProject') }}</button>
     </div>
 
     <div v-else class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -227,7 +228,7 @@ async function onTouchDragEnd() {
         @open="openProject"
       />
     </div>
-    <p class="mt-4 text-xs text-slate-400 dark:text-slate-400">拖拽卡片可调顺序（甘特图同步）</p>
+    <p class="mt-4 text-xs text-slate-400 dark:text-slate-400">{{ t('card.dragListHint') }}</p>
 
     <ProjectTodosDialog
       :open="projectDialogOpen"
