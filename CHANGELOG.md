@@ -2,6 +2,23 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。完整提交历史见 [GitHub](https://github.com/yt253284494/h5-todo-board/commits/main)。
 
+## v1.1.1 (2026-12-11)
+
+### 新功能
+
+- **中英文界面切换**：右上角一键切换语言，选择会记在本地，下次打开保持上次的设置。预设标签、优先级、颜色名、日期与各类提示都会跟着切换；你自己创建的项目、待办和标签名称不会被改动。
+
+### 改进
+
+- **英文排版适配**：修复了「回到当前」按钮在英文下被挤成两行、统计日历格子里的标签仍显示中文的问题；桌面和手机端逐页检查，没有横向溢出。
+- **提示信息本地化**：表单校验、导入错误和操作反馈同步支持中英文。
+
+### 工程
+
+- 代码全量迁移到 TypeScript，开启严格模式，消除了全部隐式 `any` 与空值错误。
+- 固化测试体系，并新增英文态界面溢出专项检查。
+- 声明 Node.js 与 pnpm 的版本要求，修复构建配置的类型错误。
+
 ## v1.1.0 (2026-12-10)
 
 ### 新功能
@@ -24,6 +41,23 @@
 首个公开版本，提供单文件离线待办看板：项目与待办管理、优先级与标签、时间规划、周/月统计、甘特图、回收站、导入导出、暗黑模式与手机端适配。
 
 <!-- 英文说明见下方 / English notes below -->
+
+## v1.1.1 (2026-12-11) — English
+
+### New features
+
+- **Bilingual interface**: Switch between Chinese and English from the top-right corner. Your choice is remembered locally, so it stays put the next time you open the file. Built-in tag names, priorities, color labels, dates, and prompts follow the selected language; projects, todos, and tags you created yourself are never rewritten.
+
+### Improvements
+
+- **English layout polish**: Fixed the "Back to current" button wrapping onto two lines and Chinese tag names lingering in the stats calendar. Every screen was checked on desktop and mobile with no horizontal overflow.
+- **Localized messages**: Form validation, import errors, and action feedback now support both languages.
+
+### Maintenance
+
+- Migrated the codebase to TypeScript with strict mode enabled, eliminating all implicit `any` and null-safety errors.
+- Consolidated the test suite and added a dedicated check for English-mode layout overflow.
+- Declared Node.js and pnpm version requirements and fixed type errors in the build configuration.
 
 ## v1.1.0 (2026-12-10) — English
 

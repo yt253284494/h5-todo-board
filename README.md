@@ -31,12 +31,13 @@ One web page with everything baked in. No installation, no internet, nothing to 
 - **Recycle bin** — deleted items go to a bin first, so a stray click is not permanent.
 - **Backup and restore** — export everything to a JSON file and import it back, with clear, field-level error messages if a file is malformed.
 - **Dark mode** — a high-contrast theme for late sessions.
+- **Bilingual UI** — switch between Chinese and English from the top-right corner; your choice is remembered, while the project, todo, and tag names you wrote stay untouched.
 - **Built-in guide** — a short in-app walkthrough, so you never need to hunt for documentation.
 - **Fully responsive** — works on a phone as well as a desktop, including touch-and-drag sorting.
 
 ## A quick visual tour
 
-The screenshots below use sample data so you can see what each screen looks like before opening the file.
+The screenshots below use sample data so you can see what each screen looks like before opening the file. They show the Chinese interface; click **EN** in the top-right corner to see the same screens in English.
 
 **Overview** — This is where you start. Switch between weeks and months at the top, flip to any period, and click the completed / remaining counts to see the tasks behind them. Each card is a project.
 
