@@ -5,6 +5,8 @@ import { PRIORITIES } from './priority.ts'
 import { ALL_COLOR_KEYS } from './theme.ts'
 import { PRESET_CATEGORIES, UNCATEGORIZED, CATEGORY_COLOR_KEYS } from './category.ts'
 import { normalizeDateTime } from './datetime.ts'
+import { t } from '../i18n/index.ts'
+import type { MessageKey } from '../i18n/index.ts'
 
 type RawRow = Record<string, unknown>
 
@@ -37,8 +39,8 @@ function brief(value: unknown): string {
 export function validateImport(text: string): ImportValidation {
   const errors: ImportError[] = []
   const fail = (path: string, expected: string, value: unknown): void => {
-    const detail = value === undefined ? 'undefined（字段缺失）' : `${typeName(value)} ${brief(value)}`
-    errors.push({ path, message: `应为${expected}，实际为 ${detail}` })
+    const detail = value === undefined ? t('val.undefined') : `${typeName(value)} ${brief(value)}`
+    errors.push({ path, message: t('val.expected', { expected, detail }) })
   }
   const complain = (path: string, message: string): void => {
     errors.push({ path, message })
@@ -51,7 +53,7 @@ export function validateImport(text: string): ImportValidation {
     const message = caught instanceof Error ? caught.message : String(caught)
     return {
       ok: false,
-      errors: [{ path: '文件', message: `JSON 语法错误：${message}` }],
+      errors: [{ path: t('val.file'), message: t('val.jsonSyntax', { msg: message }) }],
       snapshot: null,
       summary: null
     }
@@ -60,7 +62,7 @@ export function validateImport(text: string): ImportValidation {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return {
       ok: false,
-      errors: [{ path: '根', message: `应为 JSON 对象，实际为 ${typeName(payload)}` }],
+      errors: [{ path: t('val.root'), message: t('val.rootType', { type: typeName(payload) }) }],
       snapshot: null,
       summary: null
     }
@@ -73,11 +75,11 @@ export function validateImport(text: string): ImportValidation {
   ): void => {
     if (allowNull && value === null) return
     if (typeof value !== 'string') {
-      fail(path, allowNull ? '时间字符串或 null' : '时间字符串', value)
+      fail(path, allowNull ? t('val.timeNullable') : t('val.timeString'), value)
       return
     }
     if (allowEmpty && value === '') return
-    if (!normalizeDateTime(value)) complain(path, `时间格式应为 yyyy-MM-dd HH:mm:ss，实际为 ${brief(value)}`)
+    if (!normalizeDateTime(value)) complain(path, t('val.timeFormat', { brief: brief(value) }))
   }
 
   const checkString = (
@@ -86,39 +88,39 @@ export function validateImport(text: string): ImportValidation {
     { min = 0, max = Infinity }: { min?: number; max?: number } = {},
   ): void => {
     if (typeof value !== 'string') {
-      fail(path, '字符串', value)
+      fail(path, t('val.string'), value)
       return
     }
-    const upper = max === Infinity ? '不限' : String(max)
+    const upper = max === Infinity ? t('val.unlimited') : String(max)
     if (value.length < min || value.length > max) {
-      complain(path, `长度应为 ${min}-${upper} 个字符，实际为 ${value.length}`)
+      complain(path, t('val.length', { min, max: upper, n: value.length }))
     }
   }
 
   const checkNumber = (path: string, value: unknown): void => {
-    if (typeof value !== 'number' || !Number.isFinite(value)) fail(path, '数字', value)
+    if (typeof value !== 'number' || !Number.isFinite(value)) fail(path, t('val.number'), value)
   }
 
   const checkBoolean = (path: string, value: unknown): void => {
-    if (typeof value !== 'boolean') fail(path, '布尔值', value)
+    if (typeof value !== 'boolean') fail(path, t('val.boolean'), value)
   }
 
-  const checkEnum = (path: string, value: unknown, set: ReadonlySet<unknown>, label: string): void => {
-    if (!set.has(value)) complain(path, `应为${label}之一（${[...set].join(' / ')}），实际为 ${brief(value)}`)
+  const checkEnum = (path: string, value: unknown, set: ReadonlySet<unknown>, label: MessageKey): void => {
+    if (!set.has(value)) complain(path, t('val.enum', { label: t(label), values: [...set].join(' / '), brief: brief(value) }))
   }
 
   // 顶层标识
   if (payload.app !== APP_NAME) fail('app', `"${APP_NAME}"`, payload.app)
   if (payload.version !== SUPPORTED_VERSION) {
-    complain('version', `不支持的备份版本 ${brief(payload.version)}，当前仅支持 ${SUPPORTED_VERSION}`)
+    complain('version', t('val.version', { v: brief(payload.version), supported: SUPPORTED_VERSION }))
   }
 
   const projectsOk = Array.isArray(payload.projects)
   const todosOk = Array.isArray(payload.todos)
   const categoriesOk = payload.categories === undefined || Array.isArray(payload.categories)
-  if (!projectsOk) fail('projects', '数组', payload.projects)
-  if (!todosOk) fail('todos', '数组', payload.todos)
-  if (!categoriesOk) fail('categories', '数组（可选，旧备份可缺失）', payload.categories)
+  if (!projectsOk) fail('projects', t('val.array'), payload.projects)
+  if (!todosOk) fail('todos', t('val.array'), payload.todos)
+  if (!categoriesOk) fail('categories', t('val.arrayOptional'), payload.categories)
   const allProjects: unknown[] = projectsOk ? (payload.projects as unknown[]) : []
   const allTodos: unknown[] = todosOk ? (payload.todos as unknown[]) : []
   const categories: unknown[] = categoriesOk ? ((payload.categories ?? []) as unknown[]) : []
@@ -135,21 +137,21 @@ export function validateImport(text: string): ImportValidation {
   projects.forEach((row, index) => {
     const path = `projects[${index}]`
     if (!isRow(row)) {
-      fail(path, '对象', row)
+      fail(path, t('val.object'), row)
       return
     }
-    if (!isPositiveInteger(row.id)) fail(`${path}.id`, '正整数', row.id)
+    if (!isPositiveInteger(row.id)) fail(`${path}.id`, t('val.positiveInt'), row.id)
     else if (projectIdIndex.has(row.id)) {
-      complain(`${path}.id`, `与 projects[${projectIdIndex.get(row.id)}].id 重复（${row.id}）`)
+      complain(`${path}.id`, t('val.dupId', { path: `projects[${projectIdIndex.get(row.id)}]`, id: row.id }))
     } else projectIdIndex.set(row.id, index)
 
     checkString(`${path}.name`, row.name, { min: 1, max: 100 })
     if (typeof row.name === 'string' && row.name) {
-      if (projectNames.has(row.name)) complain(`${path}.name`, `与 projects[${projectNames.get(row.name)}].name 重名（${brief(row.name)}）`)
+      if (projectNames.has(row.name)) complain(`${path}.name`, t('val.dupName', { path: `projects[${projectNames.get(row.name)}]`, name: brief(row.name) }))
       else projectNames.set(row.name, index)
     }
     checkString(`${path}.description`, row.description, { max: 255 })
-    checkEnum(`${path}.colorKey`, row.colorKey, COLOR_KEY_SET, '颜色')
+    checkEnum(`${path}.colorKey`, row.colorKey, COLOR_KEY_SET, 'val.color')
     checkTime(`${path}.createdAt`, row.createdAt)
     checkNumber(`${path}.sortOrder`, row.sortOrder)
     checkTime(`${path}.deletedAt`, row.deletedAt, { allowNull: true })
@@ -160,28 +162,28 @@ export function validateImport(text: string): ImportValidation {
   todos.forEach((row, index) => {
     const path = `todos[${index}]`
     if (!isRow(row)) {
-      fail(path, '对象', row)
+      fail(path, t('val.object'), row)
       return
     }
-    if (!isPositiveInteger(row.id)) fail(`${path}.id`, '正整数', row.id)
+    if (!isPositiveInteger(row.id)) fail(`${path}.id`, t('val.positiveInt'), row.id)
     else if (todoIdIndex.has(row.id)) {
-      complain(`${path}.id`, `与 todos[${todoIdIndex.get(row.id)}].id 重复（${row.id}）`)
+      complain(`${path}.id`, t('val.dupId', { path: `todos[${todoIdIndex.get(row.id)}]`, id: row.id }))
     } else todoIdIndex.set(row.id, index)
 
-    if (!isPositiveInteger(row.projectId)) fail(`${path}.projectId`, '正整数', row.projectId)
+    if (!isPositiveInteger(row.projectId)) fail(`${path}.projectId`, t('val.positiveInt'), row.projectId)
     else if (!projectIdIndex.has(row.projectId)) {
-      complain(`${path}.projectId`, `引用了不存在的项目 id ${row.projectId}（projects 中无此 id）`)
+      complain(`${path}.projectId`, t('val.refMissing', { id: row.projectId }))
     }
 
     checkString(`${path}.title`, row.title, { min: 1, max: 200 })
     checkString(`${path}.notes`, row.notes, { max: 500 })
     checkString(`${path}.category`, row.category, { max: 30 })
-    checkEnum(`${path}.priority`, row.priority, PRIORITY_KEYS, '优先级')
+    checkEnum(`${path}.priority`, row.priority, PRIORITY_KEYS, 'val.priority')
     checkTime(`${path}.plannedStart`, row.plannedStart, { allowEmpty: true })
     checkTime(`${path}.plannedEnd`, row.plannedEnd, { allowEmpty: true })
     if (typeof row.plannedStart === 'string' && row.plannedStart &&
         typeof row.plannedEnd === 'string' && row.plannedEnd && row.plannedEnd < row.plannedStart) {
-      complain(`${path}.plannedEnd`, `早于预计开始时间 ${row.plannedStart}`)
+      complain(`${path}.plannedEnd`, t('val.beforeStart', { start: row.plannedStart }))
     }
     checkBoolean(`${path}.isDone`, row.isDone)
     checkTime(`${path}.completedAt`, row.completedAt, { allowNull: true })
@@ -190,21 +192,21 @@ export function validateImport(text: string): ImportValidation {
   })
 
   // 自定义标签（可选字段，旧备份可缺失）
-  const categoryIndex = new Map<string, string>(PRESET_CATEGORIES.map((item) => [item.name, '内置标签']))
+  const categoryIndex = new Map<string, string>(PRESET_CATEGORIES.map((item) => [item.name, t('val.builtinTag')]))
   categories.forEach((row, index) => {
     const path = `categories[${index}]`
     if (!isRow(row)) {
-      fail(path, '对象', row)
+      fail(path, t('val.object'), row)
       return
     }
     checkString(`${path}.name`, row.name, { min: 1, max: 30 })
     if (typeof row.name === 'string' && row.name) {
-      if (row.name === UNCATEGORIZED) complain(`${path}.name`, `不能是保留名称「${UNCATEGORIZED}」`)
+      if (row.name === UNCATEGORIZED) complain(`${path}.name`, t('val.reservedName', { name: t('category.uncategorized') }))
       else if (categoryIndex.has(row.name)) {
-        complain(`${path}.name`, `与${categoryIndex.get(row.name)}重名（${brief(row.name)}）`)
+        complain(`${path}.name`, t('val.dupTag', { source: categoryIndex.get(row.name) ?? '', brief: brief(row.name) }))
       } else categoryIndex.set(row.name, `${path}.name`)
     }
-    if (row.color !== undefined) checkEnum(`${path}.color`, row.color, CATEGORY_COLOR_SET, '标签颜色')
+    if (row.color !== undefined) checkEnum(`${path}.color`, row.color, CATEGORY_COLOR_SET, 'val.tagColor')
     checkTime(`${path}.createdAt`, row.createdAt)
   })
 

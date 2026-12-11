@@ -10,6 +10,7 @@ import type {
   ProjectInput,
   TodoInput,
 } from '../types/index.ts'
+import { t } from '../i18n/index.ts'
 
 // 纯浏览器模式：IndexedDB 作为本地存储引擎
 //   projects:   keyPath=id(autoIncrement), index name(unique), index createdAt（sortOrder 用于卡片排序）
@@ -39,7 +40,7 @@ function openDatabase(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise
   dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
-      reject(new Error('当前浏览器不支持 IndexedDB'))
+      reject(new Error(t('err.noIndexedDB')))
       return
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION)
@@ -63,8 +64,8 @@ function openDatabase(): Promise<IDBDatabase> {
       }
     }
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('打开本地数据库失败'))
-    request.onblocked = () => reject(new Error('本地数据库被其他标签页占用，请关闭后重试'))
+    request.onerror = () => reject(request.error ?? new Error(t('err.openDB')))
+    request.onblocked = () => reject(new Error(t('err.dbBlocked')))
   })
   return dbPromise
 }
@@ -90,8 +91,8 @@ function run<T>(
     const transaction = db.transaction(storeNames, mode)
     const request = callback(transaction) as IDBRequest<T> | undefined
     transaction.oncomplete = () => resolve(request?.result)
-    transaction.onerror = () => reject(transaction.error ?? new Error('本地数据库操作失败'))
-    transaction.onabort = () => reject(transaction.error ?? new Error('本地数据库操作已中止'))
+    transaction.onerror = () => reject(transaction.error ?? new Error(t('err.op')))
+    transaction.onabort = () => reject(transaction.error ?? new Error(t('err.abort')))
   }))
 }
 
@@ -163,11 +164,11 @@ export async function listProjectTodos(projectId: number | string): Promise<Todo
 export async function createProject({ name, description = '', colorKey = 'rose' }: ProjectInput): Promise<Project> {
   const cleanName = String(name ?? '').trim()
   const cleanDescription = String(description ?? '').trim().slice(0, 255)
-  if (!cleanName || cleanName.length > 100) throw new Error('项目名称需为 1-100 个字符')
+  if (!cleanName || cleanName.length > 100) throw new Error(t('err.projectNameLen'))
 
   const rows = await run<Project[]>([PROJECTS], 'readonly', (tx) => tx.objectStore(PROJECTS).getAll())
   const duplicate = rows.find((row) => row.name === cleanName && !row.deletedAt)
-  if (duplicate) throw new Error('项目名称已存在')
+  if (duplicate) throw new Error(t('err.projectExists'))
 
   const sortOrder = rows.reduce((min, row) => Math.min(min, row.sortOrder), 0) - 1
   const createdAt = nowText()
@@ -201,16 +202,16 @@ export async function reorderProjects(orderedIds: number[]): Promise<void> {
 export async function updateProject(id: number | string, { name, description = '', colorKey = 'rose' }: ProjectInput): Promise<Project> {
   const numericId = Number(id)
   const existing = await getProject(numericId)
-  if (!existing || existing.deletedAt) throw new Error('项目不存在')
+  if (!existing || existing.deletedAt) throw new Error(t('err.projectNotFound'))
 
   const cleanName = String(name ?? '').trim()
   const cleanDescription = String(description ?? '').trim().slice(0, 255)
-  if (!cleanName || cleanName.length > 100) throw new Error('项目名称需为 1-100 个字符')
+  if (!cleanName || cleanName.length > 100) throw new Error(t('err.projectNameLen'))
 
   const duplicate = await run<Project | undefined>([PROJECTS], 'readonly', (tx) =>
     tx.objectStore(PROJECTS).index('name').get(cleanName)
   )
-  if (duplicate && duplicate.id !== numericId && !duplicate.deletedAt) throw new Error('项目名称已存在')
+  if (duplicate && duplicate.id !== numericId && !duplicate.deletedAt) throw new Error(t('err.projectExists'))
 
   const updated = {
     ...existing,
@@ -226,7 +227,7 @@ export async function updateProject(id: number | string, { name, description = '
 export async function deleteProject(id: number | string): Promise<void> {
   const numericId = Number(id)
   const project = await getProject(numericId)
-  if (!project || project.deletedAt) throw new Error('项目不存在')
+  if (!project || project.deletedAt) throw new Error(t('err.projectNotFound'))
 
   const deletedAt = nowText()
   await run([PROJECTS, TODOS], 'readwrite', (tx) => {
@@ -266,11 +267,11 @@ export async function createTodo({
   const cleanPriority = normalizePriority(priority)
   const cleanStart = cleanPlanned(plannedStart)
   const cleanEnd = cleanPlanned(plannedEnd)
-  if (!cleanTitle || cleanTitle.length > 200) throw new Error('待办标题需为 1-200 个字符')
-  if (cleanStart && cleanEnd && cleanEnd < cleanStart) throw new Error('预计结束时间不能早于开始时间')
+  if (!cleanTitle || cleanTitle.length > 200) throw new Error(t('err.todoTitleLen'))
+  if (cleanStart && cleanEnd && cleanEnd < cleanStart) throw new Error(t('err.timeOrder'))
 
   const project = await getProject(numericProjectId)
-  if (!numericProjectId || !project || project.deletedAt) throw new Error('所属项目不存在')
+  if (!numericProjectId || !project || project.deletedAt) throw new Error(t('err.projectMissing'))
 
   const createdAt = nowText()
   const id = await run<IDBValidKey>([TODOS], 'readwrite', (tx) =>
@@ -315,19 +316,19 @@ export async function updateTodo(id: number | string, {
 }: TodoInput): Promise<{ updated: Todo; previousProjectId: number | undefined }> {
   const numericId = Number(id)
   const existing = await getTodo(numericId)
-  if (!existing || existing.deletedAt) throw new Error('待办不存在')
+  if (!existing || existing.deletedAt) throw new Error(t('err.todoNotFound'))
 
   const numericProjectId = Number(projectId ?? existing.projectId)
   const project = await getProject(numericProjectId)
-  if (!numericProjectId || !project || project.deletedAt) throw new Error('所属项目不存在')
+  if (!numericProjectId || !project || project.deletedAt) throw new Error(t('err.projectMissing'))
 
   const cleanTitle = String(title ?? '').trim()
-  if (!cleanTitle || cleanTitle.length > 200) throw new Error('待办标题需为 1-200 个字符')
+  if (!cleanTitle || cleanTitle.length > 200) throw new Error(t('err.todoTitleLen'))
 
   const cleanPriority = normalizePriority(priority ?? existing.priority)
   const cleanStart = plannedStart === undefined ? existing.plannedStart : cleanPlanned(plannedStart)
   const cleanEnd = plannedEnd === undefined ? existing.plannedEnd : cleanPlanned(plannedEnd)
-  if (cleanStart && cleanEnd && cleanEnd < cleanStart) throw new Error('预计结束时间不能早于开始时间')
+  if (cleanStart && cleanEnd && cleanEnd < cleanStart) throw new Error(t('err.timeOrder'))
 
   const updated = {
     ...existing,
@@ -345,12 +346,12 @@ export async function updateTodo(id: number | string, {
 
 export async function updateTodoCompletion(id: number | string, isDone: boolean, completedAt?: string): Promise<{ updated: Todo; previousIsDone: boolean }> {
   const existing = await getTodo(id)
-  if (!existing || existing.deletedAt) throw new Error('待办不存在')
+  if (!existing || existing.deletedAt) throw new Error(t('err.todoNotFound'))
 
   let cleanCompletedAt: string | null = null
   if (isDone) {
     cleanCompletedAt = normalizeDateTime(completedAt ?? nowText())
-    if (!cleanCompletedAt) throw new Error('完成时间格式应为 yyyy-mm-dd hh:mm:ss')
+    if (!cleanCompletedAt) throw new Error(t('err.completedFormat'))
   }
 
   const updated = {
@@ -366,7 +367,7 @@ export async function updateTodoCompletion(id: number | string, isDone: boolean,
 export async function deleteTodo(id: number | string): Promise<{ projectId: number; isDone: boolean }> {
   const numericId = Number(id)
   const existing = await getTodo(numericId)
-  if (!existing || existing.deletedAt) throw new Error('待办不存在')
+  if (!existing || existing.deletedAt) throw new Error(t('err.todoNotFound'))
   await run([TODOS], 'readwrite', (tx) =>
     tx.objectStore(TODOS).put({ ...existing, deletedAt: nowText() })
   )
@@ -406,12 +407,12 @@ export async function listDeleted(): Promise<{
 export async function restoreProject(id: number | string): Promise<void> {
   const numericId = Number(id)
   const project = await getProject(numericId)
-  if (!project?.deletedAt) throw new Error('项目不在回收站中')
+  if (!project?.deletedAt) throw new Error(t('err.projectNotInRecycle'))
 
   const conflict = await run<Project | undefined>([PROJECTS], 'readonly', (tx) =>
     tx.objectStore(PROJECTS).index('name').get(project.name)
   )
-  if (conflict && conflict.id !== numericId) throw new Error('同名项目已存在，无法恢复')
+  if (conflict && conflict.id !== numericId) throw new Error(t('err.restoreNameConflict'))
 
   await run([PROJECTS, TODOS], 'readwrite', (tx) => {
     const projects = tx.objectStore(PROJECTS)
@@ -430,7 +431,7 @@ export async function restoreProject(id: number | string): Promise<void> {
 export async function restoreTodo(id: number | string): Promise<void> {
   const numericId = Number(id)
   const todo = await getTodo(numericId)
-  if (!todo?.deletedAt) throw new Error('待办不在回收站中')
+  if (!todo?.deletedAt) throw new Error(t('err.todoNotInRecycle'))
   const project = await getProject(todo.projectId)
 
   await run([PROJECTS, TODOS], 'readwrite', (tx) => {
@@ -448,7 +449,7 @@ export async function restoreTodo(id: number | string): Promise<void> {
 
 export async function purgeProject(id: number | string): Promise<void> {
   const numericId = Number(id)
-  if (!(await getProject(numericId))) throw new Error('项目不存在')
+  if (!(await getProject(numericId))) throw new Error(t('err.projectNotFound'))
   await run([PROJECTS, TODOS], 'readwrite', (tx) => {
     tx.objectStore(PROJECTS).delete(numericId)
     const request = tx.objectStore(TODOS).index('projectId').getAllKeys(numericId)
@@ -460,7 +461,7 @@ export async function purgeProject(id: number | string): Promise<void> {
 
 export async function purgeTodo(id: number | string): Promise<void> {
   const numericId = Number(id)
-  if (!(await getTodo(numericId))) throw new Error('待办不存在')
+  if (!(await getTodo(numericId))) throw new Error(t('err.todoNotFound'))
   await run([TODOS], 'readwrite', (tx) => tx.objectStore(TODOS).delete(numericId))
 }
 
@@ -478,8 +479,8 @@ export async function listCategories(): Promise<Category[]> {
 
 export async function createCategory(name: string, color?: ColorKey): Promise<Category & { existed: boolean }> {
   const cleanName = String(name ?? '').trim().slice(0, 30)
-  if (!cleanName || cleanName === UNCATEGORIZED) throw new Error('标签名称需为 1-30 个字符')
-  if (PRESET_CATEGORIES.some((item) => item.name === cleanName)) throw new Error('内置标签无需重复添加')
+  if (!cleanName || cleanName === UNCATEGORIZED) throw new Error(t('err.tagNameLen'))
+  if (PRESET_CATEGORIES.some((item) => item.name === cleanName)) throw new Error(t('err.builtinTag'))
 
   const cleanColor: ColorKey = color && CUSTOM_COLOR_KEYS.includes(color) ? color : defaultCategoryColor(cleanName) as ColorKey
   const existing = await run<Category | undefined>([CATEGORIES], 'readonly', (tx) => tx.objectStore(CATEGORIES).get(cleanName))

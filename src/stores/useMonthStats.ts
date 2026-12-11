@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { getMonthStats } from '../data/local.ts'
 import { categoryColor, displayCategory } from '../utils/category.ts'
-import { PRIORITIES, normalizePriority, priorityColor } from '../utils/priority.ts'
+import { PRIORITIES, normalizePriority, priorityColor, priorityLabel } from '../utils/priority.ts'
 import type { CalendarDay, CompletionItem, Priority } from '../types/index.ts'
 
 export function useMonthStats() {
@@ -38,7 +38,7 @@ export function useMonthStats() {
         .filter((item) => priorityCounts.get(item.key))
         .map((item) => ({
           key: item.key,
-          name: item.label,
+          name: priorityLabel(item.key),
           count: priorityCounts.get(item.key) ?? 0,
           color: priorityColor(item.key)
         }))

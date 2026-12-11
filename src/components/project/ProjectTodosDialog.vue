@@ -228,7 +228,7 @@ function confirmDeleteProject() {
                   : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
               ]"
               @click="doneDimension = item.key as PeriodDim"
-            >{{ item.label }}</button>
+            >{{ t(item.key === 'week' ? 'dim.week' : 'dim.month') }}</button>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -245,7 +245,7 @@ function confirmDeleteProject() {
                   : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
               ]"
               @click="subGroup = item.key"
-            >{{ item.label }}</button>
+            >{{ t(item.label) }}</button>
           </div>
         </div>
       </div>

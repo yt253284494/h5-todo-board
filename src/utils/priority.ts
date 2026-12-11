@@ -1,4 +1,13 @@
 import type { Priority } from '../types/index.ts'
+import { t } from '../i18n/index.ts'
+import type { MessageKey } from '../i18n/index.ts'
+
+const PRIORITY_KEYS: Record<Priority, MessageKey> = {
+  urgent: 'priority.urgent',
+  high: 'priority.high',
+  medium: 'priority.medium',
+  low: 'priority.low'
+}
 
 // 待办优先级：只存 key，映射为字面量 Tailwind 类，避免内联样式
 export const PRIORITIES: Array<{ key: Priority; label: string; rank: number }> = [
@@ -64,7 +73,7 @@ export function priorityColor(value: unknown) {
 }
 
 export function priorityLabel(value: unknown): string {
-  return PRIORITIES.find((item) => item.key === normalizePriority(value))?.label ?? '中'
+  return t(PRIORITY_KEYS[normalizePriority(value)])
 }
 
 export function priorityRank(value: unknown): number {
