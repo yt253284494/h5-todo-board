@@ -1,6 +1,7 @@
 import type { Todo, TodoGroup } from '../types/index.ts'
 
 import { pad } from './datetime.ts'
+import { t } from '../i18n/index.ts'
 
 const format = (date: Date): string =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
@@ -30,7 +31,7 @@ export function groupTodosByWeek(todos: Todo[]): TodoGroup[] {
       end.setDate(end.getDate() + 6)
       groups.set(key, {
         key,
-        label: `${format(date)} ~ ${format(end)} · 第 ${isoWeekNumber(date)} 周`,
+        label: `${format(date)} ~ ${format(end)} · ${t('period.weekLabelGroup', { week: isoWeekNumber(date) })}`,
         items: []
       })
     }

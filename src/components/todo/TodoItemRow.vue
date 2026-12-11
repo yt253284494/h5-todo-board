@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor, displayCategory } from '../../utils/category.ts'
+import { categoryColor, categoryLabel } from '../../utils/category.ts'
 import { priorityColor, priorityLabel } from '../../utils/priority.ts'
 import { t } from '../../i18n/index.ts'
 
@@ -26,7 +26,7 @@ const emit = defineEmits(['toggle', 'edit', 'remove', 'edit-time'])
           <PriorityBars :priority="todo.priority" />
           {{ priorityLabel(todo.priority) }}
         </span>
-        <span v-if="todo.category" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>
+        <span v-if="todo.category" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ categoryLabel(todo.category) }}</span>
         <span v-if="todo.notes" class="text-xs leading-5 text-slate-500 dark:text-slate-300">{{ todo.notes }}</span>
       </div>
       <p v-if="todo.plannedStart || todo.plannedEnd" class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-300">

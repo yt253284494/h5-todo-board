@@ -10,7 +10,7 @@ import {
   CUSTOM_COLOR_KEYS,
   CUSTOM_COLOR_PALETTE,
   categoryColor,
-  displayCategory
+  categoryLabel
 } from '../../utils/category.ts'
 import { PRIORITIES, priorityColor, normalizePriority, priorityLabel } from '../../utils/priority.ts'
 import type { Priority, Todo } from '../../types/index.ts'
@@ -188,7 +188,7 @@ async function submit() {
               @click="pickCategory(item.name)"
             >
               <span :class="['h-2 w-2 rounded-full', categoryColor(item.name).dot]"></span>
-              {{ item.name }}
+              {{ categoryLabel(item.name) }}
             </button>
             <button
               v-if="!item.preset"
@@ -242,7 +242,7 @@ async function submit() {
         </div>
         <p v-if="categoryError" class="mt-2 text-xs text-rose-600 dark:text-rose-300">{{ categoryError }}</p>
         <p v-if="customCategory.trim()" class="mt-2 text-xs text-slate-400 dark:text-slate-400">
-          {{ t('todo.currentTag') }}<span :class="['font-medium', categoryColor(categoryValue).text]">{{ displayCategory(categoryValue) }}</span>
+          {{ t('todo.currentTag') }}<span :class="['font-medium', categoryColor(categoryValue).text]">{{ categoryLabel(categoryValue) }}</span>
         </p>
       </div>
 

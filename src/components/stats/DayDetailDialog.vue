@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BaseDialog from '../base/BaseDialog.vue'
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor, displayCategory } from '../../utils/category.ts'
+import { categoryColor, categoryLabel } from '../../utils/category.ts'
 import { priorityColor, priorityLabel } from '../../utils/priority.ts'
 import type { CompletionItem } from '../../types/index.ts'
 import { t } from '../../i18n/index.ts'
@@ -33,7 +33,7 @@ const emit = defineEmits<{ close: [] }>()
             {{ priorityLabel(item.priority) }}
           </span>
           <span :class="['rounded-lg px-2.5 py-1 text-xs font-medium ring-1', categoryColor(item.category).badge]">
-            {{ displayCategory(item.category) }}
+            {{ categoryLabel(item.category) }}
           </span>
           <span class="text-xs text-slate-400 dark:text-slate-400">#{{ item.id }}</span>
         </div>

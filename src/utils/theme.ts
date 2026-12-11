@@ -1,4 +1,17 @@
 import type { ColorKey } from '../types/index.ts'
+import { t } from '../i18n/index.ts'
+import type { MessageKey } from '../i18n/index.ts'
+
+const COLOR_LABEL_KEYS: Record<string, MessageKey> = {
+  blue: 'color.blue', violet: 'color.violet', emerald: 'color.emerald', amber: 'color.amber',
+  rose: 'color.rose', cyan: 'color.cyan', indigo: 'color.indigo', red: 'color.red',
+  orange: 'color.orange', pink: 'color.pink', fuchsia: 'color.fuchsia', lime: 'color.lime',
+  teal: 'color.teal', sky: 'color.sky', slate: 'color.slate'
+}
+
+export function colorLabel(key: string): string {
+  return t(COLOR_LABEL_KEYS[key] ?? 'color.slate')
+}
 
 // 颜色只存 key，前端映射为字面量 Tailwind 类，避免任何内联样式
 // 项目色按色相环分散（红/橙/琥珀/绿/青/蓝/紫），相邻色相差距大、彼此易区分
@@ -33,6 +46,6 @@ export const themeFor = (key: string) =>
 // 项目方块字母：中文取首字，英文/数字取首字母，空名兜底为「项」
 export function projectInitial(name: unknown): string {
   const text = String(name ?? '').trim()
-  if (!text) return '项'
+  if (!text) return '?'
   return text.charAt(0).toUpperCase()
 }

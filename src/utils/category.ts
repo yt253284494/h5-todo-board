@@ -1,4 +1,6 @@
 import type { Category, ColorKey } from '../types/index.ts'
+import { t } from '../i18n/index.ts'
+import type { MessageKey } from '../i18n/index.ts'
 
 // PALETTE 的键即合法标签色；避免 string 索引丢失类型
 type PaletteKey = keyof typeof PALETTE
@@ -62,6 +64,22 @@ export function normalizeCategory(value: unknown): string {
 
 export function displayCategory(value: unknown): string {
   return normalizeCategory(value) || UNCATEGORIZED
+}
+
+// 展示翻译：预设标签名与「未分类」按当前语言显示，自定义标签（用户数据）原样返回。
+// 存储值始终是中文常量，不随语言变化，保证唯一索引与备份兼容。
+const PRESET_LABEL_KEYS: Record<string, MessageKey> = {
+  运维: 'category.ops',
+  开发: 'category.dev',
+  文档: 'category.doc',
+  调研: 'category.research',
+  优化: 'category.opt'
+}
+
+export function categoryLabel(value: unknown): string {
+  const name = displayCategory(value)
+  if (name === UNCATEGORIZED) return t('category.uncategorized')
+  return PRESET_LABEL_KEYS[name] ? t(PRESET_LABEL_KEYS[name]) : name
 }
 
 // 未指定颜色时，按名称 hash 取稳定冷色

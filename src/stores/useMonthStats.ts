@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { getMonthStats } from '../data/local.ts'
-import { categoryColor, displayCategory } from '../utils/category.ts'
+import { categoryColor, displayCategory, categoryLabel } from '../utils/category.ts'
 import { PRIORITIES, normalizePriority, priorityColor, priorityLabel } from '../utils/priority.ts'
 import type { CalendarDay, CompletionItem, Priority } from '../types/index.ts'
 
@@ -32,7 +32,7 @@ export function useMonthStats() {
       total: completions.value.length,
       activeDays: days.value.filter((day) => day.count > 0).length,
       categoryTotals: [...categoryCounts.entries()]
-        .map(([name, count]) => ({ name, count, color: categoryColor(name) }))
+        .map(([name, count]) => ({ name: categoryLabel(name), count, color: categoryColor(name) }))
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
       priorityTotals: PRIORITIES
         .filter((item) => priorityCounts.get(item.key))

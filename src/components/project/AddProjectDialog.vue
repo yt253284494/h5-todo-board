@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import { useTodoStore } from '../../stores/todoStore.ts'
-import { COLOR_KEYS, themeFor } from '../../utils/theme.ts'
+import { COLOR_KEYS, themeFor, colorLabel } from '../../utils/theme.ts'
 import type { ColorKey, ProjectView } from '../../types/index.ts'
 import { t } from '../../i18n/index.ts'
 
@@ -82,7 +82,7 @@ async function submit() {
             v-for="key in COLOR_KEYS"
             :key="key"
             type="button"
-            :aria-label="themeFor(key).label"
+            :aria-label="colorLabel(key)"
             :class="[
               'h-8 w-8 rounded-full ring-2 ring-offset-2 dark:ring-offset-slate-900 transition-colors',
               themeFor(key).dot,

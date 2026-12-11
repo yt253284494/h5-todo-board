@@ -1,6 +1,7 @@
 import type { PeriodDim, PeriodRange, Todo, TodoGroup } from '../types/index.ts'
 
 import { pad } from './datetime.ts'
+import { t } from '../i18n/index.ts'
 
 // 周期维度：周（自然周，周一至周日）/ 月
 export const PERIOD_DIMS = [
@@ -54,7 +55,7 @@ export function periodLabel(dim: PeriodDim, anchor: unknown): string {
   const [ey, em, ed] = range.end.split('-').map(Number)
   const start = sy === ey ? `${pad(sm)}/${pad(sd)}` : `${sy}/${pad(sm)}/${pad(sd)}`
   const weekNo = isoWeekNumber(new Date(sy, sm - 1, sd))
-  return `${start} ~ ${pad(em)}/${pad(ed)} · 第${weekNo}周`
+  return `${start} ~ ${pad(em)}/${pad(ed)} · ${t('period.weekLabel', { week: weekNo })}`
 }
 
 // 翻页：delta = -1 上一周期 / +1 下一周期

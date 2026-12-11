@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import ConfirmDialog from '../components/base/ConfirmDialog.vue'
 import PriorityBars from '../components/base/PriorityBars.vue'
-import { categoryColor, displayCategory } from '../utils/category.ts'
+import { categoryColor, categoryLabel } from '../utils/category.ts'
 import { priorityColor, priorityLabel } from '../utils/priority.ts'
 import { listDeleted, restoreProject, restoreTodo, purgeProject, purgeTodo } from '../data/local.ts'
 import { useTodoStore } from '../stores/todoStore.ts'
@@ -118,7 +118,7 @@ async function confirmAction() {
                 <span class="shrink-0" :class="priorityColor(todo.priority).text">{{ priorityLabel(todo.priority) }}</span>
                 <span :class="['h-1.5 w-1.5 shrink-0 rounded-full', categoryColor(todo.category).dot]"></span>
                 <span class="truncate">{{ todo.title }}</span>
-                <span class="shrink-0 text-slate-300 dark:text-slate-400">{{ displayCategory(todo.category) }}</span>
+                <span class="shrink-0 text-slate-300 dark:text-slate-400">{{ categoryLabel(todo.category) }}</span>
                 <span class="shrink-0 text-slate-400 dark:text-slate-400">{{ todo.deletedAt }}</span>
               </li>
             </ul>
@@ -132,7 +132,7 @@ async function confirmAction() {
           <li v-for="todo in todos" :key="todo.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
             <div class="min-w-0">
               <p class="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{{ todo.title }}</p>
-              <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">{{ projectName(todo.projectId) }} · <span :class="priorityColor(todo.priority).text">{{ priorityLabel(todo.priority) }}</span> · {{ displayCategory(todo.category) }} · {{ t('recycle.deletedAt', { date: todo.deletedAt ?? '' }) }}</p>
+              <p class="mt-1 text-xs text-slate-400 dark:text-slate-400">{{ projectName(todo.projectId) }} · <span :class="priorityColor(todo.priority).text">{{ priorityLabel(todo.priority) }}</span> · {{ categoryLabel(todo.category) }} · {{ t('recycle.deletedAt', { date: todo.deletedAt ?? '' }) }}</p>
             </div>
             <div class="flex shrink-0 gap-2">
               <button type="button" class="rounded-lg border border-slate-200 dark:border-slate-600 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800" @click="pending = { type: 'restore-todo', id: todo.id, label: todo.title }">{{ t('recycle.restore') }}</button>

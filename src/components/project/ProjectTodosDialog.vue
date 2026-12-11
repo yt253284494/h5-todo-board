@@ -9,7 +9,7 @@ import { listProjectTodos } from '../../data/local.ts'
 import { useTodoStore } from '../../stores/todoStore.ts'
 import { groupTodosByPeriod, shiftPeriod, todayAnchor, periodRange, PERIOD_DIMS } from '../../utils/period.ts'
 import { PRIORITIES, priorityLabel } from '../../utils/priority.ts'
-import { categoryColor, UNCATEGORIZED } from '../../utils/category.ts'
+import { categoryColor, categoryLabel, UNCATEGORIZED } from '../../utils/category.ts'
 import type { Todo, ProjectView, PeriodDim } from '../../types/index.ts'
 import { t } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
@@ -72,7 +72,7 @@ function groupByCategory(items: Todo[]): Array<{ key: string; label: string; pri
       if (b === UNCATEGORIZED) return -1
       return a.localeCompare(b, 'zh-CN')
     })
-    .map(([key, groupItems]) => ({ key, label: key, category: key, items: groupItems }))
+    .map(([key, groupItems]) => ({ key, label: categoryLabel(key), category: key, items: groupItems }))
 }
 
 // 已完成列表按自然月分批展示：默认最近 3 个月，每次「加载更多」往前追溯 3 个月

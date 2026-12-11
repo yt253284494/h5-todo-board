@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import BaseDialog from '../base/BaseDialog.vue'
 import PriorityBars from '../base/PriorityBars.vue'
-import { categoryColor, displayCategory, UNCATEGORIZED } from '../../utils/category.ts'
+import { categoryColor, categoryLabel, UNCATEGORIZED } from '../../utils/category.ts'
 import { PRIORITIES, normalizePriority, priorityLabel } from '../../utils/priority.ts'
 import { themeFor, projectInitial } from '../../utils/theme.ts'
 import type { Todo, ProjectView, Priority } from '../../types/index.ts'
@@ -90,7 +90,7 @@ const grouped = computed<ProjectGroup[]>(() => {
         if (b === UNCATEGORIZED) return -1
         return a.localeCompare(b, 'zh-CN')
       })
-      .map(([key, groupItems]) => ({ key, label: key, category: key, items: sortItems(groupItems) }))
+      .map(([key, groupItems]) => ({ key, label: categoryLabel(key), category: key, items: sortItems(groupItems) }))
   }
 
   const split = aggMode.value === 'category' ? groupByCategory : groupByPriority
@@ -160,7 +160,7 @@ const grouped = computed<ProjectGroup[]>(() => {
               <div class="min-w-0 flex-1">
                 <p :class="['text-sm font-medium', isDone ? 'text-slate-400 dark:text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200']">{{ todo.title }}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-2">
-                  <span v-if="todo.category && aggMode !== 'category'" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ displayCategory(todo.category) }}</span>
+                  <span v-if="todo.category && aggMode !== 'category'" :class="['rounded px-1.5 py-0.5 text-[10px] font-medium ring-1', categoryColor(todo.category).badge]">{{ categoryLabel(todo.category) }}</span>
                   <span v-if="todo.notes" class="text-xs leading-5 text-slate-500 dark:text-slate-300">{{ todo.notes }}</span>
                 </div>
                 <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-300">
